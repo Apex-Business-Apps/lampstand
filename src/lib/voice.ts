@@ -173,7 +173,22 @@ export class TextToSpeechAdapter {
   private audio: HTMLAudioElement | null = null;
   private abortController: AbortController | null = null;
   private lastText = '';
+  private stateListeners = new Set<(state: 'idle' | 'speaking' | 'loading') => void>();
   public onStateChange?: (state: 'idle' | 'speaking' | 'loading') => void;
+
+  subscribeStateChange(listener: (state: 'idle' | 'speaking' | 'loading') => void): () => void {
+    this.stateListeners.add(listener);
+    return () => {
+      this.stateListeners.delete(listener);
+    };
+  }
+
+  private emitState(state: 'idle' | 'speaking' | 'loading') {
+    this.onStateChange?.(state);
+    for (const listener of this.stateListeners) {
+      listener(state);
+    }
+  }
 
   async speak(text: string, voice: VoiceGender = 'male', onEnd?: () => void) {
     this.stop();
@@ -191,7 +206,7 @@ export class TextToSpeechAdapter {
     try {
       if (isSupabaseConfigured()) {
         const { url: supabaseUrl } = getSupabaseConfig();
-        this.onStateChange?.('loading');
+        this.emitState('loading');
         this.abortController = new AbortController();
         const response = await fetch(`${supabaseUrl}/functions/v1/elevenlabs-tts`, {
           method: 'POST',
@@ -210,17 +225,17 @@ export class TextToSpeechAdapter {
 
         this.audio.onplay = () => {
           updateMediaSession('Pastoral Reflection');
-          this.onStateChange?.('speaking');
+          this.emitState('speaking');
         };
         this.audio.onended = () => {
           clearMediaSession();
-          this.onStateChange?.('idle');
+          this.emitState('idle');
           URL.revokeObjectURL(audioUrl);
           onEnd?.();
         };
         this.audio.onerror = () => {
           clearMediaSession();
-          this.onStateChange?.('idle');
+          this.emitState('idle');
           URL.revokeObjectURL(audioUrl);
           this.browserSpeak(text, voicePref.speed, onEnd);
         };
@@ -231,7 +246,7 @@ export class TextToSpeechAdapter {
       // Silently fall through to browser TTS
       if ((err as Error)?.name === 'AbortError') {
         clearMediaSession();
-        this.onStateChange?.('idle');
+        this.emitState('idle');
         onEnd?.();
         return;
       }
@@ -244,7 +259,7 @@ export class TextToSpeechAdapter {
   private browserSpeak(text: string, speed: number, onEnd?: () => void) {
     if (!('speechSynthesis' in window)) {
       clearMediaSession();
-      this.onStateChange?.('idle');
+      this.emitState('idle');
       onEnd?.();
       return;
     }
@@ -255,16 +270,16 @@ export class TextToSpeechAdapter {
     utterance.pitch = 0.9;
     utterance.onstart = () => {
       updateMediaSession('Pastoral Reflection');
-      this.onStateChange?.('speaking');
+      this.emitState('speaking');
     };
     utterance.onend = () => {
       clearMediaSession();
-      this.onStateChange?.('idle');
+      this.emitState('idle');
       onEnd?.();
     };
     utterance.onerror = () => {
       clearMediaSession();
-      this.onStateChange?.('idle');
+      this.emitState('idle');
       onEnd?.();
     };
     synth.speak(utterance);
@@ -283,7 +298,7 @@ export class TextToSpeechAdapter {
       this.audio = null;
     }
     try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
-    this.onStateChange?.('idle');
+    this.emitState('idle');
   }
 
   get isSpeaking(): boolean {

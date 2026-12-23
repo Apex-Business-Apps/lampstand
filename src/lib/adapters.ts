@@ -3,10 +3,16 @@ import type {
   ScripturePassage, ToneStyle, Sermon, GuidanceResult,
 } from '@/types';
 import { SEED_PASSAGES, SEED_GUIDANCE_MAP } from '@/data/seed';
+import { CONTENT_PASSAGES } from '@/data/contentLibrary';
 import { buildGroundedSermon } from '@/data/sermonLibrary';
 import { getKnowledge, updateKnowledge } from './storage';
 import { checkInputSafety } from './safety';
 import { GraphRAGAdapter, setGraphRAGFallback } from './retrieval/graphRAGAdapter';
+import { normalizeBookReference } from './runtime/agentIntents';
+
+const ALL_CANONICAL_PASSAGES: ScripturePassage[] = Array.from(
+  new Map([...SEED_PASSAGES, ...CONTENT_PASSAGES].map((p) => [p.id, p])).values(),
+);
 
 // ─── Utility: cosine similarity via TF-IDF term overlap ───────────────────────
 function tokenize(text: string): Record<string, number> {
@@ -41,6 +47,12 @@ const THEME_PASSAGE_KEYWORDS: Record<string, string[]> = {
   temptation:  ['rest', 'burden', 'yoke', 'come', 'labor', 'meek', 'humble'],
   conflict:    ['peace', 'troubled', 'afraid', 'heart', 'leave', 'give'],
   uncertainty: ['trust', 'heart', 'paths', 'straight', 'mindful', 'wisdom'],
+  anxiety:     ['anxiety', 'anxious', 'worry', 'worries', 'overwhelmed', 'peace', 'prayer', 'thanksgiving'],
+  burnout:     ['weary', 'tired', 'exhausted', 'burden', 'burdened', 'rest', 'yoke', 'labor'],
+  guilt:       ['guilt', 'guilty', 'condemnation', 'forgive', 'mercy', 'grace', 'mistake', 'ashamed'],
+  betrayal:    ['betrayed', 'betrayal', 'trust', 'refuge', 'wounded', 'faithful', 'unshakeable'],
+  waiting:     ['waiting', 'wait', 'delay', 'patient', 'patience', 'renew', 'strength', 'timing'],
+  strength:    ['strength', 'weak', 'weakness', 'uphold', 'carry', 'endurance', 'courage'],
   crisis:      ['brokenhearted', 'crushed', 'close', 'saves', 'spirit'],
 };
 
@@ -65,7 +77,13 @@ const THEME_SYNONYMS: Record<string, string[]> = {
   peace:        ['peace', 'calm', 'rest', 'still', 'quiet', 'serene', 'settle', 'breathe',
                   'pause', 'overwhelm', 'chaos', 'noise'],
   uncertainty:  ['uncertain', 'unsure', 'doubt', "don't know", 'confused', 'unclear', 'unknown',
-                  'indecisive', 'what if', 'waiting', 'limbo', 'crossroads'],
+                  'indecisive', 'what if', 'limbo', 'crossroads'],
+  anxiety:      ['anxiety', 'anxious', 'overwhelmed', 'racing thoughts', 'spiral', 'nervous breakdown', 'cant sleep'],
+  burnout:      ['burnout', 'burned out', 'exhausted', 'running on empty', 'worn out', 'drained', 'fatigue', 'weary'],
+  guilt:        ['guilt', 'guilty', 'condemned', 'self-hatred', 'remorse', 'cant forgive myself', 'screwed up'],
+  betrayal:     ['betrayed', 'betrayal', 'stabbed in the back', 'unfaithful', 'lied to', 'deceived', 'abandoned by'],
+  waiting:      ['waiting', 'wait', 'delay', 'delayed', 'stuck waiting', 'how long', 'patient', 'patience', 'season of waiting'],
+  strength:     ['strength', 'strong', 'exhausting', 'running dry', 'courage', 'endurance', 'persevere', 'keep going'],
   crisis:       ['hurt myself', 'kill myself', 'end it', 'suicide', 'want to die', 'no reason to live',
                   'give up', 'hopeless', 'not worth it', "can't go on", 'harm myself'],
 };
@@ -92,7 +110,7 @@ function classifyConcernV2(input: string): string[] {
 }
 
 // ─── Concern intensity scoring ────────────────────────────────────────────────
-// Returns 0.0–1.0 urgency score. Higher = more intense / urgent concern.
+// Returns 0.0-1.0 urgency score. Higher = more intense / urgent concern.
 // Used to calibrate reflection depth and pastoral framing weight.
 const INTENSITY_AMPLIFIERS = [
   /completely|totally|utterly|absolutely|always|never|every\s+day/i,
@@ -235,7 +253,7 @@ export class LocalRetrievalAdapter implements IRetrievalAdapter {
 
     const queryTf = tokenize(expandedQuery);
 
-    const scored = SEED_PASSAGES.map(p => {
+    const scored = ALL_CANONICAL_PASSAGES.map(p => {
       const passageTf = tokenize(p.text + ' ' + p.book + ' ' + p.reference);
       let score = cosineSim(queryTf, passageTf);
 
@@ -261,7 +279,7 @@ export class LocalRetrievalAdapter implements IRetrievalAdapter {
     const top = scored.slice(0, topK).filter(s => s.score > 0).map(s => s.passage);
 
     if (top.length === 0) {
-      const random = SEED_PASSAGES[Math.floor(Math.random() * SEED_PASSAGES.length)];
+      const random = ALL_CANONICAL_PASSAGES[Math.floor(Math.random() * ALL_CANONICAL_PASSAGES.length)];
       return { passages: [random], confidence: 0.3, source: 'local-seed-fallback' };
     }
 
@@ -273,12 +291,30 @@ export class LocalRetrievalAdapter implements IRetrievalAdapter {
   }
 
   async getByReference(ref: string): Promise<ScripturePassage | null> {
-    const normalised = ref.trim().toLowerCase();
-    return (
-      SEED_PASSAGES.find(p => p.reference.toLowerCase() === normalised) ??
-      SEED_PASSAGES.find(p => p.reference.toLowerCase().includes(normalised)) ??
-      null
-    );
+    const rawNormalised = ref.trim().toLowerCase();
+    const canonicalNormalised = normalizeBookReference(ref).trim().toLowerCase();
+    const candidates = [rawNormalised, canonicalNormalised];
+
+    for (const target of candidates) {
+      const exact = ALL_CANONICAL_PASSAGES.find((p) => p.reference.toLowerCase() === target);
+      if (exact) return exact;
+    }
+
+    // Support chapter-only or verse-prefix queries like "Psalm 23" -> "Psalm 23:1-4"
+    for (const target of candidates) {
+      const starts = ALL_CANONICAL_PASSAGES.find((p) => {
+        const pRef = p.reference.toLowerCase();
+        return pRef.startsWith(`${target}:`) || pRef.startsWith(`${target}-`) || pRef.startsWith(`${target} `);
+      });
+      if (starts) return starts;
+    }
+
+    for (const target of candidates) {
+      const partial = ALL_CANONICAL_PASSAGES.find((p) => p.reference.toLowerCase().includes(target));
+      if (partial) return partial;
+    }
+
+    return null;
   }
 }
 
@@ -319,7 +355,11 @@ export class LocalAIAdapter implements IAIAdapter {
     return buildGroundedSermon(passage, tone);
   }
 
-  async generateGuidance(concern: string, tone: ToneStyle): Promise<GuidanceResult> {
+  async generateGuidance(
+    concern: string,
+    tone: ToneStyle,
+    selectedPassage?: ScripturePassage | null,
+  ): Promise<GuidanceResult> {
     const themes = await this.classifyConcern(concern);
     const knowledge = getKnowledge();
 
@@ -333,19 +373,29 @@ export class LocalAIAdapter implements IAIAdapter {
     // Build composite guidance with concern context
     const composite = buildCompositeGuidance(themes, concern, tone);
 
-    // Generate a concern-aware reflection for the matched passage
-    const reflection = await this.generateReflection(composite.passage, tone, concern);
-
     // Strip internal sentinel before assembling the public GuidanceResult
     const { _isCrisis, ...guidanceData } = composite;
 
+    // When the caller retrieved a passage and no specific non-peace theme matched,
+    // honor the retrieved passage instead of collapsing every query to Psalm 46:10.
+    const isDefaultPeaceOnly = themes.length === 1 && themes[0] === 'peace';
+    const resolvedPassage =
+      !_isCrisis && selectedPassage?.reference && isDefaultPeaceOnly
+        ? selectedPassage
+        : guidanceData.passage;
+
+    // Generate a concern-aware reflection for the resolved passage
+    const reflection = await this.generateReflection(resolvedPassage, tone, concern);
+
     return {
       ...guidanceData,
+      passage: resolvedPassage,
       // Blend concern-specific reflection into pastoralFraming for non-crisis responses
       ...(!_isCrisis && { pastoralFraming: `${guidanceData.pastoralFraming}\n\n${reflection}` }),
       id: crypto.randomUUID(),
       concern,
       themes,
+      source: 'local',
       createdAt: new Date().toISOString(),
     };
   }
@@ -380,6 +430,38 @@ export function getRetrievalAdapter(): IRetrievalAdapter { return retrievalAdapt
 export function getAIAdapter(): IAIAdapter { return aiAdapter; }
 export function setRetrievalAdapter(a: IRetrievalAdapter) { retrievalAdapter = a; }
 export function setAIAdapter(a: IAIAdapter) { aiAdapter = a; }
+
+// ─── Local guided prayer builder (zero network, tone-adapted) ────────────────
+export function buildLocalPrayer(
+  input: string,
+  passage: ScripturePassage,
+  tone: ToneStyle,
+): { framing: string; prayer: string } {
+  const cleanedTopic = input
+    .replace(/^\s*(help\s+me\s+pray|pray\s+(with|for)\s+me|write\s+(me\s+)?a\s+prayer|give\s+me\s+a\s+prayer|lead\s+me\s+in\s+prayer|a\s+prayer\s+for)\b/i, '')
+    .replace(/^\s*(for|about|through|in|right\s+now)\b/i, '')
+    .replace(/[.?!]+$/, '')
+    .trim();
+
+  const focusClause = cleanedTopic.length >= 3 ? cleanedTopic.slice(0, 80) : 'what I am carrying today';
+
+  const framingByTone: Record<ToneStyle, string> = {
+    gentle: `You do not need polished words to pray. Settle into ${passage.reference} and offer this quietly, at your own pace.`,
+    balanced: `Prayer begins with honesty before God. Hold ${passage.reference} before you and bring ${focusClause} into the open.`,
+    traditional: `In the tradition of praying Scripture, let ${passage.reference} shape your plea as you place ${focusClause} before the Lord.`,
+  };
+
+  const prayerByTone: Record<ToneStyle, string> = {
+    gentle: `Lord, I bring ${focusClause} into your gentle care. Hold me steady in the truth of ${passage.reference}. Quiet the noise inside me, give me breath for this hour, and remind me that I am not left alone. Amen.`,
+    balanced: `God of steadfast mercy, I place ${focusClause} before you without pretense. Anchor my thoughts in ${passage.reference}. Give me clarity for the next faithful step, courage where I feel small, and peace that holds firm beyond what I control. Amen.`,
+    traditional: `Almighty and merciful Father, hear my prayer concerning ${focusClause}. By the word spoken in ${passage.reference}, steady my soul, forgive what weighs upon my conscience, and grant me grace to remain faithful in hope until your light breaks through. Amen.`,
+  };
+
+  return {
+    framing: framingByTone[tone] ?? framingByTone.balanced,
+    prayer: prayerByTone[tone] ?? prayerByTone.balanced,
+  };
+}
 
 // ─── Exported utilities (for testing) ────────────────────────────────────────
 export { classifyConcernV2, scoreConcernIntensity };

@@ -53,6 +53,31 @@ export interface Sermon {
   createdAt: string;
 }
 
+export type AgentIntent =
+  | 'guidance'
+  | 'daily_reflect'
+  | 'prayer'
+  | 'journal_save'
+  | 'examen'
+  | 'sermon_outline'
+  | 'scripture_study';
+
+export interface AgentStepItem {
+  title: string;
+  prompt: string;
+}
+
+export interface AgentActionLink {
+  label: string;
+  to: string;
+}
+
+export interface AgentConversationTurn {
+  role: 'user' | 'assistant';
+  content: string;
+  passageRef?: string;
+}
+
 export interface GuidanceResult {
   id: string;
   concern: string;
@@ -62,6 +87,13 @@ export interface GuidanceResult {
   reflectionQuestions: string[];
   prayer?: string;
   createdAt: string;
+  intent?: AgentIntent;
+  title?: string;
+  sectionLabel?: string;
+  steps?: AgentStepItem[];
+  source?: 'cloud' | 'local';
+  journalEntryId?: string;
+  actionLink?: AgentActionLink;
 }
 
 // ─── Journal & Saved ───

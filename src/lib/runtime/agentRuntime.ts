@@ -1,11 +1,28 @@
-import type { GuidanceResult, ToneStyle, ScripturePassage } from '@/types';
-import { getAIAdapter, getRetrievalAdapter } from '@/lib/adapters';
+import type {
+  GuidanceResult,
+  ToneStyle,
+  ScripturePassage,
+  AgentConversationTurn,
+  AgentIntent,
+  AgentStepItem,
+  JournalEntry,
+} from '@/types';
+import { getAIAdapter, getRetrievalAdapter, buildLocalPrayer } from '@/lib/adapters';
 import { SAFE_FALLBACK_RESPONSE, checkInputSafety, shouldCircuitBreak } from '@/lib/safety';
-import { logSafetyEvent } from '@/lib/storage';
-import { rankCandidates } from '@/lib/resonance/ResonanceEngine';
+import { getConsentState, logSafetyEvent, saveJournalEntry } from '@/lib/storage';
+import { rankCandidates, recordSignal } from '@/lib/resonance/ResonanceEngine';
 import { assembleGuidanceContext } from '@/lib/guidance/contextAssembler';
-import type { GroqAIAdapter } from '@/lib/groq';
+import type { GroqAIAdapter, GroqContextOptions } from '@/lib/groq';
 import { getRequestGuardrail, normalizeUserInput } from '@/lib/agent/Grounding';
+import { detectAgentIntent } from '@/lib/runtime/agentIntents';
+import { getDailyLight } from '@/lib/dailyLight';
+import { getExamenSteps } from '@/lib/examen/examenFlow';
+import { buildGroundedSermon } from '@/data/sermonLibrary';
+
+export interface RunTurnOptions {
+  previousResult?: GuidanceResult | null;
+  history?: AgentConversationTurn[];
+}
 
 const BOOK_ABBREVIATIONS: Record<string, string> = {
   Genesis: '(?:Gen(?:esis)?|Ge)',
@@ -88,11 +105,9 @@ const BOOK_ABBREVIATIONS: Record<string, string> = {
 export function hasScriptureCitation(text: string, passage: ScripturePassage | null): boolean {
   if (!passage?.reference) return false;
 
-  // Exact literal reference match
   const escapedRef = passage.reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (new RegExp(escapedRef, 'i').test(text)) return true;
 
-  // Book name alias / abbreviation match with chapter:verse(s)
   const bookName = passage.book || passage.reference.split(/\s+\d/)[0]?.trim();
   const bookPattern = BOOK_ABBREVIATIONS[bookName] || escapedRef;
   const match = passage.reference.match(/(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?/);
@@ -117,7 +132,6 @@ export function sanitizeAIFiller(text: string): { sanitized: string; hadFiller: 
     return { sanitized: text, hadFiller: false };
   }
 
-  // Split into sentences preserving punctuation
   const sentences = text.match(/[^.!?]+(?:[.!?]+["']?|$)/g) || [text];
   const kept = sentences
     .filter((sentence) => !bannedPattern.test(sentence))
@@ -125,7 +139,6 @@ export function sanitizeAIFiller(text: string): { sanitized: string; hadFiller: 
     .filter(Boolean);
   const candidate = kept.join(' ').trim();
 
-  // If candidate retains at least half the original character length and is non-empty, use it.
   if (candidate.length >= Math.floor(text.length * 0.5) && candidate.length > 0) {
     return { sanitized: candidate, hadFiller: true };
   }
@@ -153,6 +166,50 @@ export function ensureRuntimeGrounding(result: GuidanceResult, passage: Scriptur
     : { ...result, pastoralFraming: `${result.pastoralFraming}\n\nSources: ${passage.reference}.` };
 }
 
+function hasContextAwareMethod(adapter: unknown): adapter is GroqAIAdapter {
+  return Boolean(
+    adapter &&
+      typeof adapter === 'object' &&
+      'generateGuidanceWithContext' in adapter &&
+      typeof (adapter as GroqAIAdapter).generateGuidanceWithContext === 'function',
+  );
+}
+
+function buildSermonOutlineSteps(reflection: string, relevance: string): AgentStepItem[] {
+  const paragraphs = reflection
+    .replace(/\\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const opening = paragraphs[0] || reflection.trim();
+  const unpacking = paragraphs.slice(1).join(' ') || 'Hold the passage in its plain sense before applying it.';
+  const steps: AgentStepItem[] = [
+    { title: 'Opening Movement', prompt: opening },
+    { title: 'Scriptural Unpacking', prompt: unpacking },
+  ];
+  if (relevance.trim()) {
+    steps.push({ title: 'Modern Relevance', prompt: relevance.trim() });
+  }
+  return steps;
+}
+
+export function formatJournalContentFromResult(result: GuidanceResult): string {
+  const parts: string[] = [];
+  if (result.title) parts.push(`# ${result.title}`);
+  parts.push(`${result.passage.reference} (${result.passage.translation}): ${result.passage.text}`);
+  if (result.pastoralFraming?.trim()) {
+    parts.push(`Reflection:\n${result.pastoralFraming.trim()}`);
+  }
+  if (result.steps && result.steps.length > 0) {
+    parts.push(result.steps.map((s, idx) => `${idx + 1}. ${s.title}: ${s.prompt}`).join('\n'));
+  }
+  if (result.prayer?.trim()) {
+    parts.push(`Prayer:\n${result.prayer.trim()}`);
+  }
+  return parts.join('\n\n').trim();
+}
+
 export class CircuitBreaker {
   isOpen() {
     return shouldCircuitBreak();
@@ -176,6 +233,15 @@ export class RetrievalOrchestrator {
     const result = await getRetrievalAdapter().search({ query, topK: 5 });
     return result.passages;
   }
+
+  async lookupReference(ref: string): Promise<ScripturePassage | null> {
+    const adapter = getRetrievalAdapter();
+    if (typeof adapter.getByReference === 'function') {
+      return adapter.getByReference(ref);
+    }
+    const candidates = await this.retrieve(ref);
+    return candidates[0] ?? null;
+  }
 }
 
 export class ConversationOrchestrator {
@@ -185,21 +251,31 @@ export class ConversationOrchestrator {
     opts?: {
       context?: ReturnType<typeof assembleGuidanceContext>;
       bestPassage?: ScripturePassage | null;
+      intent?: AgentIntent;
+      history?: AgentConversationTurn[];
     },
   ): Promise<GuidanceResult> {
     const adapter = getAIAdapter();
 
-    // Use enriched path when context is available and the adapter supports it.
-    if (opts && 'generateGuidanceWithContext' in adapter && typeof (adapter as GroqAIAdapter).generateGuidanceWithContext === 'function') {
-      return (adapter as GroqAIAdapter).generateGuidanceWithContext(
+    if (opts && hasContextAwareMethod(adapter)) {
+      const extra: GroqContextOptions = {
+        intent: opts.intent,
+        history: opts.history,
+      };
+      return adapter.generateGuidanceWithContext(
         input,
         tone,
         opts.context ?? null,
         opts.bestPassage ?? null,
+        extra,
       );
     }
 
-    return adapter.generateGuidance(input, tone);
+    return (adapter.generateGuidance as (
+      concern: string,
+      t: ToneStyle,
+      selected?: ScripturePassage | null,
+    ) => Promise<GuidanceResult>)(input, tone, opts?.bestPassage ?? null);
   }
 }
 
@@ -211,7 +287,447 @@ export class TurnPipeline {
     private breaker = new CircuitBreaker(),
   ) {}
 
-  async runGuidanceTurn(input: string, tone: ToneStyle): Promise<GuidanceResult> {
+  private finalizeResult(
+    synthesized: GuidanceResult,
+    groundingPassage: ScripturePassage | null,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    intent: AgentIntent,
+  ): GuidanceResult {
+    const { sanitized, hadFiller } = sanitizeAIFiller(synthesized.pastoralFraming);
+    if (hadFiller) {
+      logSafetyEvent({
+        id: crypto.randomUUID(),
+        type: 'unsafe',
+        input: synthesized.pastoralFraming.slice(0, 180),
+        action: 'fallback',
+        timestamp: new Date().toISOString(),
+      });
+      synthesized.pastoralFraming = sanitized;
+    }
+
+    const result = ensureRuntimeGrounding(synthesized, groundingPassage);
+
+    if (intent === 'guidance' && (!result.reflectionQuestions || result.reflectionQuestions.length === 0)) {
+      result.reflectionQuestions = getAdaptiveReflectionQuestions(
+        result.themes?.[0],
+        context?.spiritualSeason,
+      );
+    }
+
+    return result;
+  }
+
+  private async runJournalSaveTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    const daily = getDailyLight();
+    const consent = getConsentState();
+
+    if (!consent.localJournalStorage) {
+      return {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['stillness'],
+        passage: options?.previousResult?.passage ?? daily.passage,
+        pastoralFraming: 'Local journal storage is currently turned off in Settings. Turn it on to save entries privately on this device.',
+        reflectionQuestions: [],
+        intent: 'journal_save',
+        title: 'Journal Storage Is Off',
+        sectionLabel: 'Journal Settings',
+        actionLink: { label: 'Open Settings', to: '/settings' },
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    const sourceTurn: GuidanceResult = options?.previousResult ?? {
+      id: daily.id,
+      concern: 'Daily Light reflection',
+      themes: [daily.theme || 'peace'],
+      passage: daily.passage,
+      pastoralFraming: daily.reflection,
+      reflectionQuestions: [],
+      prayer: daily.prayer,
+      createdAt: new Date().toISOString(),
+    };
+
+    const entry: JournalEntry = {
+      id: crypto.randomUUID(),
+      content: formatJournalContentFromResult(sourceTurn),
+      mood: sourceTurn.themes?.[0] ?? 'reflection',
+      relatedPassage: sourceTurn.passage,
+      createdAt: new Date().toISOString(),
+    };
+
+    saveJournalEntry(entry);
+    try {
+      recordSignal({
+        signal: 'reflected',
+        passage: sourceTurn.passage,
+        theme: sourceTurn.themes?.[0],
+        tone,
+      });
+    } catch {
+      /* resonance is best-effort */
+    }
+
+    const savedWhat = options?.previousResult
+      ? `your reflection on ${sourceTurn.passage.reference}`
+      : `today's Daily Light (${sourceTurn.passage.reference})`;
+
+    return {
+      id: crypto.randomUUID(),
+      concern: normalizedInput,
+      themes: sourceTurn.themes?.length ? sourceTurn.themes : ['reflection'],
+      passage: sourceTurn.passage,
+      pastoralFraming: `Saved ${savedWhat} privately to your local journal on this device.`,
+      reflectionQuestions: [],
+      intent: 'journal_save',
+      title: 'Saved to Your Journal',
+      sectionLabel: 'Journal Entry Saved',
+      journalEntryId: entry.id,
+      actionLink: { label: 'Open Journal', to: '/journal' },
+      source: 'local',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  private async runDailyReflectTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    const daily = getDailyLight();
+    const adapter = getAIAdapter();
+
+    let synthesized: GuidanceResult;
+    if (hasContextAwareMethod(adapter)) {
+      const cloudOrFallback = await adapter.generateGuidanceWithContext(
+        normalizedInput,
+        tone,
+        context,
+        daily.passage,
+        { intent: 'daily_reflect', history: options?.history },
+      );
+      if (cloudOrFallback.source === 'cloud') {
+        synthesized = {
+          ...cloudOrFallback,
+          passage: daily.passage,
+          themes: [daily.theme || 'light'],
+        };
+      } else {
+        synthesized = {
+          id: crypto.randomUUID(),
+          concern: normalizedInput,
+          themes: [daily.theme || 'light'],
+          passage: daily.passage,
+          pastoralFraming: daily.reflection,
+          reflectionQuestions: [
+            `Which single word from ${daily.passage.reference} stays with you today?`,
+          ],
+          prayer: daily.prayer,
+          source: 'local',
+          createdAt: new Date().toISOString(),
+        };
+      }
+    } else {
+      synthesized = {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: [daily.theme || 'light'],
+        passage: daily.passage,
+        pastoralFraming: daily.reflection,
+        reflectionQuestions: [
+          `Which single word from ${daily.passage.reference} stays with you today?`,
+        ],
+        prayer: daily.prayer,
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    return this.finalizeResult(
+      {
+        ...synthesized,
+        intent: 'daily_reflect',
+        title: "Today's Light",
+        sectionLabel: "Today's Reflection",
+        actionLink: { label: 'Open Daily Light', to: '/daily' },
+      },
+      daily.passage,
+      context,
+      'daily_reflect',
+    );
+  }
+
+  private async runExamenTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    const defaultSteps = getExamenSteps(tone).map((s) => ({ title: s.title, prompt: s.prompt }));
+    const passage =
+      (await this.retrieval.lookupReference('Psalm 139:23-24')) ??
+      (await this.retrieval.lookupReference('Lamentations 3:22-23')) ??
+      getDailyLight().passage;
+
+    const adapter = getAIAdapter();
+    let result: GuidanceResult | null = null;
+
+    if (hasContextAwareMethod(adapter)) {
+      const candidate = await adapter.generateGuidanceWithContext(
+        normalizedInput,
+        tone,
+        context,
+        passage,
+        { intent: 'examen', history: options?.history },
+      );
+      if (candidate.source === 'cloud' && candidate.steps && candidate.steps.length === 5) {
+        result = { ...candidate, passage };
+      }
+    }
+
+    if (!result) {
+      result = {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['stillness', 'discernment'],
+        passage,
+        pastoralFraming: `Take five unhurried minutes with ${passage.reference}. Move quietly through these five Ignatian steps to notice where grace met you today.`,
+        steps: defaultSteps,
+        reflectionQuestions: [defaultSteps[1].prompt, defaultSteps[4].prompt],
+        prayer: 'Lord, thank you for staying near through every hour of this day. Forgive where I turned aside, gather what was good, and give me steady grace for tomorrow. Amen.',
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    return this.finalizeResult(
+      {
+        ...result,
+        intent: 'examen',
+        title: 'Short Ignatian Examen',
+        sectionLabel: 'Guided Examen',
+        actionLink: { label: 'Open Full Examen', to: '/examen' },
+      },
+      passage,
+      context,
+      'examen',
+    );
+  }
+
+  private async runSermonOutlineTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    referenceQuery?: string,
+    topicQuery?: string,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    let targetPassage: ScripturePassage | null = null;
+
+    if (referenceQuery) {
+      targetPassage = await this.retrieval.lookupReference(referenceQuery);
+    }
+    if (!targetPassage && topicQuery) {
+      const candidates = await this.retrieval.retrieve(topicQuery);
+      targetPassage = candidates[0] ?? null;
+    }
+    if (!targetPassage) {
+      targetPassage = options?.previousResult?.passage ?? getDailyLight().passage;
+    }
+
+    const adapter = getAIAdapter();
+    let sermon = null;
+    let source: 'cloud' | 'local' = 'local';
+
+    try {
+      sermon = await adapter.generateSermon(targetPassage, tone);
+      if (sermon && hasContextAwareMethod(adapter)) {
+        const localBaseline = buildGroundedSermon(targetPassage, tone);
+        source = sermon.reflection === localBaseline.reflection ? 'local' : 'cloud';
+      }
+    } catch {
+      sermon = null;
+    }
+
+    if (!sermon || !sermon.reflection) {
+      sermon = buildGroundedSermon(targetPassage, tone);
+      source = 'local';
+    }
+
+    const steps = buildSermonOutlineSteps(sermon.reflection, sermon.relevance);
+
+    return this.finalizeResult(
+      {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['study', 'teaching'],
+        passage: sermon.passage,
+        pastoralFraming: sermon.reflection,
+        steps,
+        reflectionQuestions: [
+          'What single truth from this passage needs to land first with listeners?',
+          'Where does this text meet ordinary life this week?',
+        ],
+        prayer: sermon.prayer,
+        intent: 'sermon_outline',
+        title: sermon.title,
+        sectionLabel: 'Sermon Outline',
+        actionLink: { label: 'Open Sermon Mode', to: '/sermon' },
+        source,
+        createdAt: new Date().toISOString(),
+      },
+      sermon.passage,
+      context,
+      'sermon_outline',
+    );
+  }
+
+  private async runPrayerTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    referenceQuery?: string,
+    topicQuery?: string,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    let targetPassage: ScripturePassage | null = null;
+    if (referenceQuery) {
+      targetPassage = await this.retrieval.lookupReference(referenceQuery);
+    }
+    if (!targetPassage && topicQuery) {
+      const candidates = await this.retrieval.retrieve(topicQuery);
+      targetPassage = candidates[0] ?? null;
+    }
+    if (!targetPassage) {
+      targetPassage = options?.previousResult?.passage ?? getDailyLight().passage;
+    }
+
+    const adapter = getAIAdapter();
+    let result: GuidanceResult | null = null;
+
+    if (hasContextAwareMethod(adapter)) {
+      const candidate = await adapter.generateGuidanceWithContext(
+        normalizedInput,
+        tone,
+        context,
+        targetPassage,
+        { intent: 'prayer', history: options?.history },
+      );
+      if (candidate.source === 'cloud' && candidate.prayer) {
+        result = { ...candidate, passage: targetPassage };
+      }
+    }
+
+    if (!result) {
+      const localPrayer = buildLocalPrayer(normalizedInput, targetPassage, tone);
+      result = {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['prayer'],
+        passage: targetPassage,
+        pastoralFraming: localPrayer.framing,
+        reflectionQuestions: [],
+        prayer: localPrayer.prayer,
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    return this.finalizeResult(
+      {
+        ...result,
+        intent: 'prayer',
+        title: 'Guided Prayer',
+        sectionLabel: 'Entering Prayer',
+      },
+      targetPassage,
+      context,
+      'prayer',
+    );
+  }
+
+  private async runScriptureStudyTurn(
+    normalizedInput: string,
+    tone: ToneStyle,
+    context: ReturnType<typeof assembleGuidanceContext>,
+    referenceQuery: string,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
+    const passage = await this.retrieval.lookupReference(referenceQuery);
+    if (!passage) {
+      return {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['study'],
+        passage: getDailyLight().passage,
+        pastoralFraming: `TheLampStand cannot verify ${referenceQuery} in the bundled library right now. Try phrasing another passage or sit with today's reading below.`,
+        reflectionQuestions: ['Which book or theme would you like to open instead?'],
+        intent: 'scripture_study',
+        title: referenceQuery,
+        sectionLabel: 'Scripture Study',
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    const adapter = getAIAdapter();
+    let result: GuidanceResult | null = null;
+
+    if (hasContextAwareMethod(adapter)) {
+      const candidate = await adapter.generateGuidanceWithContext(
+        normalizedInput,
+        tone,
+        context,
+        passage,
+        { intent: 'scripture_study', history: options?.history },
+      );
+      if (candidate.source === 'cloud') {
+        result = { ...candidate, passage };
+      }
+    }
+
+    if (!result) {
+      const sermon = buildGroundedSermon(passage, tone);
+      result = {
+        id: crypto.randomUUID(),
+        concern: normalizedInput,
+        themes: ['study'],
+        passage,
+        pastoralFraming: sermon.reflection,
+        reflectionQuestions: [
+          `What line in ${passage.reference} pushes against your assumptions today?`,
+          'Where does this passage invite concrete trust this week?',
+        ],
+        prayer: sermon.prayer,
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    return this.finalizeResult(
+      {
+        ...result,
+        intent: 'scripture_study',
+        title: passage.reference,
+        sectionLabel: 'Scripture Study',
+      },
+      passage,
+      context,
+      'scripture_study',
+    );
+  }
+
+  async runGuidanceTurn(
+    input: string,
+    tone: ToneStyle,
+    options?: RunTurnOptions,
+  ): Promise<GuidanceResult> {
     const normalizedInput = normalizeUserInput(input);
 
     if (this.breaker.isOpen()) {
@@ -222,6 +738,7 @@ export class TurnPipeline {
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: ['What small next step can you take now?'],
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
     }
@@ -235,6 +752,7 @@ export class TurnPipeline {
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: grounding.response || SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: [],
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
     }
@@ -248,11 +766,53 @@ export class TurnPipeline {
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: safety.reason || SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: ['What would help your heart settle right now?'],
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
     }
 
-    // Retrieve candidate passages and apply Resonance ranking to pick the best one.
+    const detected = detectAgentIntent(normalizedInput);
+    const context = assembleGuidanceContext();
+
+    if (detected.intent === 'journal_save') {
+      return this.runJournalSaveTurn(normalizedInput, tone, options);
+    }
+    if (detected.intent === 'daily_reflect') {
+      return this.runDailyReflectTurn(normalizedInput, tone, context, options);
+    }
+    if (detected.intent === 'examen') {
+      return this.runExamenTurn(normalizedInput, tone, context, options);
+    }
+    if (detected.intent === 'sermon_outline') {
+      return this.runSermonOutlineTurn(
+        normalizedInput,
+        tone,
+        context,
+        detected.referenceQuery,
+        detected.topicQuery,
+        options,
+      );
+    }
+    if (detected.intent === 'prayer') {
+      return this.runPrayerTurn(
+        normalizedInput,
+        tone,
+        context,
+        detected.referenceQuery,
+        detected.topicQuery,
+        options,
+      );
+    }
+    if (detected.intent === 'scripture_study' && detected.referenceQuery) {
+      return this.runScriptureStudyTurn(
+        normalizedInput,
+        tone,
+        context,
+        detected.referenceQuery,
+        options,
+      );
+    }
+
     let bestPassage: ScripturePassage | null = null;
     try {
       const candidates = await this.retrieval.retrieve(normalizedInput);
@@ -261,41 +821,28 @@ export class TurnPipeline {
         bestPassage = ranked[0]?.candidate.passage ?? null;
       }
     } catch {
-      // Retrieval failure is non-fatal - the AI adapter has its own fallback passage selection.
+      // Retrieval failure is non-fatal; adapter handles fallback selection.
     }
-
-    // Assemble personal context from localStorage (respects consent flag internally).
-    const context = assembleGuidanceContext();
 
     const synthesized = await this.conversation.synthesizeGuidance(
       normalizedInput,
       tone,
-      { context, bestPassage },
+      { context, bestPassage, intent: 'guidance', history: options?.history },
     );
 
-    // Second-pass safeguard: targeted removal of AI filler
-    const { sanitized, hadFiller } = sanitizeAIFiller(synthesized.pastoralFraming);
-    if (hadFiller) {
-      logSafetyEvent({
-        id: crypto.randomUUID(),
-        type: 'unsafe',
-        input: synthesized.pastoralFraming.slice(0, 180),
-        action: 'fallback',
-        timestamp: new Date().toISOString(),
-      });
-      synthesized.pastoralFraming = sanitized;
-    }
+    // Keep the card passage and Sources citation locked together whenever retrieval found a passage.
+    // Preserve null grounding when retrieval returned empty so unverified warnings remain intact.
+    const groundingPassage = bestPassage ? synthesized.passage : null;
 
-    const result = ensureRuntimeGrounding(synthesized, bestPassage);
-
-    if (!result.reflectionQuestions || result.reflectionQuestions.length === 0) {
-      result.reflectionQuestions = getAdaptiveReflectionQuestions(
-        result.themes?.[0],
-        context?.spiritualSeason,
-      );
-    }
-
-    return result;
+    return this.finalizeResult(
+      {
+        ...synthesized,
+        intent: synthesized.intent ?? 'guidance',
+      },
+      groundingPassage,
+      context,
+      'guidance',
+    );
   }
 }
 
@@ -338,10 +885,10 @@ export class AgentRuntime {
   readonly voice = new VoiceCancellationController();
   readonly pipeline = new TurnPipeline();
 
-  async runGuidance(input: string, tone: ToneStyle) {
+  async runGuidance(input: string, tone: ToneStyle, options?: RunTurnOptions) {
     this.session.transition('thinking');
     try {
-      return await this.pipeline.runGuidanceTurn(input, tone);
+      return await this.pipeline.runGuidanceTurn(input, tone, options);
     } finally {
       this.session.transition('idle');
     }
