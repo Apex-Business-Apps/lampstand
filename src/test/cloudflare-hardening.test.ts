@@ -31,6 +31,8 @@ describe('Cloudflare hardening regression checks', () => {
 
     it('configures immutable cache for /assets/* and must-revalidate for HTML routes', () => {
       expect(rules.get('/assets/*')?.['Cache-Control']).toBe('public, max-age=31536000, immutable');
+      expect(rules.get('/icons/*')?.['Cache-Control']).toBe('public, max-age=86400, must-revalidate');
+      expect(rules.get('/icons/*')?.['Cache-Control']).not.toContain('immutable');
       expect(rules.get('/')?.['Cache-Control']).toBe('public, max-age=0, must-revalidate');
       expect(rules.get('/*.html')?.['Cache-Control']).toBe('public, max-age=0, must-revalidate');
     });
@@ -88,6 +90,9 @@ describe('Cloudflare hardening regression checks', () => {
 
       expect(res.status).toBe(404);
       expect(await res.text()).toBe('Not Found');
+      expect(res.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+      expect(res.headers.get('Strict-Transport-Security')).not.toContain('preload');
+      expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(self), geolocation=()');
       expect(next).not.toHaveBeenCalled();
       expect(assetsFetch).not.toHaveBeenCalled();
     });
@@ -108,6 +113,8 @@ describe('Cloudflare hardening regression checks', () => {
       expect(res.status).toBe(404);
       expect(await res.text()).toBe('Not Found');
       expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(res.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+      expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(self), geolocation=()');
     });
 
     it('returns 404 for missing /assets/* when next() returns 404', async () => {
@@ -244,6 +251,25 @@ describe('Cloudflare hardening regression checks', () => {
 
       expect(res.status).toBe(200);
       expect(res.headers.get('Cache-Control')).toBe('public, max-age=86400, stale-while-revalidate=604800');
+    });
+
+    it('uses Cache-Control: no-store on missing MEDIA_EXT requests instead of 24-hour cache', async () => {
+      const assetsFetch = vi.fn().mockResolvedValue(new Response('not found', { status: 404 }));
+      const env = { ASSETS: { fetch: assetsFetch } };
+
+      const res = await worker.fetch(
+        new Request('https://thelampstand.icu/does-not-exist.mp3'),
+        env as never,
+      );
+
+      expect(res.status).toBe(404);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(res.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+    });
+
+    it('sets workers_dev to false in wrangler.json to match production configs', () => {
+      const cfg = JSON.parse(fs.readFileSync('wrangler.json', 'utf8')) as { workers_dev?: boolean };
+      expect(cfg.workers_dev).toBe(false);
     });
   });
 

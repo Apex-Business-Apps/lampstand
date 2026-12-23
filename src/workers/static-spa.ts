@@ -206,7 +206,11 @@ export default {
       const resp = await env.ASSETS.fetch(request);
       const headers = new Headers(resp.headers);
       addSecurityHeaders(headers);
-      applyCacheHeaders(headers, pathname, false);
+      if (resp.status === 404) {
+        headers.set("Cache-Control", "no-store");
+      } else {
+        applyCacheHeaders(headers, pathname, false);
+      }
       return new Response(resp.body, {
         status: resp.status,
         statusText: resp.statusText,
