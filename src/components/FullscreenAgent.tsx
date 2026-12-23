@@ -1,8 +1,24 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BurningBushCanvas } from './BurningBushCanvas';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { Mic, MicOff, Volume2, VolumeX, Minimize2, Send, AlertCircle, Bookmark, Square } from 'lucide-react';
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Minimize2,
+  Send,
+  AlertCircle,
+  Bookmark,
+  Square,
+  ArrowRight,
+  BookOpen,
+  Check,
+  PenLine,
+  RotateCcw,
+} from 'lucide-react';
 import { useAgentController } from '@/hooks/useAgentController';
 import { cn } from '@/lib/utils';
 import { audioAnalyzer } from '@/lib/audioAnalyzer';
@@ -10,14 +26,31 @@ import { MESSAGE_PATTERNS } from '@/lib/content/messagePatterns';
 
 interface FullscreenAgentProps {
   onMinimize: () => void;
+  initialPrompt?: string | null;
+  onConsumeInitialPrompt?: () => void;
 }
 
-export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
+function getStepsHeading(intent?: string): string {
+  if (intent === 'examen') return 'Five Steps of the Examen';
+  if (intent === 'sermon_outline') return 'Sermon Movements';
+  return 'Guided Steps';
+}
+
+export function FullscreenAgent({
+  onMinimize,
+  initialPrompt,
+  onConsumeInitialPrompt,
+}: FullscreenAgentProps) {
   const agent = useAgentController();
+  const navigate = useNavigate();
   const rafRef = useRef<number>(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const latestTurnRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const lastConsumedRef = useRef<string | null>(null);
   const intensityRef = useRef(0.15);
+
+  const latestTurnId = agent.turns[agent.turns.length - 1]?.id;
 
   useEffect(() => {
     const poll = () => {
@@ -38,12 +71,45 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
   }, [agent.agentMode]);
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [agent.result, agent.safetyMessage]);
+    if (!initialPrompt) {
+      lastConsumedRef.current = null;
+      return;
+    }
+    const trimmed = initialPrompt.trim();
+    if (!trimmed || lastConsumedRef.current === initialPrompt) return;
+    lastConsumedRef.current = initialPrompt;
+    onConsumeInitialPrompt?.();
+    void agent.submitPrompt(trimmed);
+  }, [initialPrompt, onConsumeInitialPrompt, agent]);
+
+  useEffect(() => {
+    if (!latestTurnId) return;
+    const raf = requestAnimationFrame(() => {
+      const container = scrollRef.current;
+      const target = latestTurnRef.current;
+      if (container && target) {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - 12;
+        container.scrollTop = Math.max(0, nextTop);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [latestTurnId]);
 
   const handleFlameTap = () => {
-    if (agent.agentMode === 'speaking') { agent.stopSpeaking(); return; }
-    if (agent.result && agent.isSpeechEnabled) { agent.speakText(agent.result.pastoralFraming); return; }
+    if (agent.agentMode === 'speaking') {
+      agent.stopSpeaking();
+      return;
+    }
+    if (agent.result && agent.isSpeechEnabled) {
+      const spokenText =
+        agent.result.intent === 'prayer' && agent.result.prayer
+          ? agent.result.prayer
+          : agent.result.pastoralFraming;
+      agent.speakText(spokenText);
+      return;
+    }
     composerRef.current?.focus();
   };
 
@@ -56,7 +122,7 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
     <div className="fixed inset-0 z-[100] bg-[#0a0a0a] text-white flex flex-col">
       <div className="relative z-10 flex flex-col h-full min-h-0">
 
-        {/* ── Header ── */}
+        {/* Header */}
         <header className="shrink-0 border-b border-[#D97736]/25 bg-[#0a0a0a]/70 px-3 sm:px-4 pb-2 pt-3 sm:pb-3 sm:pt-4 backdrop-blur-sm safe-top">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -70,18 +136,30 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
                 {agent.agentMode}
               </span>
             </div>
-            <button
-              onClick={onMinimize}
-              className="rounded-full border border-[#D97736]/35 bg-[#0a0a0a]/70 p-1.5 sm:p-2 text-[#F2A649] transition-colors hover:bg-[#0a0a0a] hover:text-white"
-              title="Switch to mini mode"
-              aria-label="Minimize fullscreen agent"
-            >
-              <Minimize2 className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {agent.turns.length > 0 && (
+                <button
+                  onClick={agent.clearConversation}
+                  className="rounded-full border border-[#D97736]/35 bg-[#0a0a0a]/70 p-1.5 sm:p-2 text-[#F2A649] transition-colors hover:bg-[#0a0a0a] hover:text-white"
+                  title="New conversation"
+                  aria-label="Clear conversation"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                onClick={onMinimize}
+                className="rounded-full border border-[#D97736]/35 bg-[#0a0a0a]/70 p-1.5 sm:p-2 text-[#F2A649] transition-colors hover:bg-[#0a0a0a] hover:text-white"
+                title="Switch to mini mode"
+                aria-label="Minimize fullscreen agent"
+              >
+                <Minimize2 className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </header>
 
-        {/* ── Agent status + quick prompts ── */}
+        {/* Agent status + quick prompts */}
         <section className="shrink-0 px-3 sm:px-4 pt-3 sm:pt-4">
           <div className="mx-auto w-full max-w-3xl rounded-2xl border border-[#D97736]/30 bg-[#0a0a0a]/65 p-3 sm:p-4 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3 sm:gap-4">
@@ -118,8 +196,11 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
               {MESSAGE_PATTERNS.quickActions.map((prompt) => (
                 <button
                   key={prompt}
-                  onClick={() => { agent.setInput(prompt); requestAnimationFrame(() => composerRef.current?.focus()); }}
-                  className="rounded-full border border-[#D97736]/40 bg-[#0a0a0a]/60 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[12.5px] sm:text-[13.5px] text-[#F2A649] transition-colors hover:border-[#F2A649]/70 hover:text-white"
+                  disabled={agent.loading}
+                  onClick={() => {
+                    void agent.submitPrompt(prompt);
+                  }}
+                  className="rounded-full border border-[#D97736]/40 bg-[#0a0a0a]/60 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[12.5px] sm:text-[13.5px] text-[#F2A649] transition-colors hover:border-[#F2A649]/70 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {prompt}
                 </button>
@@ -128,7 +209,7 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
           </div>
         </section>
 
-        {/* ── Scrollable response area ── */}
+        {/* Scrollable multi-turn response area */}
         <main ref={scrollRef} className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-4 py-3 sm:py-4">
           <div className="mx-auto w-full max-w-3xl space-y-3 sm:space-y-4">
             {agent.safetyMessage && (
@@ -145,7 +226,7 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
               </div>
             )}
 
-            {!agent.result && (
+            {agent.turns.length === 0 && (
               <div className="rounded-2xl border border-[#D97736]/25 bg-[#0a0a0a]/55 p-4 sm:p-5">
                 <p className="text-[13.5px] uppercase tracking-[0.18em] text-[#F2A649]">Conversation Space</p>
                 <p className="mt-2 text-[15.75px] font-body leading-relaxed text-[#d0d0d0]">
@@ -154,62 +235,182 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
               </div>
             )}
 
-            {agent.result && (
-              <>
-                {agent.result.themes.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {agent.result.themes.map((t) => (
-                      <span key={t} className="rounded-full bg-[#D97736]/15 px-2 py-0.5 text-[11.5px] font-medium capitalize text-[#F2A649]">{t}</span>
-                    ))}
+            {agent.turns.map((turn, index) => {
+              const isSaved = Boolean(agent.savedIds[turn.result.id]);
+              const isJournalSaved = Boolean(
+                agent.journalSavedIds[turn.result.id] || turn.result.journalEntryId,
+              );
+              const paragraphs = turn.result.pastoralFraming
+                .replace(/\\n/g, '\n')
+                .split('\n\n')
+                .filter(Boolean);
+
+              return (
+                <article
+                  key={turn.id}
+                  ref={index === agent.turns.length - 1 ? latestTurnRef : undefined}
+                  data-testid="agent-turn"
+                  className={cn(
+                    'space-y-3 sm:space-y-4',
+                    index > 0 && 'border-t border-[#D97736]/20 pt-4',
+                  )}
+                >
+                  <div className="flex justify-end">
+                    <p className="max-w-[85%] rounded-2xl border border-[#D97736]/35 bg-[#D97736]/15 px-3.5 py-2 text-[14px] text-white">
+                      {turn.userInput}
+                    </p>
                   </div>
-                )}
 
-                <section className="rounded-xl border border-[#D97736]/25 bg-[#D97736]/10 p-3 sm:p-4">
-                  <p className="mb-1 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">{agent.result.passage.reference}</p>
-                  <p className="font-display text-[15.75px] leading-relaxed text-white">{agent.result.passage.text}</p>
-                  <button
-                    onClick={agent.handleSave}
-                    className={cn(
-                      'mt-3 flex items-center gap-1 text-[11.5px] uppercase tracking-wider transition-colors',
-                      agent.saved ? 'text-[#F2A649]' : 'text-[#F2A649]/60 hover:text-[#F2A649]'
-                    )}
-                  >
-                    <Bookmark className="h-3 w-3" fill={agent.saved ? 'currentColor' : 'none'} />
-                    {agent.saved ? 'Saved' : 'Save'}
-                  </button>
-                </section>
+                  {(turn.result.title || turn.result.themes.length > 0 || turn.result.source === 'local') && (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {turn.result.title && (
+                          <h2 className="font-display text-[17px] font-semibold text-white mr-1">
+                            {turn.result.title}
+                          </h2>
+                        )}
+                        {turn.result.themes.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-full bg-[#D97736]/15 px-2 py-0.5 text-[11.5px] font-medium capitalize text-[#F2A649]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      {turn.result.source === 'local' && (
+                        <span
+                          data-testid="offline-library-badge"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#D97736]/30 bg-[#0a0a0a]/70 px-2 py-0.5 text-[11px] font-medium text-[#F2A649]/85"
+                        >
+                          <BookOpen className="h-3 w-3" />
+                          Offline library
+                        </span>
+                      )}
+                    </div>
+                  )}
 
-                <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
-                  <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">Pastoral Reflection</p>
-                  <p className="text-[15.75px] font-body leading-relaxed text-[#d0d0d0]">{agent.result.pastoralFraming}</p>
-                </section>
+                  <section className="rounded-xl border border-[#D97736]/25 bg-[#D97736]/10 p-3 sm:p-4">
+                    <p className="mb-1 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
+                      {turn.result.passage.reference}{' '}
+                      <span className="text-[11px] font-normal opacity-70">
+                        ({turn.result.passage.translation})
+                      </span>
+                    </p>
+                    <p className="font-display text-[15.75px] leading-relaxed text-white">
+                      {turn.result.passage.text}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-4">
+                      <button
+                        onClick={() => agent.handleSave(turn.result)}
+                        className={cn(
+                          'flex items-center gap-1 text-[11.5px] uppercase tracking-wider transition-colors',
+                          isSaved ? 'text-[#F2A649]' : 'text-[#F2A649]/60 hover:text-[#F2A649]',
+                        )}
+                      >
+                        <Bookmark className="h-3 w-3" fill={isSaved ? 'currentColor' : 'none'} />
+                        {isSaved ? 'Saved' : 'Save'}
+                      </button>
+                      <button
+                        onClick={() => agent.handleSaveToJournal(turn.result)}
+                        disabled={isJournalSaved}
+                        className={cn(
+                          'flex items-center gap-1 text-[11.5px] uppercase tracking-wider transition-colors disabled:cursor-default',
+                          isJournalSaved
+                            ? 'text-[#F2A649]'
+                            : 'text-[#F2A649]/60 hover:text-[#F2A649]',
+                        )}
+                      >
+                        {isJournalSaved ? (
+                          <Check className="h-3 w-3" />
+                        ) : (
+                          <PenLine className="h-3 w-3" />
+                        )}
+                        {isJournalSaved ? 'Saved to Journal' : 'Save to Journal'}
+                      </button>
+                    </div>
+                  </section>
 
-                {agent.result.reflectionQuestions.length > 0 && (
                   <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
-                    <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">Sit With These</p>
-                    <ul className="space-y-1.5">
-                      {agent.result.reflectionQuestions.map((q, i) => (
-                        <li key={i} className="flex gap-2 text-[15.75px] font-body text-[#d0d0d0]">
-                          <span className="shrink-0 text-[#F2A649]">{i + 1}.</span>
-                          <span>{q}</span>
-                        </li>
+                    <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
+                      {turn.result.sectionLabel || 'Pastoral Reflection'}
+                    </p>
+                    <div className="space-y-2 text-[15.75px] font-body leading-relaxed text-[#d0d0d0]">
+                      {paragraphs.map((para, i) => (
+                        <p key={i}>{para}</p>
                       ))}
-                    </ul>
+                    </div>
                   </section>
-                )}
 
-                {agent.result.prayer && (
-                  <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
-                    <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">Prayer</p>
-                    <p className="font-display text-[15.75px] italic leading-relaxed text-[#d0d0d0]">{agent.result.prayer}</p>
-                  </section>
-                )}
-              </>
-            )}
+                  {turn.result.steps && turn.result.steps.length > 0 && (
+                    <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
+                      <p className="mb-2.5 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
+                        {getStepsHeading(turn.result.intent)}
+                      </p>
+                      <ol data-testid="agent-steps" className="space-y-2.5">
+                        {turn.result.steps.map((step, i) => (
+                          <li key={i} className="flex gap-2.5 text-[14.75px] font-body text-[#d0d0d0]">
+                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#D97736]/45 bg-[#0a0a0a]/60 text-[11px] font-semibold text-[#F2A649]">
+                              {i + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-white">{step.title}</p>
+                              <p className="mt-0.5 leading-relaxed text-[#d0d0d0]">{step.prompt}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
+
+                  {turn.result.reflectionQuestions.length > 0 && (
+                    <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
+                      <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
+                        Sit With These
+                      </p>
+                      <ul className="space-y-1.5">
+                        {turn.result.reflectionQuestions.map((q, i) => (
+                          <li key={i} className="flex gap-2 text-[15.75px] font-body text-[#d0d0d0]">
+                            <span className="shrink-0 text-[#F2A649]">{i + 1}.</span>
+                            <span>{q}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {turn.result.prayer && (
+                    <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
+                      <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
+                        Prayer
+                      </p>
+                      <p className="font-display text-[15.75px] italic leading-relaxed text-[#d0d0d0]">
+                        {turn.result.prayer}
+                      </p>
+                    </section>
+                  )}
+
+                  {turn.result.actionLink && (
+                    <div className="flex justify-start pt-0.5">
+                      <button
+                        onClick={() => {
+                          onMinimize();
+                          navigate(turn.result.actionLink!.to);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D97736]/45 bg-[#0a0a0a]/75 px-3.5 py-1.5 text-[12.5px] font-medium text-[#F2A649] transition-colors hover:border-[#F2A649]/80 hover:text-white"
+                      >
+                        <span>{turn.result.actionLink.label}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </main>
 
-        {/* ── Composer: pinned bottom ── */}
+        {/* Composer: pinned bottom */}
         <section className="shrink-0 border-t border-[#D97736]/30 bg-[#0a0a0a]/80 px-3 sm:px-4 pb-3 sm:pb-4 pt-2 sm:pt-3 backdrop-blur-md safe-bottom">
           <div className="mx-auto w-full max-w-3xl space-y-2 sm:space-y-3">
             <div className="flex items-end gap-2">
@@ -221,7 +422,10 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
                 className="min-h-[44px] sm:min-h-[52px] max-h-[90px] sm:max-h-[110px] resize-none border-[#D97736]/45 bg-[#0a0a0a]/75 text-white placeholder:text-[#F2A649]/40 text-[15.75px]"
                 maxLength={500}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); agent.handleSubmit(); }
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    agent.handleSubmit();
+                  }
                 }}
               />
               <Button
@@ -257,7 +461,11 @@ export function FullscreenAgent({ onMinimize }: FullscreenAgentProps) {
                 </Button>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 text-[11.5px] sm:text-[12.5px] text-[#F2A649]/60">
-                {agent.loading && <span className="font-display italic text-[#F2A649]">{MESSAGE_PATTERNS.agentStates.thinking}</span>}
+                {agent.loading && (
+                  <span className="font-display italic text-[#F2A649]">
+                    {MESSAGE_PATTERNS.agentStates.thinking}
+                  </span>
+                )}
                 <span>{agent.input.length}/500</span>
               </div>
             </div>

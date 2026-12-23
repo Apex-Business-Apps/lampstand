@@ -1,14 +1,33 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { sttAdapter, ttsAdapter } from '@/lib/voice';
-import { getProfile, incrementPresenceScore, savePassage } from '@/lib/storage';
+import {
+  getProfile,
+  getConsentState,
+  incrementPresenceScore,
+  savePassage,
+  saveJournalEntry,
+} from '@/lib/storage';
 import { checkInputSafety, shouldCircuitBreak, SAFE_FALLBACK_RESPONSE } from '@/lib/safety';
-import { agentRuntime } from '@/lib/runtime/agentRuntime';
+import { agentRuntime, formatJournalContentFromResult } from '@/lib/runtime/agentRuntime';
 import { assembleGuidanceContext } from '@/lib/guidance/contextAssembler';
 import { normalizeUserInput } from '@/lib/agent/Grounding';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
-import type { GuidanceResult, SavedPassage } from '@/types';
+import type {
+  GuidanceResult,
+  SavedPassage,
+  AgentConversationTurn,
+  JournalEntry,
+} from '@/types';
 
 export type AgentMode = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
+
+export interface AgentThreadTurn {
+  id: string;
+  userInput: string;
+  result: GuidanceResult;
+}
+
+const MAX_THREAD_TURNS = 20;
 
 export function useAgentController() {
   const [agentMode, setAgentMode] = useState<AgentMode>('idle');
@@ -16,22 +35,24 @@ export function useAgentController() {
   const [isSpeechEnabled, setIsSpeechEnabled] = useState(true);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [turns, setTurns] = useState<AgentThreadTurn[]>([]);
   const [result, setResult] = useState<GuidanceResult | null>(null);
   const [safetyMessage, setSafetyMessage] = useState('');
   const [voiceMessage, setVoiceMessage] = useState('');
-  const [saved, setSaved] = useState(false);
-  
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [journalSavedIds, setJournalSavedIds] = useState<Record<string, boolean>>({});
+
   const profile = getProfile();
   const voiceGender = profile?.voiceGender || 'male';
 
   const [activeContext, setActiveContext] = useState<string | null>(null);
 
   useEffect(() => {
-    ttsAdapter.onStateChange = (state) => {
+    return ttsAdapter.subscribeStateChange((state) => {
       if (state === 'speaking') setAgentMode('speaking');
       else if (state === 'loading') setAgentMode('thinking');
       else setAgentMode('idle');
-    };
+    });
   }, []);
 
   const evaluateContext = useCallback(() => {
@@ -40,11 +61,11 @@ export function useAgentController() {
       setActiveContext('Using: Current conversation only');
       return;
     }
-    const notes = [];
-    if (ctx.currentDailyTheme) notes.push('Today’s Light');
+    const notes: string[] = [];
+    if (ctx.currentDailyTheme) notes.push("Today's Light");
     if (ctx.recentJournalExcerpts.length > 0) notes.push('Recent journal');
     if (ctx.savedPassageRefs.length > 0) notes.push('Saved passages');
-    
+
     if (notes.length > 0) {
       setActiveContext(`Using: ${notes.join(', ')}`);
     } else {
@@ -57,7 +78,7 @@ export function useAgentController() {
   }, [evaluateContext]);
 
   const speakText = useCallback((text: string) => {
-    if (!isSpeechEnabled) return;
+    if (!isSpeechEnabled || !text.trim()) return;
     void ttsAdapter.speak(text, voiceGender).catch(() => {
       setVoiceMessage('Voice playback is unavailable right now. You can keep reading below.');
     });
@@ -98,63 +119,145 @@ export function useAgentController() {
     setIsSpeechEnabled((prev) => !prev);
   }, [agentMode]);
 
-  const handleSave = useCallback(() => {
-    if (!result || saved) return;
+  const appendTurn = useCallback((userInput: string, nextResult: GuidanceResult) => {
+    setResult(nextResult);
+    setTurns((prev) => {
+      const next: AgentThreadTurn[] = [
+        ...prev,
+        { id: nextResult.id, userInput, result: nextResult },
+      ];
+      return next.slice(-MAX_THREAD_TURNS);
+    });
+  }, []);
+
+  const handleSave = useCallback((target?: GuidanceResult) => {
+    const active = target && typeof target === 'object' && 'passage' in target ? target : result;
+    if (!active || savedIds[active.id]) return;
     const entry: SavedPassage = {
-      id: crypto.randomUUID(), passage: result.passage,
-      note: result.pastoralFraming, savedAt: new Date().toISOString(),
+      id: crypto.randomUUID(),
+      passage: active.passage,
+      note: active.pastoralFraming,
+      savedAt: new Date().toISOString(),
     };
     savePassage(entry);
-    setSaved(true);
+    setSavedIds((prev) => ({ ...prev, [active.id]: true }));
     try {
-      recordSignal({ signal: 'saved', passage: result.passage, theme: result.themes?.[0] });
-      recordSignal({ signal: 'reflected', passage: result.passage, theme: result.themes?.[0] });
+      recordSignal({ signal: 'saved', passage: active.passage, theme: active.themes?.[0] });
+      recordSignal({ signal: 'reflected', passage: active.passage, theme: active.themes?.[0] });
     } catch {
-      /* quota / private mode - silent */
+      /* quota / private mode silent */
     }
-  }, [result, saved]);
+  }, [result, savedIds]);
 
-  const handleSubmit = useCallback(async () => {
-    const rawConcern = input.trim();
+  const handleSaveToJournal = useCallback((target?: GuidanceResult) => {
+    const active = target && typeof target === 'object' && 'passage' in target ? target : result;
+    if (!active || journalSavedIds[active.id]) return false;
+    if (!getConsentState().localJournalStorage) {
+      setSafetyMessage('Local journal storage is disabled in Settings.');
+      return false;
+    }
+    const entry: JournalEntry = {
+      id: crypto.randomUUID(),
+      content: formatJournalContentFromResult(active),
+      mood: active.themes?.[0] ?? 'reflection',
+      relatedPassage: active.passage,
+      createdAt: new Date().toISOString(),
+    };
+    saveJournalEntry(entry);
+    setJournalSavedIds((prev) => ({ ...prev, [active.id]: true }));
+    try {
+      recordSignal({
+        signal: 'reflected',
+        passage: active.passage,
+        theme: active.themes?.[0],
+        tone: profile?.toneStyle || 'balanced',
+      });
+    } catch {
+      /* best-effort */
+    }
+    return true;
+  }, [result, journalSavedIds, profile?.toneStyle]);
+
+  const clearConversation = useCallback(() => {
+    ttsAdapter.stop();
+    setTurns([]);
+    setResult(null);
+    setSavedIds({});
+    setJournalSavedIds({});
+    setSafetyMessage('');
+    setVoiceMessage('');
+    setInput('');
+  }, []);
+
+  const submitPrompt = useCallback(async (overrideText?: string) => {
+    const rawConcern = (overrideText ?? input).trim();
     if (!rawConcern) return;
     const normalizedInput = normalizeUserInput(rawConcern);
     if (!normalizedInput) return;
 
     setSafetyMessage('');
     setVoiceMessage('');
-    setSaved(false);
     ttsAdapter.stop();
     evaluateContext();
 
     if (shouldCircuitBreak()) {
       setSafetyMessage("Let's take a gentle pause. Here is a passage to rest with.");
       const r: GuidanceResult = {
-        id: 'circuit-break', concern: normalizedInput, themes: ['peace'],
+        id: `circuit-break-${Date.now()}`,
+        concern: normalizedInput,
+        themes: ['peace'],
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: ['What do you most need right now?'],
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
-      setResult(r); setInput(''); speakText(r.pastoralFraming); return;
+      appendTurn(normalizedInput, r);
+      setInput('');
+      speakText(r.pastoralFraming);
+      return;
     }
 
     const safety = checkInputSafety(normalizedInput);
     if (!safety.safe) {
       const msg = safety.reason || 'Let me offer you a scripture instead.';
       const r: GuidanceResult = {
-        id: 'safety-fallback', concern: normalizedInput, themes: ['peace'],
-        passage: SAFE_FALLBACK_RESPONSE.passage, pastoralFraming: msg,
+        id: `safety-fallback-${Date.now()}`,
+        concern: normalizedInput,
+        themes: ['peace'],
+        passage: SAFE_FALLBACK_RESPONSE.passage,
+        pastoralFraming: msg,
         reflectionQuestions: ['What would bring you peace right now?'],
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
-      setResult(r); setInput(''); speakText(r.pastoralFraming); return;
+      appendTurn(normalizedInput, r);
+      setInput('');
+      speakText(r.pastoralFraming);
+      return;
     }
+
+    const history: AgentConversationTurn[] = turns.slice(-4).flatMap((t) => [
+      { role: 'user' as const, content: t.userInput },
+      {
+        role: 'assistant' as const,
+        content: t.result.pastoralFraming.slice(0, 350),
+        passageRef: t.result.passage?.reference,
+      },
+    ]);
 
     setLoading(true);
     setAgentMode('thinking');
     try {
-      const guidance = await agentRuntime.runGuidance(normalizedInput, profile?.toneStyle || 'balanced');
-      setResult(guidance);
+      const guidance = await agentRuntime.runGuidance(
+        normalizedInput,
+        profile?.toneStyle || 'balanced',
+        { previousResult: result, history },
+      );
+      appendTurn(normalizedInput, guidance);
+      if (guidance.journalEntryId) {
+        setJournalSavedIds((prev) => ({ ...prev, [guidance.id]: true }));
+      }
       setInput('');
       incrementPresenceScore(4);
       try {
@@ -167,27 +270,36 @@ export function useAgentController() {
       } catch {
         /* ignore */
       }
-      speakText(guidance.pastoralFraming);
+      const spokenText =
+        guidance.intent === 'prayer' && guidance.prayer
+          ? guidance.prayer
+          : guidance.pastoralFraming;
+      speakText(spokenText);
     } catch {
       const fallback: GuidanceResult = {
-        id: 'fullscreen-fallback',
+        id: `fullscreen-fallback-${Date.now()}`,
         concern: normalizedInput,
         themes: ['peace'],
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: ['What would help you slow down for one minute right now?'],
         prayer: 'Lord, steady my thoughts and keep me near your peace. Amen.',
+        source: 'local',
         createdAt: new Date().toISOString(),
       };
       setSafetyMessage('I had trouble preparing guidance, so I switched to a safe fallback.');
-      setResult(fallback);
+      appendTurn(normalizedInput, fallback);
       setInput('');
       speakText(fallback.pastoralFraming);
     } finally {
       setLoading(false);
       setAgentMode('idle');
     }
-  }, [input, profile?.toneStyle, speakText, evaluateContext]);
+  }, [input, profile?.toneStyle, speakText, evaluateContext, turns, result, appendTurn]);
+
+  const handleSubmit = useCallback(async () => {
+    await submitPrompt();
+  }, [submitPrompt]);
 
   const stopSpeaking = useCallback(() => {
     if (agentMode === 'speaking') {
@@ -200,6 +312,9 @@ export function useAgentController() {
     ttsAdapter.replay(voiceGender);
   }, [voiceGender]);
 
+  const saved = result ? Boolean(savedIds[result.id]) : false;
+  const savedToJournal = result ? Boolean(journalSavedIds[result.id]) : false;
+
   return {
     agentMode,
     isListening,
@@ -208,14 +323,21 @@ export function useAgentController() {
     input,
     setInput,
     loading,
+    turns,
     result,
     safetyMessage,
     voiceMessage,
     saved,
+    savedIds,
+    savedToJournal,
+    journalSavedIds,
     activeContext,
     toggleListening,
     toggleSpeech,
     handleSave,
+    handleSaveToJournal,
+    clearConversation,
+    submitPrompt,
     handleSubmit,
     stopSpeaking,
     speakText,

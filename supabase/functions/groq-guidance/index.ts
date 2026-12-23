@@ -43,7 +43,7 @@ async function checkRateLimit(
     });
 
     if (error) {
-      // Rate limit bookkeeping failed — DENY to protect costs (fail-safe)
+      // Rate limit bookkeeping failed: DENY to protect costs (fail-safe)
       console.warn(`[${endpoint}] rate limit RPC failed:`, error.message);
       return { allowed: false, remaining: 0 };
     }
@@ -63,7 +63,7 @@ serve(async (req) => {
     return new Response(null, { headers: cors });
   }
 
-  const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
+  const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY")?.trim();
   if (!GROQ_API_KEY) {
     return new Response(JSON.stringify({ error: "Service configuration error" }), {
       status: 500,
@@ -147,35 +147,116 @@ serve(async (req) => {
       });
     }
 
-    const maxTokens = Math.min(body.maxTokens ?? 400, 1500);
+    const requestedMaxTokens = Math.min(Math.max(body.maxTokens ?? 600, 100), 4096);
+    const DEFAULT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+    const envModel = Deno.env.get("GROQ_MODEL")?.trim();
+    const models = envModel
+      ? [envModel, ...DEFAULT_MODELS.filter((m) => m !== envModel)]
+      : DEFAULT_MODELS;
+    const retryableStatuses = new Set([400, 404, 429, 500, 502, 503]);
 
-    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: body.messages,
-        response_format: body.json ? { type: "json_object" } : { type: "text" },
+    const upstreamMessages = body.json && !body.messages.some((m) => /json/i.test(m.content || ""))
+      ? [{ role: "system", content: "Return a valid JSON object." }, ...body.messages]
+      : body.messages;
+
+    let resolvedContent: string | null = null;
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      const isGptOss = model.startsWith("openai/gpt-oss");
+      const payload: Record<string, unknown> = {
+        model,
+        messages: upstreamMessages,
         temperature: 0.5,
-        max_completion_tokens: maxTokens,
-      }),
-    });
+        max_completion_tokens: isGptOss
+          ? Math.min(requestedMaxTokens + 1024, 4096)
+          : requestedMaxTokens,
+      };
+      if (isGptOss) {
+        // Keep reasoning token usage low and out of message.content so JSON mode stays clean.
+        // Never combine include_reasoning with reasoning_format (mutually exclusive on Groq).
+        payload.reasoning_effort = "low";
+        payload.include_reasoning = false;
+      }
+      if (body.json) {
+        payload.response_format = { type: "json_object" };
+      }
 
-    if (!groqRes.ok) {
-      console.error("[groq-guidance] Groq error:", groqRes.status);
+      const attempt = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (attempt.ok) {
+        const data = await attempt.json() as {
+          choices?: Array<{ message?: { content?: unknown }; finish_reason?: string }>;
+        };
+        const rawContent = typeof data.choices?.[0]?.message?.content === "string"
+          ? data.choices[0].message.content.trim()
+          : "";
+        const finishReason = data.choices?.[0]?.finish_reason ?? "unknown";
+
+        if (!rawContent) {
+          console.error("[groq-guidance] empty content", { model, finishReason });
+          if (i === models.length - 1) break;
+          continue;
+        }
+
+        if (body.json) {
+          const fenceMatch = rawContent.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+          const cleaned = (fenceMatch ? fenceMatch[1] : rawContent).trim();
+          try {
+            const parsed = JSON.parse(cleaned) as unknown;
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              console.error("[groq-guidance] invalid json content", { model, finishReason });
+              if (i === models.length - 1) break;
+              continue;
+            }
+            resolvedContent = cleaned;
+            break;
+          } catch {
+            console.error("[groq-guidance] invalid json content", { model, finishReason });
+            if (i === models.length - 1) break;
+            continue;
+          }
+        }
+
+        resolvedContent = rawContent;
+        break;
+      }
+
+      let errorCode = "unknown";
+      let errorType = "unknown";
+      try {
+        const errBody = await attempt.json() as { error?: { code?: string; type?: string } };
+        if (errBody?.error?.code) errorCode = errBody.error.code;
+        if (errBody?.error?.type) errorType = errBody.error.type;
+      } catch {
+        /* ignore non-JSON upstream error bodies */
+      }
+      console.error("[groq-guidance] upstream failure", {
+        model,
+        status: attempt.status,
+        code: errorCode,
+        type: errorType,
+      });
+
+      if (!retryableStatuses.has(attempt.status) || i === models.length - 1) {
+        break;
+      }
+    }
+
+    if (!resolvedContent) {
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
         status: 502,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    const data = await groqRes.json();
-    const content = data.choices?.[0]?.message?.content ?? "";
-
-    return new Response(JSON.stringify({ content }), {
+    return new Response(JSON.stringify({ content: resolvedContent }), {
       headers: {
         ...cors,
         "Content-Type": "application/json",

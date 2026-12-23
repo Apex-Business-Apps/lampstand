@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { ScriptureCard } from '@/components/ScriptureCard';
@@ -15,7 +14,9 @@ import {
   RotateCcw,
   AlertCircle,
   BookOpen,
-  Sparkles,
+  ArrowRight,
+  Check,
+  PenLine,
 } from 'lucide-react';
 import { useAgentController } from '@/hooks/useAgentController';
 
@@ -27,6 +28,12 @@ const STARTER_PROMPTS = [
   'Help me pray right now',
 ];
 
+function getStepsHeading(intent?: string): string {
+  if (intent === 'examen') return 'Five Steps of the Examen';
+  if (intent === 'sermon_outline') return 'Sermon Movements';
+  return 'Guided Steps';
+}
+
 export default function GuidancePage() {
   const agent = useAgentController();
   const navigate = useNavigate();
@@ -35,19 +42,39 @@ export default function GuidancePage() {
     agent.setInput(prompt);
   }
 
+  const handlePresenceTap = () => {
+    if (agent.agentMode === 'speaking') {
+      agent.stopSpeaking();
+      return;
+    }
+    if (agent.result) {
+      const spokenText =
+        agent.result.intent === 'prayer' && agent.result.prayer
+          ? agent.result.prayer
+          : agent.result.pastoralFraming;
+      agent.speakText(spokenText);
+    }
+  };
+
+  const isJournalSaved = Boolean(
+    agent.result && (agent.savedToJournal || agent.result.journalEntryId),
+  );
+
   return (
     <AppShell>
       <div className="px-5 pt-8 pb-10 space-y-6 max-w-2xl mx-auto">
         <div className="text-center space-y-2">
           <div
-            onClick={() => (agent.agentMode === 'speaking' ? agent.stopSpeaking() : agent.result && agent.speakText(agent.result.pastoralFraming))}
+            onClick={handlePresenceTap}
             className="cursor-pointer"
             title={agent.agentMode === 'speaking' ? 'Stop speaking' : 'Read aloud'}
           >
             <AgentPresence size="sm" className="mx-auto" mode={agent.agentMode} />
           </div>
           <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-foreground">Guidance</h1>
-          <p className="text-sm text-muted-foreground">Share what is on your heart. Scripture appears first, then reflection.</p>
+          <p className="text-sm text-muted-foreground">
+            Share what is on your heart. Scripture appears first, then reflection.
+          </p>
           {agent.activeContext && (
             <p className="text-xs text-muted-foreground">{agent.activeContext}</p>
           )}
@@ -55,7 +82,9 @@ export default function GuidancePage() {
 
         {/* Quick Starter Prompts */}
         <div className="space-y-1.5">
-          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Quick Starters</p>
+          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+            Quick Starters
+          </p>
           <div className="flex flex-wrap gap-1.5">
             {STARTER_PROMPTS.map((prompt) => (
               <button
@@ -138,11 +167,68 @@ export default function GuidancePage() {
 
         {agent.result && (
           <div className="space-y-5 animate-slide-up">
-            <ScriptureCard passage={agent.result.passage} onSave={agent.handleSave} saved={agent.saved} />
-            <ReflectionBlock label="Pastoral Reflection" content={agent.result.pastoralFraming} variant="reflection" />
+            {(agent.result.title || agent.result.source === 'local') && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {agent.result.title ? (
+                  <h2 className="text-lg font-serif font-semibold text-foreground">
+                    {agent.result.title}
+                  </h2>
+                ) : (
+                  <span />
+                )}
+                {agent.result.source === 'local' && (
+                  <span
+                    data-testid="offline-library-badge"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+                  >
+                    <BookOpen className="h-3 w-3 text-primary" />
+                    Offline library
+                  </span>
+                )}
+              </div>
+            )}
+
+            <ScriptureCard
+              passage={agent.result.passage}
+              onSave={() => agent.handleSave()}
+              saved={agent.saved}
+            />
+
+            <ReflectionBlock
+              label={agent.result.sectionLabel || 'Pastoral Reflection'}
+              content={agent.result.pastoralFraming}
+              variant="reflection"
+            />
+
+            {agent.result.steps && agent.result.steps.length > 0 && (
+              <div
+                data-testid="guidance-steps"
+                className="rounded-xl border border-border bg-card p-4 space-y-3"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {getStepsHeading(agent.result.intent)}
+                </p>
+                <ol className="space-y-2.5">
+                  {agent.result.steps.map((step, i) => (
+                    <li key={i} className="flex gap-2.5 text-sm text-foreground">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground">{step.title}</p>
+                        <p className="mt-0.5 text-muted-foreground leading-relaxed">{step.prompt}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {agent.result.reflectionQuestions && agent.result.reflectionQuestions.length > 0 && (
               <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sit With These</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Sit With These
+                </p>
                 <ul className="space-y-1.5">
                   {agent.result.reflectionQuestions.map((q, i) => (
                     <li key={i} className="flex gap-2 text-sm text-foreground">
@@ -153,18 +239,45 @@ export default function GuidancePage() {
                 </ul>
               </div>
             )}
-            {agent.result.prayer && <ReflectionBlock label="Prayer" content={agent.result.prayer} variant="prayer" />}
 
-            {/* Explore Sermon Link */}
-            <div className="pt-2">
+            {agent.result.prayer && (
+              <ReflectionBlock label="Prayer" content={agent.result.prayer} variant="prayer" />
+            )}
+
+            {/* Save to Journal and contextual action link */}
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
               <Button
                 variant="outline"
-                className="w-full gap-2 text-xs py-4"
-                onClick={() => navigate('/sermon')}
+                className="flex-1 gap-2 text-xs py-4"
+                onClick={() => agent.handleSaveToJournal()}
+                disabled={isJournalSaved}
               >
-                <BookOpen className="h-3.5 w-3.5 text-primary" />
-                <span>Explore Full Expository Sermons</span>
+                {isJournalSaved ? (
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <PenLine className="h-3.5 w-3.5 text-primary" />
+                )}
+                <span>{isJournalSaved ? 'Saved to Journal' : 'Save to Journal'}</span>
               </Button>
+              {agent.result.actionLink ? (
+                <Button
+                  variant="outline"
+                  className="flex-1 gap-2 text-xs py-4"
+                  onClick={() => navigate(agent.result!.actionLink!.to)}
+                >
+                  <span>{agent.result.actionLink.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-primary" />
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="flex-1 gap-2 text-xs py-4"
+                  onClick={() => navigate('/sermon')}
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-primary" />
+                  <span>Explore Full Expository Sermons</span>
+                </Button>
+              )}
             </div>
           </div>
         )}
