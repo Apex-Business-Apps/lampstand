@@ -45,6 +45,41 @@ interface Env {
 
 const CANONICAL_HOST = "thelampstand.icu";
 
+const KNOWN_SPA_ROUTES = new Set<string>([
+  "/",
+  "/welcome",
+  "/entry",
+  "/lite",
+  "/onboarding",
+  "/app",
+  "/daily",
+  "/sermon",
+  "/guidance",
+  "/kids",
+  "/saved",
+  "/journal",
+  "/settings",
+  "/examen",
+  "/lectio",
+  "/circles",
+  "/return",
+  "/install",
+  "/admin",
+  "/auth",
+  "/reset-password",
+  "/legal",
+  "/legal/privacy",
+  "/legal/terms",
+  "/legal/acceptable-use",
+  "/legal/disclaimer",
+  "/legal/company",
+]);
+
+function isKnownSpaRoute(pathname: string): boolean {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return KNOWN_SPA_ROUTES.has(normalized) || /^\/circles\/[^/]+$/.test(normalized);
+}
+
 // Hostile scanner / proxy farm subnets identified in Cloudflare reconnaissance traffic
 function isHostileScannerIp(ip: string): boolean {
   return ip.startsWith("185.177.72.") || ip.startsWith("146.70.255.");
@@ -61,7 +96,7 @@ function addSecurityHeaders(headers: Headers): void {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
   headers.set("Content-Security-Policy", CSP);
 }
@@ -112,7 +147,7 @@ export default {
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
             "Referrer-Policy": "strict-origin-when-cross-origin",
-            "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
             "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
             "Content-Security-Policy": CSP,
           },
@@ -120,11 +155,12 @@ export default {
       );
     }
 
-    // Canonical Host Consolidation: 301 redirect all www / pages.dev alias hostnames to canonical apex
+    // Canonical Host Consolidation: 301 redirect all www / pages.dev / workers.dev alias hostnames to canonical apex
     if (
       url.hostname !== CANONICAL_HOST &&
       (url.hostname === `www.${CANONICAL_HOST}` ||
         url.hostname.endsWith(".pages.dev") ||
+        url.hostname.endsWith(".workers.dev") ||
         url.hostname.endsWith(`.${CANONICAL_HOST}`))
     ) {
       const targetUrl = new URL(request.url);
@@ -143,6 +179,8 @@ export default {
           "Cache-Control": "public, max-age=86400",
           "X-Content-Type-Options": "nosniff",
           "X-Frame-Options": "DENY",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
         },
       });
     }
@@ -157,6 +195,8 @@ export default {
           "Cache-Control": "public, max-age=86400",
           "X-Content-Type-Options": "nosniff",
           "X-Frame-Options": "DENY",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
         },
       });
     }
@@ -166,7 +206,11 @@ export default {
       const resp = await env.ASSETS.fetch(request);
       const headers = new Headers(resp.headers);
       addSecurityHeaders(headers);
-      applyCacheHeaders(headers, pathname, false);
+      if (resp.status === 404) {
+        headers.set("Cache-Control", "no-store");
+      } else {
+        applyCacheHeaders(headers, pathname, false);
+      }
       return new Response(resp.body, {
         status: resp.status,
         statusText: resp.statusText,
@@ -198,25 +242,31 @@ export default {
       }
     }
 
-    // SPA fallback: try the real path first; if 404 and no file extension on GET/HEAD, serve /
+    // SPA fallback: try the real path first; only known SPA routes fall back to / on GET/HEAD
     let resp = await env.ASSETS.fetch(request);
     let fellBackToSpa = false;
-    if (isSafeMethod && resp.status === 404 && !FILE_EXT.test(pathname)) {
+    if (isSafeMethod && resp.status === 404 && !FILE_EXT.test(pathname) && isKnownSpaRoute(pathname)) {
       resp = await env.ASSETS.fetch(
         new Request(new URL("/", request.url).toString(), request)
       );
       fellBackToSpa = true;
     }
 
-    // Treat response as HTML if it fell back to SPA shell, is a navigation request, or content-type says so
+    // Treat response as HTML only when it fell back to SPA shell, has text/html content-type,
+    // or is a headerless navigation request without a file extension
+    const contentType = (resp.headers.get("content-type") ?? "").toLowerCase();
     const isHtml =
       fellBackToSpa ||
-      isHtmlNavigation ||
-      (resp.headers.get("content-type") ?? "").includes("text/html");
+      contentType.includes("text/html") ||
+      (!contentType && isHtmlNavigation && !FILE_EXT.test(pathname));
 
     const headers = new Headers(resp.headers);
     addSecurityHeaders(headers);
-    applyCacheHeaders(headers, pathname, isHtml);
+    if (resp.status === 404) {
+      headers.set("Cache-Control", "no-store");
+    } else {
+      applyCacheHeaders(headers, pathname, isHtml);
+    }
     return new Response(resp.body, {
       status: resp.status,
       statusText: resp.statusText,

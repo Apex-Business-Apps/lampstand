@@ -1,6 +1,7 @@
 name = "lampstand"
 main = "src/workers/static-spa.ts"
 compatibility_date = "2026-04-09"
+workers_dev = false
 
 [assets]
 directory = "./dist"
