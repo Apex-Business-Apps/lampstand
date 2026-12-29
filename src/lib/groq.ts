@@ -11,6 +11,7 @@ import type {
 import { LocalAIAdapter } from './adapters';
 import type { GuidanceContext } from './guidance/contextAssembler';
 import { formatContextForPrompt } from './guidance/contextAssembler';
+import { getConsentState } from '@/lib/storage';
 import { getEdgeFunctionHeaders } from '@/lib/supabaseAuthHeaders';
 import { getSupabaseConfig } from '@/integrations/supabase/config';
 import { Prompts } from '@/lib/agent/Prompts';
@@ -173,7 +174,9 @@ export class GroqAIAdapter implements IAIAdapter {
     const themes = await this.classifyConcern(concern);
 
     const systemParts = [Prompts.style, getRulesForIntent(intent)];
-    if (context) {
+    // Journal excerpts, saved passages, and season signals leave the device only
+    // when the person has turned on cloud sync, as the Privacy Policy promises.
+    if (context && getConsentState().optionalCloudSync) {
       systemParts.push(formatContextForPrompt(context));
     }
     const systemPrompt = systemParts.join('\n\n');

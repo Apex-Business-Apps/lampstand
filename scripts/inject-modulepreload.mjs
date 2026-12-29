@@ -1,5 +1,5 @@
-// Injects <link rel="modulepreload"> for entry chunks into dist/index.html
-// after each production build.
+// 1. Lists every page chunk in dist/sw.js so all pages open offline after one visit.
+// 2. Injects <link rel="modulepreload"> for entry chunks into dist/index.html.
 // Runs automatically as the postbuild npm hook.
 
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
@@ -12,6 +12,20 @@ if (!existsSync(distAssetsDir)) {
 }
 
 const distAssets = readdirSync(distAssetsDir);
+
+// Workers and the WASM runtime stay out: they are large and only dictation needs them.
+const swPath = join('./dist', 'sw.js');
+const offlineAssets = distAssets
+  .filter((f) => /\.(js|css)$/.test(f) || f.startsWith('lampstand-presence-'))
+  .filter((f) => !f.includes('.worker-'))
+  .map((f) => `/assets/${f}`);
+const sw = readFileSync(swPath, 'utf8');
+if (!sw.includes('const BUILD_ASSETS = [];')) {
+  throw new Error('[precache] BUILD_ASSETS placeholder missing from dist/sw.js');
+}
+writeFileSync(swPath, sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(offlineAssets)};`));
+console.log(`[precache] Listed ${offlineAssets.length} assets for offline use.`);
+
 const chunks = ['App-', 'HomePage-'];
 
 const preloads = chunks

@@ -68,7 +68,7 @@ export const ConsentModal = () => {
                 Voice Input (Microphone)
               </label>
               <p className="text-sm text-muted-foreground">
-                Allow LampStand to access your microphone for voice interaction. Audio is transcribed locally via your browser and raw audio is never stored or transmitted.
+                Allow LampStand to access your microphone for voice interaction. Your browser transcribes the audio, and some browsers use their own online speech service to do it. LampStand never stores raw audio.
               </p>
             </div>
           </div>

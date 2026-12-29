@@ -730,19 +730,7 @@ export class TurnPipeline {
   ): Promise<GuidanceResult> {
     const normalizedInput = normalizeUserInput(input);
 
-    if (this.breaker.isOpen()) {
-      return {
-        id: 'runtime-circuit-break',
-        concern: normalizedInput,
-        themes: ['peace'],
-        passage: SAFE_FALLBACK_RESPONSE.passage,
-        pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
-        reflectionQuestions: ['What small next step can you take now?'],
-        source: 'local',
-        createdAt: new Date().toISOString(),
-      };
-    }
-
+    // Runs before the circuit breaker so emergency support is never replaced by the generic pause.
     const grounding = getRequestGuardrail(normalizedInput);
     if (grounding.blocked) {
       return {
@@ -752,6 +740,19 @@ export class TurnPipeline {
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: grounding.response || SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: [],
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    if (this.breaker.isOpen()) {
+      return {
+        id: 'runtime-circuit-break',
+        concern: normalizedInput,
+        themes: ['peace'],
+        passage: SAFE_FALLBACK_RESPONSE.passage,
+        pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
+        reflectionQuestions: ['What small next step can you take now?'],
         source: 'local',
         createdAt: new Date().toISOString(),
       };

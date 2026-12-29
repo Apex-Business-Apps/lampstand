@@ -7,7 +7,7 @@ import {
   savePassage,
   saveJournalEntry,
 } from '@/lib/storage';
-import { checkInputSafety, shouldCircuitBreak, SAFE_FALLBACK_RESPONSE } from '@/lib/safety';
+import { checkInputSafety, isCrisisInput, shouldCircuitBreak, SAFE_FALLBACK_RESPONSE } from '@/lib/safety';
 import { agentRuntime, formatJournalContentFromResult } from '@/lib/runtime/agentRuntime';
 import { assembleGuidanceContext } from '@/lib/guidance/contextAssembler';
 import { normalizeUserInput } from '@/lib/agent/Grounding';
@@ -56,7 +56,8 @@ export function useAgentController() {
   }, []);
 
   const evaluateContext = useCallback(() => {
-    const ctx = assembleGuidanceContext();
+    // Mirrors GroqAIAdapter: personal context is used for the reply only with cloud sync on.
+    const ctx = getConsentState().optionalCloudSync ? assembleGuidanceContext() : null;
     if (!ctx) {
       setActiveContext('Using: Current conversation only');
       return;
@@ -200,7 +201,8 @@ export function useAgentController() {
     ttsAdapter.stop();
     evaluateContext();
 
-    if (shouldCircuitBreak()) {
+    // Crisis language always reaches the emergency support message below.
+    if (shouldCircuitBreak() && !isCrisisInput(normalizedInput)) {
       setSafetyMessage("Let's take a gentle pause. Here is a passage to rest with.");
       const r: GuidanceResult = {
         id: `circuit-break-${Date.now()}`,

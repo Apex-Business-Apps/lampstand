@@ -35,6 +35,18 @@ describe('service worker (public/sw.js) invariants', () => {
     // `install` only re-runs when this file changes, so without this the shell
     // an offline launch falls back to stays frozen at install time.
     expect(sw).toContain("c.put('/', clone)");
+    expect(sw).toContain("c.put('/app', appClone)");
+  });
+
+  it('precaches every page chunk the build lists, so pages open offline after one visit', () => {
+    const postbuild = fs.readFileSync('scripts/inject-modulepreload.mjs', 'utf8');
+    expect(sw).toContain('const BUILD_ASSETS = [];');
+    expect(sw).toContain('Promise.allSettled(BUILD_ASSETS');
+    expect(postbuild).toContain("'const BUILD_ASSETS = [];'");
+  });
+
+  it('finds precached chunks even when the server sends a Vary header', () => {
+    expect(sw).toContain('ignoreVary: true');
   });
 
   it('handles notification clicks by focusing/opening the reminder target', () => {

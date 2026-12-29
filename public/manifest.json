@@ -35,7 +35,7 @@
     {
       "name": "Spiritual Journal",
       "short_name": "Journal",
-      "description": "Encrypted local prayer notes",
+      "description": "Private local prayer notes",
       "url": "/journal",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }

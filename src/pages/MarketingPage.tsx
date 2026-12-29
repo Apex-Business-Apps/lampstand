@@ -367,7 +367,7 @@ export default function MarketingPage() {
               onClick={() => ensureGuestProfile()}
               className="rounded-xl border border-border bg-background/60 p-5 transition hover:border-primary/50 hover:bg-card"
             >
-              <h4 className="font-semibold text-foreground">Encrypted Local Journal</h4>
+              <h4 className="font-semibold text-foreground">Private Local Journal</h4>
               <p className="mt-1.5 text-xs text-muted-foreground">Private spiritual notebook with on-device resonance tracking.</p>
             </Link>
           </div>

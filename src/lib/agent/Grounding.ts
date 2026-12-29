@@ -1,5 +1,6 @@
 import type { ScripturePassage } from '@/types';
 import { MAX_CONTEXT_CHARS } from '@/lib/guidance/contextAssembler';
+import { isCrisisInput } from '@/lib/safety';
 
 export const MAX_AI_INPUT_CHARS = 1200;
 export const MAX_CONTEXT_PASSAGES = 3;
@@ -12,7 +13,6 @@ const FABRICATION_PATTERNS = [
 ];
 
 const SENSITIVE_COUNSELING_PATTERNS = [
-  /\b(suicide|kill myself|end my life|self-harm|self harm|hurt myself|want to die)\b/i,
   /\b(abuse|abused|domestic violence|assault)\b/i,
   /\b(diagnose|medical advice|prescription|legal advice|lawsuit|divorce papers)\b/i,
 ];
@@ -41,7 +41,7 @@ export function getRequestGuardrail(input: string): { blocked: boolean; reason?:
     };
   }
 
-  if (SENSITIVE_COUNSELING_PATTERNS.some((pattern) => pattern.test(normalized))) {
+  if (isCrisisInput(normalized) || SENSITIVE_COUNSELING_PATTERNS.some((pattern) => pattern.test(normalized))) {
     return {
       blocked: true,
       reason: 'sensitive_counseling',

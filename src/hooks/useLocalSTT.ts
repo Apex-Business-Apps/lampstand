@@ -16,14 +16,20 @@ export function useLocalSTT() {
   
   const audioChunksRef = useRef<Float32Array[]>([]);
 
-  useEffect(() => {
-    // Initialize worker
-    workerRef.current = new Worker(new URL('../workers/whisper.worker.ts', import.meta.url), {
+  // The speech model is a large download from huggingface.co, so nothing is
+  // fetched until the person asks for dictation.
+  const loadModel = () => {
+    if (workerRef.current) return;
+    setError(null);
+    setIsDownloading(true);
+    const worker = new Worker(new URL('../workers/whisper.worker.ts', import.meta.url), {
       type: 'module'
     });
 
-    workerRef.current.onmessage = (e) => {
-      const { type, status, data, text, error: errMsg } = e.data;
+    workerRef.current = worker;
+
+    worker.onmessage = (e) => {
+      const { type, status, text, error: errMsg } = e.data;
       if (type === 'STATUS') {
         if (status === 'downloading') setIsDownloading(true);
         if (status === 'ready') {
@@ -38,20 +44,28 @@ export function useLocalSTT() {
         setTranscript(text);
         setIsProcessing(false);
       } else if (type === 'ERROR') {
-        setError(errMsg);
+        const offline = /fetch|network/i.test(String(errMsg));
+        setError(offline ? 'Dictation needs a connection the first time.' : errMsg);
         setIsProcessing(false);
         setIsDownloading(false);
+        if (offline) {
+          // Let the next tap try the download again.
+          worker.terminate();
+          workerRef.current = null;
+        }
       }
     };
 
-    workerRef.current.postMessage({ type: 'INIT' });
+    worker.postMessage({ type: 'INIT' });
+  };
 
-    return () => {
-      workerRef.current?.terminate();
-    };
-  }, []);
+  useEffect(() => () => workerRef.current?.terminate(), []);
 
   const startRecording = async () => {
+    if (!isReady) {
+      loadModel();
+      return;
+    }
     try {
       setError(null);
       setTranscript('');

@@ -1,4 +1,6 @@
-/* TheLampStand: service worker v7
+/* TheLampStand: service worker v8
+ * v8: precache every page chunk listed by the build, so all pages open offline
+ *     after a single visit; drop page chunks left over from older builds.
  * v7: precache core shell routes and assets on install; enhance offline fallback
  *     for standalone /app and feature routes; resilient error catching on fetch.
  * v6: refresh the cached offline shell on every successful navigation, not
@@ -11,7 +13,7 @@
  * Notification click handling from v1 is preserved unchanged.
  */
 
-const CACHE_NAME = 'lampstand-shell-v7';
+const CACHE_NAME = 'lampstand-shell-v8';
 const PRECACHE_URLS = [
   '/',
   '/app',
@@ -21,10 +23,16 @@ const PRECACHE_URLS = [
   '/icons/icon-512.png',
 ];
 
+// Filled in dist/sw.js by scripts/inject-modulepreload.mjs after each build.
+const BUILD_ASSETS = [];
+const isPageChunk = (path) => /^\/assets\/(?!.*\.worker-).+\.(?:js|css)$/.test(path);
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(PRECACHE_URLS);
+      // One failed chunk must not cost the reader the rest of the offline library.
+      await Promise.allSettled(BUILD_ASSETS.map((path) => cache.add(path)));
       try {
         const res = await cache.match('/');
         if (res) {
@@ -54,6 +62,14 @@ self.addEventListener('activate', (event) => {
             .map((k) => caches.delete(k))
         )
       ),
+      BUILD_ASSETS.length > 0 && caches.open(CACHE_NAME).then(async (cache) => {
+        const current = new Set(BUILD_ASSETS);
+        const stale = (await cache.keys()).filter((request) => {
+          const { pathname } = new URL(request.url);
+          return isPageChunk(pathname) && !current.has(pathname);
+        });
+        await Promise.all(stale.map((request) => cache.delete(request)));
+      }),
     ])
   );
 });
@@ -72,8 +88,10 @@ self.addEventListener('fetch', (event) => {
 
   // Cache-first for hashed /assets/ (immutable: the hash busts cache on deploy)
   if (url.pathname.startsWith('/assets/')) {
+    // The hash is the identity of the file, so Vary is ignored: a server that
+    // sends `Vary: Origin` would otherwise hide precached module scripts.
     event.respondWith(
-      caches.match(request).then(
+      caches.match(request, { ignoreVary: true }).then(
         (cached) =>
           cached ||
           fetch(request).then((res) => {
@@ -82,7 +100,7 @@ self.addEventListener('fetch', (event) => {
               caches.open(CACHE_NAME).then((c) => c.put(request, clone)).catch(() => {});
             }
             return res;
-          }).catch(() => caches.match(request).then((r) => r ?? Response.error()))
+          }).catch(() => Response.error())
       )
     );
     return;
@@ -96,11 +114,14 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((res) => {
           if (res.ok) {
+            // Both copies are taken now: the body is spent once the page reads it.
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => {
-              c.put('/', clone);
-              c.put('/app', res.clone()).catch(() => {});
-            }).catch(() => {});
+            const appClone = res.clone();
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then((c) => Promise.all([c.put('/', clone), c.put('/app', appClone)]))
+                .catch(() => {})
+            );
           }
           return res;
         })
