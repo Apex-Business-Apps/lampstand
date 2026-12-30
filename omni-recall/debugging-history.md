@@ -118,3 +118,9 @@
 - **Root Cause**: (1) Move events were heard on the bush, so a pointer that left it between two events was lost. (2) Chrome counted the flick as a scroll on a page that can scroll, and dropped the next tap to stop it.
 - **Fix**: `src/hooks/useMovable.ts` listens on the window for the length of a drag, and claims `touchmove` once it is a drag.
 - **Regression Shield**: `tests/e2e/movable-companion.spec.ts`, with a real mouse and real touch events. Component tests cannot see either fault.
+
+## 20. Ragged App Icon on Samsung Home Screens
+- **Symptom**: Owner screenshot from a Galaxy S25 Ultra: black bars and slices of a gold frame around the icon.
+- **Root Cause**: `icon-512-maskable.png` was the framed icon shrunk onto a black square, with its transparent corners left in. A maskable icon is cut to the phone's own shape, which exposed the frame, the corners, and the bars. The iOS set carried the same frame.
+- **Fix**: The same art without its frame, its dark background carried out to every edge.
+- **Regression Shield**: `tests/e2e/app-icons.spec.ts`.

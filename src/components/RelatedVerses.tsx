@@ -12,7 +12,10 @@ export function RelatedVerses({ to, references }: { to: string; references: stri
     setTexts({});
     for (const reference of references) {
       void openPassage(reference).then((passage) => {
-        if (isCurrent) setTexts((all) => ({ ...all, [reference]: passage?.text ?? null }));
+        if (!isCurrent) return;
+        // A long passage opens only in part here, and says so, for those who hear it read as well.
+        const text = passage && (passage.reference === reference ? passage.text : `${passage.text} ... continues to the end of ${reference}`);
+        setTexts((all) => ({ ...all, [reference]: text }));
       });
     }
     return () => {

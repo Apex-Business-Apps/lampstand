@@ -95,6 +95,18 @@ const plain = (text: string) =>
     .replace(/(^| )'+|'+(?= |$)/g, '$1')
     .trim()} `;
 
+const plainBooks = new WeakMap<string[][], string[][]>();
+
+/** A whole book made plain. Kept while the book is, so only the first search pays for it. */
+function plainBook(chapters: string[][]): string[][] {
+  let made = plainBooks.get(chapters);
+  if (!made) {
+    made = chapters.map((verses) => verses.map(plain));
+    plainBooks.set(chapters, made);
+  }
+  return made;
+}
+
 /** Words, and "phrases in quotation marks". */
 export function searchTerms(query: string): string[] {
   const phrases: string[] = [];
@@ -126,12 +138,15 @@ export async function searchScripture(
       const book = books[index];
       const chapters = await loadBook(book.code);
       if (!chapters) unopened += 1;
-      chapters?.forEach((verses, c) =>
-        verses.forEach((text, v) => {
-          const words = plain(text);
-          if (terms.every((term) => words.includes(` ${term}`))) found[index].push({ book, chapter: c + 1, verse: v + 1, text });
-        }),
-      );
+      if (chapters) {
+        plainBook(chapters).forEach((verses, c) =>
+          verses.forEach((words, v) => {
+            if (terms.every((term) => words.includes(` ${term}`))) {
+              found[index].push({ book, chapter: c + 1, verse: v + 1, text: chapters[c][v] });
+            }
+          }),
+        );
+      }
       done += 1;
       onProgress(done / books.length);
     }

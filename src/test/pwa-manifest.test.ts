@@ -26,7 +26,7 @@ describe('PWA manifest', () => {
 
   it('every declared icon file actually exists in public/', () => {
     for (const icon of manifest.icons as Array<{ src: string }>) {
-      const file = path.join('public', icon.src);
+      const file = path.join('public', icon.src.split('?')[0]);
       expect(fs.existsSync(file), `missing icon file: ${icon.src}`).toBe(true);
     }
   });
