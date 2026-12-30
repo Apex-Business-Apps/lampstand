@@ -31,9 +31,8 @@ Sources were read on 29 December 2026. Items marked **confirm** need one more ch
 
 ## Owner decisions
 1. **Analytics beacon.** The live site loads Cloudflare Web Analytics on every page while promising zero telemetry. Turn it off in the Cloudflare dashboard, or change the promise.
-2. **NABRE and ESV text.** Both publishers set conditions and require a notice: https://www.usccb.org/offices/new-american-bible/permissions and https://www.crossway.org/permissions/. Ask for written permission, or move those entries to the public domain text. This needs qualified legal review.
 
-Settled in December 2026: the code is AGPL-3.0 with the brand, art, and writing kept (`NOTICE.md`), streaks are opt-in, and Kids Corner is for a grown-up to read with a child.
+Settled in December 2026: every passage is World English Bible text, in the public domain, the code is AGPL-3.0 with the brand, art, and writing kept (`NOTICE.md`), streaks are opt-in, and Kids Corner is for a grown-up to read with a child.
 
 ## What we will not do
 No paid tier, no ads, no badges or leaderboards, no guilt after a missed day, and no verse that cannot be checked.

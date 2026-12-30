@@ -37,7 +37,7 @@ A faithful response is to stop confusing vigilance with faithfulness. There is w
   },
   'matt-11-28-30': {
     title: 'The Yoke That Gives Rest',
-    reflection: `Matthew 11:28-30 is not a vague invitation to relax. Jesus speaks to people worn down by burdens, including the religious weight of trying to prove themselves acceptable. A yoke is an image of being joined to a way of life. Jesus does not offer a life with no obedience. He offers an obedience shaped by his own heart, meek and humble, where the soul is not crushed by performance.
+    reflection: `Matthew 11:28-30 is not a vague invitation to relax. Jesus speaks to people worn down by burdens, including the religious weight of trying to prove themselves acceptable. A yoke is an image of being joined to a way of life. Jesus does not offer a life with no obedience. He offers an obedience shaped by his own heart, gentle and humble, where the soul is not crushed by performance.
 
 The rest here is not laziness. It is the relief of belonging to a Master who does not exploit the weary.`,
     relevance: `This matters today because many people are tired in a way sleep alone cannot repair. They are tired of measuring up, explaining themselves, optimizing everything, carrying family expectations, spiritual pressure, financial anxiety, and private guilt. This passage does not shame that tiredness. It calls it by name.
@@ -87,7 +87,7 @@ A faithful response may be one deliberate pause. Put the phone down. Let silence
   },
   'jer-29-11': {
     title: 'Hope Written to Exiles',
-    reflection: `Jeremiah 29:11 was first spoken to people in exile, not to people receiving an instant rescue. The wider letter tells them to build houses, plant gardens, seek the welfare of the city, and live faithfully in a place they did not choose. That context gives the promise its depth. God knows the plans, but the people still have to live through a long obedience.
+    reflection: `Jeremiah 29:11 was first spoken to people in exile, not to people receiving an instant rescue. The wider letter tells them to build houses, plant gardens, seek the welfare of the city, and live faithfully in a place they did not choose. That context gives the promise its depth. God knows his thoughts toward them, but the people still have to live through a long obedience.
 
 The hope is not escape from time. It is God's faithful purpose inside time, even when the setting is unwanted and the wait is longer than anyone hoped.`,
     relevance: `This matters today because this verse is often treated like a guarantee of quick success. The real promise is stronger and more sobering. God can give a future and a hope without pretending the present is easy.
@@ -97,7 +97,7 @@ A faithful response is to build in the meantime. Make the phone call. Keep the d
   },
   'psalm-34-18': {
     title: 'Near to the Brokenhearted',
-    reflection: `Psalm 34:18 gives one of Scripture's clearest answers to crushedness: nearness. It does not say the brokenhearted are embarrassing, spiritually deficient, or too much to bear. It says the Lord is close. That is not a small promise. When a spirit is crushed, distance can feel like the deepest wound. God answers that wound with presence.
+    reflection: `Psalm 34:18 gives one of Scripture's clearest answers to crushedness: nearness. It does not say the brokenhearted are embarrassing, spiritually deficient, or too much to bear. It says the Lord is near. That is not a small promise. When a spirit is crushed, distance can feel like the deepest wound. God answers that wound with presence.
 
 The passage also refuses to romanticize pain. The crushed spirit needs saving, not a lecture. The Lord's closeness is compassionate and active.`,
     relevance: `This matters today because people often hide their grief until it becomes presentable. They wait to pray until they can sound composed. They wait to be honest until they can control the shape of the story. Psalm 34:18 gives permission to come broken.
@@ -127,7 +127,7 @@ A faithful response is to invite God into the decision before the decision harde
   },
   'matt-5-14-16': {
     title: 'Light Placed Where It Can Serve',
-    reflection: `Matthew 5:14-16 comes immediately after the Beatitudes, so the light Jesus names is not celebrity brightness or religious performance. It is the visible life of people shaped by mercy, meekness, purity of heart, peacemaking, and courage under pressure. A city on a mountain cannot pretend to be invisible. A lamp is not lit so it can hide under a basket. Light is given for the sake of the house.
+    reflection: `Matthew 5:14-16 comes immediately after the Beatitudes, so the light Jesus names is not celebrity brightness or religious performance. It is the visible life of people shaped by mercy, meekness, purity of heart, peacemaking, and courage under pressure. A city on a hill cannot pretend to be invisible. A lamp is not lit so it can hide under a basket. Light is given for the sake of the house.
 
 The final aim is important: good works are seen, but the Father is glorified. The disciple is visible, but not as the destination. The life points beyond itself.`,
     relevance: `This matters today because visibility is often confused with self-promotion. Jesus gives a different vision. Hiddenness is not always humility, and exposure is not always vanity. The question is whether the light serves.
@@ -155,7 +155,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'zeph-3-17': {
     title: 'The Singing God',
-    reflection: `Zephaniah delivers harsh judgments against idolatry, but the book turns on a breathtaking pivot. The God who purges evil is revealed not as a cold judge, but as a fiercely tender savior. The imagery is almost scandalous in its intimacy: God does not merely tolerate his people; he rejoices over them. He sings. To "quiet you by his love" suggests a mother calming a frantic child. The majesty of God is expressed in his capacity for tender, exultant affection.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Zephaniah delivers harsh judgments against idolatry, but the book turns on a breathtaking pivot. The God who purges evil is revealed not as a cold judge, but as a fiercely tender savior. The imagery is almost scandalous in its intimacy: God does not merely tolerate his people; he rejoices over them. He sings. To "calm you in his love" suggests a mother calming a frantic child. The majesty of God is expressed in his capacity for tender, exultant affection.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Many people operate with a baseline assumption that God is perpetually disappointed in them: that they are a project to be managed. This passage shatters that cold theology. To be quieted by his love is to stop striving to earn your own existence.\n\nThe spiritual work here is actually quite difficult: to allow yourself to be loved without deflecting it, and to believe that the Creator's disposition toward you is one of profound, joyful song.`,
     prayer: `Father, quiet the frantic voices in my head with the reality of your love. Help me to believe that you actually rejoice over me. Amen.`,
   },
@@ -169,7 +169,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: 'The Rebellion of a Renewed Mind',
     reflection: `Paul uses two distinct verbs here: conformity is passive, like being poured into a mold. Transformation is organic, happening from the inside out, driven by the renewal of the mind. The "world" exerts a gravitational pull toward cynicism, self-interest, and outrage. Resisting this requires an entirely new operating system. A renewed mind learns to see reality through the lens of the cross, enabling a person to discern God's good will in the midst of a distorted culture.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are discipled every day by algorithms, news cycles, and cultural scripts that teach us what to fear and what to buy. To not be conformed requires intentional, daily friction against these forces. The renewal of the mind is the rigorous practice of exposing our assumptions to the truth of Christ.\n\nThe challenge today is to identify one area where your thinking is merely echoing the culture's anxiety, and ask God to rewrite that specific script.`,
-    prayer: `God, protect me from being poured into the mold of this anxious age. Renew my mind. Give me the clarity to discern what is truly good and acceptable in your sight. Amen.`,
+    prayer: `God, protect me from being poured into the mold of this anxious age. Renew my mind. Give me the clarity to discern what is truly good and well-pleasing in your sight. Amen.`,
   },
   '2-cor-12-9': {
     title: 'The Architecture of Grace',
@@ -179,7 +179,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'eph-2-8-9': {
     title: 'The End of the Resume',
-    reflection: `Grace is a scandalous concept. It defies the fundamental human economy of earning, deserving, and trading. Paul insists that salvation is entirely a gift, completely severed from human effort. If it could be earned by works, it would produce a spiritual caste system of the successful and the failures. By making it a pure gift, God levels the ground. The phrase "not your own doing" is both a profound relief and a blow to human pride. We bring nothing to the transaction except the need to be saved.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Grace is a scandalous concept. It defies the fundamental human economy of earning, deserving, and trading. Paul insists that salvation is entirely a gift, completely severed from human effort. If it could be earned by works, it would produce a spiritual caste system of the successful and the failures. By making it a pure gift, God levels the ground. The phrase "not of yourselves" is both a profound relief and a blow to human pride. We bring nothing to the transaction except the need to be saved.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Even within faith, there is a constant, subtle drift back toward performance. We try to pay God back, or we feel we have disqualified ourselves when we fail. This passage demands that we drop the resume.\n\nYou cannot earn what was freely given, and you cannot un-earn what you never deserved in the first place. Stand in the terrifying, liberating reality that you are loved apart from your performance.`,
     prayer: `Father, strip away my pride and my attempts to earn your love. Help me to drop my resume and stand entirely upon the gift of your grace. Amen.`,
   },
@@ -191,7 +191,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'heb-4-15-16': {
     title: 'The Sympathetic Throne',
-    reflection: `The ancient concept of the gods was that they were immune to human suffering. Hebrews presents a radical alternative: a High Priest who feels the weight of our frailty because he lived inside it. Jesus is a veteran of the human condition. Because he was tempted and tested, the "throne" is not a place of terrifying judgment for the struggling believer; it is a throne of grace. The invitation to "draw near with confidence" is based on his empathy, not our perfection.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The ancient concept of the gods was that they were immune to human suffering. Hebrews presents a radical alternative: a High Priest who feels the weight of our frailty because he lived inside it. Jesus is a veteran of the human condition. Because he was tempted and tested, the "throne" is not a place of terrifying judgment for the struggling believer; it is a throne of grace. The invitation to "draw near with boldness" is based on his empathy, not our perfection.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we fail or feel overwhelmed, our instinct is to hide from God, projecting our own disgust with ourselves onto Him. This text tells us that precisely in our "time of need" (when we are at our weakest and most compromised), we are to run toward God, not away.\n\nThe High Priest understands the exhaustion of the trial. Draw near today without cleaning yourself up first; the grace is specifically for the messy.`,
     prayer: `Jesus, you know the exact weight of my struggles because you lived in this world. Give me the confidence to run toward your throne of grace in my time of need. Amen.`,
   },
@@ -215,7 +215,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'rev-21-3-4': {
     title: 'The Final Healing',
-    reflection: `This is the horizon toward which the entire biblical narrative is hurtling. The ultimate hope is that God brings His dwelling place to a renewed earth. The intimacy is stunning: God himself acts as the comforter, wiping tears from the eyes of his people. Death, grief, crying, and pain (the tyrants of human history) are rendered obsolete. The "former things" pass away not by being ignored, but by being definitively conquered and healed.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `This is the horizon toward which the entire biblical narrative is hurtling. The ultimate hope is that God brings His dwelling place to a renewed earth. The intimacy is stunning: God himself acts as the comforter, wiping tears from the eyes of his people. Death, grief, crying, and pain (the tyrants of human history) are rendered obsolete. The "first things" pass away not by being ignored, but by being definitively conquered and healed.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When the present moment is agonizing, we need a future robust enough to pull us forward. This passage is not a fairy tale to numb us to current injustice; it is the absolute guarantee of how the story ends.\n\nOur current weeping is temporary, and our ultimate joy is permanent. In the face of loss or deep depression, this text gives us permission to grieve, while insisting that grief will not have the last word.`,
     prayer: `Lord, the pain of this present world is heavy. Anchor my soul to the horizon of your final healing. Give me hope that outlasts my current grief. Amen.`,
   },
@@ -227,7 +227,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'john-16-33': {
     title: 'Peace in the Squeeze',
-    reflection: `Jesus makes this statement on the eve of his execution. He does not promise an escape from suffering. The word "tribulation" means pressure, like pressing grapes. In this world, the pressure is guaranteed. But Jesus immediately brackets the pressure with two promises: "in me you may have peace" and "I have overcome the world." Peace is not a tranquil environment; it is a person. The victory is not that we will avoid the storm, but that the storm cannot capsize the One who has already overcome it.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus makes this statement on the eve of his execution. He does not promise an escape from suffering. The word for "trouble" means pressure, like pressing grapes. In this world, the pressure is guaranteed. But Jesus immediately brackets the pressure with two promises: "in me you may have peace" and "I have overcome the world." Peace is not a tranquil environment; it is a person. The victory is not that we will avoid the storm, but that the storm cannot capsize the One who has already overcome it.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often feel betrayed when life gets hard, secretly believing that faith was supposed to be a shield against pain. Hardship is not a sign that the system is broken; it is the nature of the present age. But panic is not required.\n\nWhen the pressure of the world squeezes you this week, the faithful response is not to fight back with the world's weapons, but to retreat into the fortress of Christ's finished work.`,
     prayer: `Lord, the world is applying pressure to my life. I take heart not in my own ability to overcome, but in the fact that you have already overcome the world. Give me your peace. Amen.`,
   },
@@ -257,13 +257,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'exod-14-14': {
     title: 'The Silence of Surrender',
-    reflection: `The Israelites are trapped between the impassable Red Sea and the charging Egyptian army. The natural human response to existential terror is noise: panic, strategizing, blaming, bargaining. Moses tells the terrified people to do the one thing that feels most counter-intuitive: be silent. This is not the silence of apathy; it is the silence of surrender. It is the terrifying act of dropping your weapons, ceasing your frantic attempts to save yourself, and making room for the Creator to act. To be silent here is to acknowledge that the battle has escalated beyond human capacity.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The Israelites are trapped between the impassable Red Sea and the charging Egyptian army. The natural human response to existential terror is noise: panic, strategizing, blaming, bargaining. Moses tells the terrified people to do the one thing that feels most counter-intuitive: be still. This is not the silence of apathy; it is the silence of surrender. It is the terrifying act of dropping your weapons, ceasing your frantic attempts to save yourself, and making room for the Creator to act. To be still here is to acknowledge that the battle has escalated beyond human capacity.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are conditioned to believe that our survival depends entirely on our hustle. When we face an impossible obstacle, we talk more, plan more, and panic more. This verse asks for a radical de-escalation of our nervous energy.\n\nWhat if the solution to your current crisis does not require another frantic email or another anxious defense? The challenge today is to identify the battle you are desperately trying to win in your own strength, and practice the frightening discipline of letting God fight it for you.`,
     prayer: `God of armies, my instinct when trapped is to panic and fight in my own strength. Teach me the discipline of holy silence. Fight for me where I am powerless. Amen.`,
   },
   '1-kings-19-11-12': {
     title: 'The God of the Whisper',
-    reflection: `Elijah has just experienced the spectacular, adrenaline-fueled victory at Mount Carmel, yet he is running for his life, depressed and suicidal. He goes to Horeb expecting God to show up in the dramatic elements: wind, earthquake, fire. But God intentionally bypasses the spectacle. He arrives in a "low whisper" (or "a sound of sheer silence"). Elijah needed to learn that God's presence is not confined to the spectacular or the catastrophic. God often does His deepest work not in the thunder of a crisis, but in the quiet, unglamorous intimacy of a whisper.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Elijah has just experienced the spectacular, adrenaline-fueled victory at Mount Carmel, yet he is running for his life, depressed and suicidal. He goes to Horeb expecting God to show up in the dramatic elements: wind, earthquake, fire. But God intentionally bypasses the spectacle. He arrives in "a still small voice" (or, as others hear the Hebrew, "a sound of sheer silence"). Elijah needed to learn that God's presence is not confined to the spectacular or the catastrophic. God often does His deepest work not in the thunder of a crisis, but in the quiet, unglamorous intimacy of a whisper.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are addicted to the spectacular. We look for God in the dramatic breakthroughs, the loud victories, the unmistakable signs. When life becomes quiet or monotonous, we assume God has left the building. This passage rebukes our demand for divine fireworks.\n\nIf you are exhausted from looking for God in the earthquake, stop. The invitation today is to lower the volume of your life enough to hear the whisper. God is speaking in the ordinary.`,
     prayer: `Father, I am addicted to the spectacular and the loud. Tune my ear to the sound of sheer silence. Meet me in the quiet, ordinary spaces where I have stopped looking for you. Amen.`,
   },
@@ -275,13 +275,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'micah-6-8': {
     title: 'The Distillation of Duty',
-    reflection: `The prophet is addressing a people who are offering increasingly extravagant sacrifices to appease God: thousands of rams, rivers of oil, even their own children. They think God wants spectacular religious performance. Micah cuts through the theatricality with staggering simplicity. God does not want religious pageantry; He wants character. "Do justice" means ensuring fairness for the vulnerable. "Love kindness" means a stubborn, loyal love. "Walk humbly" means recognizing your absolute dependence on the Creator. This is not a lower bar than sacrifice; it is a vastly higher one, because it demands the whole life.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The prophet is addressing a people who are offering increasingly extravagant sacrifices to appease God: thousands of rams, rivers of oil, even their own children. They think God wants spectacular religious performance. Micah cuts through the theatricality with staggering simplicity. God does not want religious pageantry; He wants character. "Act justly" means ensuring fairness for the vulnerable. "Love mercy" means a stubborn, loyal love. "Walk humbly" means recognizing your absolute dependence on the Creator. This is not a lower bar than sacrifice; it is a vastly higher one, because it demands the whole life.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often overcomplicate the Christian life, turning it into a complex system of theological mastery, emotional highs, or exhausting ministry performance. Micah brings us back to the bedrock.\n\nWhen you are paralyzed by the question of God's will for your life, the answer is already here. You don't need a vision for the next decade; you need to execute these three verbs today. Advocate for fairness. Show stubborn loyalty. Drop your pride before God right now.`,
-    prayer: `Lord, I constantly try to offer you complex religious performances instead of my actual life. Strip away the pageantry. Teach me to do justice, love kindness, and walk humbly with you today. Amen.`,
+    prayer: `Lord, I constantly try to offer you complex religious performances instead of my actual life. Strip away the pageantry. Teach me to act justly, love mercy, and walk humbly with you today. Amen.`,
   },
   'luke-15-20': {
     title: 'The Running Father',
-    reflection: `In Middle Eastern culture of the first century, an older patriarch did not run. It was considered undignified. The father in this parable violates social protocol entirely. The son is returning with a rehearsed speech to negotiate his way back as a servant, but the father does not wait for the apology. He sees the boy "a long way off" (implying he was already watching the horizon) and runs. He absorbs the shame of the village by running, effectively shielding the son from judgment. This is Jesus' definitive portrait of God: not a distant, arms-crossed judge waiting for us to grovel, but a Father who abandons his dignity to close the distance.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `In Middle Eastern culture of the first century, an older patriarch did not run. It was considered undignified. The father in this parable violates social protocol entirely. The son is returning with a rehearsed speech to negotiate his way back as a servant, but the father does not wait for the apology. He sees the boy "while he was still far off" (implying he was already watching the horizon) and runs. He absorbs the shame of the village by running, effectively shielding the son from judgment. This is Jesus' definitive portrait of God: not a distant, arms-crossed judge waiting for us to grovel, but a Father who abandons his dignity to close the distance.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Many of us have internalized a theology of the "arms-crossed God." We assume that when we mess up, we must painstakingly rebuild our spiritual resume before we can be accepted again. We rehearse our apologies, hoping to be hired back as a servant.\n\nThis parable destroys that legalism. If you are attempting to negotiate your way back into God's favor through better behavior, stop. The Father is already running toward you. Your only job is to let yourself be embraced before you even finish the apology.`,
     prayer: `Father, I am exhausted by trying to manage my own redemption. Thank you that you do not wait for me to get my act together. Help me to drop my rehearsed apologies and simply receive your embrace. Amen.`,
   },
@@ -299,7 +299,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'matt-25-40': {
     title: 'The Disguise of the King',
-    reflection: `In the ancient world, kings were encountered in palaces, surrounded by wealth and military might. Jesus completely subverts the locus of divine presence. He does not just say he cares about the hungry, the naked, the sick, and the imprisoned. He says he *is* them. The King has disguised himself in the most marginalized, discarded elements of society. The shocking part of the parable is that both the righteous and the unrighteous are surprised. True justice and mercy are not performed as a calculated strategy to impress God; they are the organic overflow of a heart that recognizes human dignity where the world sees only waste.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `In the ancient world, kings were encountered in palaces, surrounded by wealth and military might. Jesus completely subverts the locus of divine presence. He does not just say he cares about the hungry, the naked, the sick, and the imprisoned. He says he is them. The King has disguised himself in the most marginalized, discarded elements of society. The shocking part of the parable is that both the righteous and the unrighteous are surprised. True justice and mercy are not performed as a calculated strategy to impress God; they are the organic overflow of a heart that recognizes human dignity where the world sees only waste.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often look for profound spiritual experiences in highly curated environments: worship services, retreats, theological debates. This passage relocates our spiritual geography. If you want to encounter Christ, you have to go to the margins.\n\nHe is hiding in the people our society is trying to ignore. The challenge today is to look at the person who interrupts your day, who annoys you, who needs your help, and to treat them with the exact level of dignity you would offer to the King of the universe.`,
     prayer: `Lord, I constantly look for you in the spectacular and the successful. Forgive me for ignoring you in the vulnerable. Give me the eyes to see you disguised in the least of these, and the hands to serve you there. Amen.`,
   },
@@ -317,19 +317,19 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'rom-5-8': {
     title: 'The Timing of Love',
-    reflection: `The shock of this verse is in the timing. Paul argues in the preceding verse that it is rare for someone to die for a righteous person. Human love is almost always conditional; it requires an object that is worthy, attractive, or at least promising. God's love detonates that logic. He does not wait for us to clean ourselves up, reach a moral baseline, or even ask for help. He acts "while we were still sinners" (while we were actively hostile to His rule). The cross is the ultimate proof that God's love is generated entirely by His own character, not by our lovability.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The shock of this verse is in the timing. Paul argues in the preceding verse that it is rare for someone to die for a righteous person. Human love is almost always conditional; it requires an object that is worthy, attractive, or at least promising. God's love detonates that logic. He does not wait for us to clean ourselves up, reach a moral baseline, or even ask for help. He acts "while we were yet sinners" (while we were actively hostile to His rule). The cross is the ultimate proof that God's love is generated entirely by His own character, not by our lovability.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `The deepest fear of the human heart is that if we are fully known, we will be rejected. So we curate our image, hiding our failures even from God, hoping to become acceptable before we approach Him. Romans 5:8 annihilates the need for hiding.\n\nIf He loved you enough to die for you at your absolute worst, He is not going to abandon you now that you are His. Stop trying to make yourself presentable before you pray. Bring your unedited, messy self to the God who loved you first.`,
     prayer: `Father, my instinct is to clean myself up before I come to you. Thank you that you did not wait for me to become worthy. Anchor my security in the staggering truth that you died for me while I was still an enemy. Amen.`,
   },
   'eph-3-20-21': {
     title: 'The Collapse of Our Categories',
-    reflection: `Paul runs out of vocabulary trying to describe the capacity of God. The Greek phrasing is explosive: meaning super-abundantly, over and above, beyond all measure. God is not bound by the limits of our imagination or the poverty of our requests. But notice where this limitless power is located: "according to the power at work *within us*." The engine that created the cosmos and raised Christ from the dead is currently operating inside the life of the believer. The goal of this power is not our personal comfort, but the eternal glory of God.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul runs out of vocabulary trying to describe the capacity of God. The Greek phrasing is explosive: meaning super-abundantly, over and above, beyond all measure. God is not bound by the limits of our imagination or the poverty of our requests. But notice where this limitless power is located: "according to the power that works in us." The engine that created the cosmos and raised Christ from the dead is currently operating inside the life of the believer. The goal of this power is not our personal comfort, but the eternal glory of God.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Our prayers are often tragically small. We ask God to tweak our circumstances, to make our lives 10% easier, to manage the status quo. We project our own limitations onto the Creator. This doxology challenges us to expand our categories.\n\nYou are praying to a God who views your most audacious, impossible request as a small thing. The challenge today is to stop insulting God with tiny, manageable prayers. Ask for the impossible, not to fund your own ego, but to see His glory displayed in your life.`,
     prayer: `Lord, forgive me for the smallness of my imagination and the timidity of my prayers. You are able to do exceedingly abundantly above all I ask or think. Blow the roof off my expectations today, for your glory. Amen.`,
   },
   '2-cor-4-16-17': {
     title: 'The Weight of Glory',
-    reflection: `Paul was beaten, shipwrecked, starved, and imprisoned. To call his suffering a "light momentary affliction" is mathematically impossible unless it is placed on a scale opposite to eternity. Paul is not engaged in positive thinking; he is utilizing an eternal metric. The "outer self" (the physical body, the circumstances, the mortal life) is undeniably decaying. That is a fact. But simultaneously, the "inner self" is being regenerated. The suffering is not random; it is "preparing" or producing a glory that is so massive, so heavy, that the pain of this life cannot even be compared to it.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul was beaten, shipwrecked, starved, and imprisoned. To call his suffering a "light affliction, which is for the moment" is mathematically impossible unless it is placed on a scale opposite to eternity. Paul is not engaged in positive thinking; he is utilizing an eternal metric. The "outward person" (the physical body, the circumstances, the mortal life) is undeniably decaying. That is a fact. But simultaneously, the "inward person" is being renewed. The suffering is not random; it "works for us" a glory that is so massive, so heavy, that the pain of this life cannot even be compared to it.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We live in a culture terrified of aging, decay, and suffering. When our bodies fail or our circumstances collapse, it feels like the end of the story. Paul provides a radically different lens. If you are in Christ, your decay is not the final reality; it is merely the scaffolding being removed.\n\nDo not lose heart when your strength fails today. The pain you are carrying is not meaningless; it is forging a weight of glory that will make you forget the affliction ever existed.`,
     prayer: `God, my outer self is wasting away, and my afflictions often feel anything but light. Give me the eternal metric of the Apostle Paul. Renew my inner self today, and anchor my hope in the coming weight of glory. Amen.`,
   },
@@ -347,13 +347,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'gen-16-13': {
     title: 'The God Who Sees the Invisible',
-    reflection: `Hagar is arguably the most marginalized person in Genesis. She is an Egyptian slave, a surrogate mother exploited by Abram and Sarai, and now a fugitive dying in the desert. She is a woman without agency or protection. Yet, God does not send an angel to Abraham to fix the situation; He goes directly to the desert to find the discarded slave. Hagar is the first person in Scripture to give God a name: El Roi, the God of seeing. She realizes that the God of the cosmos is intimately attentive to the trauma of an anonymous, abused woman in the wilderness.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Hagar is arguably the most marginalized person in Genesis. She is an Egyptian slave, a surrogate mother exploited by Abram and Sarai, and now a fugitive dying in the desert. She is a woman without agency or protection. Yet, God does not send an angel to Abraham to fix the situation; He goes directly to the desert to find the discarded slave. Hagar is the first person in Scripture to give God a name: El Roi, the God who sees. She realizes that the God of the cosmos is intimately attentive to the trauma of an anonymous, abused woman in the wilderness.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `It is incredibly easy to feel invisible: overlooked by systems, forgotten by the successful, unseen in our private grief. Hagar's story is a theological protest against the idea that God only pays attention to the powerful.\n\nHe is El Roi. He sees the panic attack in the bathroom, the quiet exhaustion of caregiving, the silent sting of rejection. The comfort today is not necessarily an immediate rescue, but the profound dignity of being deeply, attentively seen by the Creator when the world looks right past you.`,
-    prayer: `El Roi, God of seeing, there are places in my life where I feel entirely invisible. Thank you that you do not reserve your attention for the powerful. Give me the dignity of knowing that you see me in my wilderness today. Amen.`,
+    prayer: `El Roi, God who sees, there are places in my life where I feel entirely invisible. Thank you that you do not reserve your attention for the powerful. Give me the dignity of knowing that you see me in my wilderness today. Amen.`,
   },
   'isa-53-3': {
     title: 'Acquainted with Grief',
-    reflection: `This prophetic vision of the Suffering Servant dismantles the human expectation of what divine power should look like. We expect God to be insulated from pain, arriving in invulnerable majesty. Instead, Isaiah describes a Savior who is intimately fluent in suffering. "Acquainted with grief" is a profound translation; grief is not a stranger He briefly met, but a companion He knows thoroughly. He did not hover above human misery; He sank into it. He was subjected to the ultimate social alienation: the kind of suffering that makes people avert their eyes.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `This prophetic vision of the Suffering Servant dismantles the human expectation of what divine power should look like. We expect God to be insulated from pain, arriving in invulnerable majesty. Instead, Isaiah describes a Savior who is intimately fluent in suffering. "Acquainted with disease" can also be heard as "acquainted with grief"; neither is a stranger He briefly met, but a companion He knows thoroughly. He did not hover above human misery; He sank into it. He was subjected to the ultimate social alienation: the kind of suffering that makes people avert their eyes.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we are deep in sorrow, well-meaning people often offer bright platitudes because they cannot handle the gravity of our grief. They avert their eyes. But this passage tells us that Jesus does not flinch.\n\nHe does not need you to rush through your pain to make Him comfortable. If you are carrying a heavy sorrow today, you are not praying to a God who is confused by your tears. You are praying to a Man of Sorrows. Bring your unfiltered grief to the One who is fluent in it.`,
     prayer: `Lord Jesus, Man of Sorrows, I am so grateful that you do not demand forced optimism from me. You are acquainted with grief. Sit with me in my sorrow today, and let me find comfort in your solidarity. Amen.`,
   },
@@ -389,7 +389,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'acts-17-27-28': {
     title: 'The Proximity of the Divine',
-    reflection: `Paul is speaking to Greek philosophers in Athens, men who viewed the divine as abstract, distant, and emotionally detached. Paul introduces a God who orchestrates history specifically so that humans might grope in the dark and find Him. Then he delivers the staggering claim: He is not far. God is not geographically distant, nor is He hidden behind complex religious rituals. He is the very environment in which we exist. To say "in Him we live and move" means the air we breathe is thick with His presence, even when we are entirely unaware of it.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul is speaking to Greek philosophers in Athens, men who viewed the divine as abstract, distant, and emotionally detached. Paul introduces a God who orchestrates history specifically so that humans might grope in the dark and find Him. Then he delivers the staggering claim: He is not far. God is not geographically distant, nor is He hidden behind complex religious rituals. He is the very environment in which we exist. To say "in him we live, move, and have our being" means the air we breathe is thick with His presence, even when we are entirely unaware of it.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often feel that we have to make a long, exhausting journey to find God: that we must climb a spiritual mountain to get His attention. Paul says the journey is an illusion.\n\nYou do not have to travel to find Him; you only have to wake up to the reality that you are already immersed in Him. The practice today is to stop striving to reach a distant deity, and simply acknowledge the terrifying, comforting reality that God is closer to you than your own breath.`,
     prayer: `Father, I often act as though you are millions of miles away, hiding behind the clouds. Wake me up to your proximity. Let me realize that in every ordinary moment today, in you I live and move and have my being. Amen.`,
   },
@@ -407,21 +407,21 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'gal-2-20': {
     title: 'The Execution of the Ego',
-    reflection: `Paul is not speaking in metaphors. He views his old, ego-driven, self-justifying life as having been literally executed on the cross with Jesus. The "I" that was obsessed with performance and reputation is dead. What occupies the space now is the living presence of Christ. This is the radical core of Christian identity: it is not about a bad person trying to become a good person. It is about a dead person waking up to a completely new, borrowed life. The motive for this new life is not fear, but the staggering realization that the Son of God "loved me and gave himself for me."\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul is not speaking in metaphors. He views his old, ego-driven, self-justifying life as having been literally executed on the cross with Jesus. The "I" that was obsessed with performance and reputation is dead. What occupies the space now is the living presence of Christ. This is the radical core of Christian identity: it is not about a bad person trying to become a good person. It is about a dead person waking up to a completely new, borrowed life. The motive for this new life is not fear, but the staggering realization that the Son of God "loved me and gave himself up for me."\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We spend so much energy trying to improve our "self": trying to make it stronger, more impressive, more spiritual. Paul says the old self cannot be improved; it had to be crucified.\n\nTrue freedom is the realization that your life is no longer your own project. You don't have to defend your reputation, because you are dead. You don't have to manufacture righteousness, because Christ lives in you. The invitation today is to drop the exhausting project of self-improvement and surrender to the life of Christ operating within you.`,
     prayer: `Jesus, I am exhausted from trying to manage and improve my old self. Thank you that it was crucified with you. Live your life through me today. I surrender my ego to the reality of your love. Amen.`,
   },
   'phil-2-5-7': {
     title: 'The Upward Path of Descent',
     reflection: `This is the great "kenosis" (emptying) hymn. The Greco-Roman world viewed power as something to be seized, hoarded, and used to dominate others. Jesus, possessing the ultimate power of the cosmos, views it entirely differently. He does not view equality with God as a treasure to be tightly grasped for His own advantage. Instead, He pours it out. The trajectory of divinity is downward. He descends from the throne to the towel, from the towel to the cross. He redefines power not as the capacity to control, but as the capacity to serve at absolute cost to Himself.\n\n${TONE_SUFFIX.balanced}`,
-    relevance: `Every room we enter has an invisible ladder, and human nature demands that we climb it: competing for status, influence, and recognition. This passage demands a total inversion of our instincts. "Have this mind" is a command to step off the ladder.\n\nThe most Christ-like thing you can do today is to look at whatever privilege, power, or advantage you possess, and refuse to use it for your own insulation. Empty yourself. Take the posture of a servant in the exact place where you have the power to demand to be served.`,
+    relevance: `Every room we enter has an invisible ladder, and human nature demands that we climb it: competing for status, influence, and recognition. This passage demands a total inversion of our instincts. "Have this in your mind" is a command to step off the ladder.\n\nThe most Christ-like thing you can do today is to look at whatever privilege, power, or advantage you possess, and refuse to use it for your own insulation. Empty yourself. Take the posture of a servant in the exact place where you have the power to demand to be served.`,
     prayer: `Lord Jesus, my instinct is always to grasp for power, status, and comfort. Give me your mind. Teach me the terrifying, beautiful freedom of emptying myself for the sake of others. Amen.`,
   },
   'heb-12-1-2': {
     title: 'The Aerodynamics of Faith',
     reflection: `The imagery is of an ancient stadium. The saints of the past (the "cloud of witnesses") are not sitting in the stands judging; their lives are testifying that the race can be finished. The writer commands us to strip down. Notice he distinguishes between "weight" and "sin." Sin will obviously destroy you, but a weight is not necessarily evil: it is simply something that slows you down. A runner cannot sprint in an overcoat. But the secret to the endurance is not looking at your feet or obsessing over your speed; it is fixing your eyes exclusively on Jesus.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are often exhausted not because we are engaged in massive rebellion, but because we are carrying too much weight. We carry the weight of other people's expectations, the weight of constant distraction, the weight of our own ambitions.\n\nYou cannot run the race carrying a suitcase. The challenge today is to identify one specific "weight" that is not necessarily a sin, but is tangling your feet and slowing your pursuit of Christ. Drop it, and shift your gaze back to the finish line.`,
-    prayer: `Lord, I am out of breath and tangled in things that are slowing me down. Give me the courage to drop the weights I have been carrying. Lock my eyes on you, the perfecter of my faith, so I can run with endurance. Amen.`,
+    prayer: `Lord, I am out of breath and tangled in things that are slowing me down. Give me the courage to drop the weights I have been carrying. Lock my eyes on you, the perfecter of my faith, so I can run with perseverance. Amen.`,
   },
   'rev-3-20': {
     title: 'The Courtesy of the King',
@@ -443,7 +443,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'lam-3-19-21': {
     title: 'The Discipline of Memory',
-    reflection: `Jeremiah is drowning in the memory of his trauma. The wormwood and the gall are vivid metaphors for intense, bitter suffering. His soul is 'bowed down' by the intrusive repetition of his grief. But in verse 21, he executes a violent pivot of the mind: 'But this I call to mind, and therefore I have hope.' He does not try to erase the bitter memory; he intentionally introduces a superior memory: the memory of God's steadfast love. Hope is not a feeling here; it is the refusal to let trauma dictate the entire narrative.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jeremiah is drowning in the memory of his trauma. The wormwood and the bitterness are vivid metaphors for intense, bitter suffering. His soul is 'bowed down' by the intrusive repetition of his grief. But in verse 21, he executes a violent pivot of the mind: 'This I recall to my mind; therefore I have hope.' He does not try to erase the bitter memory; he intentionally introduces a superior memory: the memory of God's steadfast love. Hope is not a feeling here; it is the refusal to let trauma dictate the entire narrative.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Trauma has a way of hijacking our memory, forcing us to replay our worst moments until they feel like our only reality. Jeremiah offers a survival tactic. When the bitter memories threaten to pull you under, you must actively call to mind the character of God. The practice today is to intercept your spiraling thoughts with deliberate, stubborn remembrance of grace.`,
     prayer: `Lord, my mind is bowing down under the weight of bitter memories. Give me the strength to forcefully call your faithfulness to mind. Let my hope be anchored in your character. Amen.`,
   },
@@ -461,27 +461,27 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'mark-4-39-40': {
     title: 'The Sleep of Sovereignty',
-    reflection: `The disciples are experienced fishermen panicking in a lethal storm, while Jesus is asleep on a cushion. His sleep is not apathy; it is the profound rest of absolute sovereignty. When He wakes, He speaks to the chaos of the sea the way one scolds a disruptive child: 'Peace! Be still!' The storm instantly submits. But His question to the disciples is piercing: 'Have you still no faith?' He expected them to know that a boat carrying the Son of God could not sink, regardless of the weather.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The disciples are experienced fishermen panicking in a lethal storm, while Jesus is asleep on a cushion. His sleep is not apathy; it is the profound rest of absolute sovereignty. When He wakes, He speaks to the chaos of the sea the way one scolds a disruptive child: 'Peace! Be still!' The storm instantly submits. But His question to the disciples is piercing: 'How is it that you have no faith?' He expected them to know that a boat carrying the Son of God could not sink, regardless of the weather.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often interpret God's silence during our crises as abandonment. We want Him to wake up and panic with us. But His calm is evidence of His control. The storm in your life is terrifying to you, but it is entirely subject to His voice. The invitation today is to stop demanding that God panic, and instead, rest in the boat with Him.`,
     prayer: `Jesus, the storm around me is loud, and I am terrified that you are asleep. Rebuke the chaos. Give me the faith to trust that a life anchored to you cannot sink. Amen.`,
   },
   'john-13-7': {
     title: 'The Postponement of Understanding',
-    reflection: `Jesus is washing Peter's feet: an act of staggering divine humiliation that offends Peter's sense of propriety. Peter demands an explanation. Jesus refuses to give one in the moment, offering only a promise: 'afterward you will understand.' Jesus claims the right to act in our lives in ways that are deeply confusing, disorienting, and seemingly contradictory, asking for obedience before comprehension. Understanding is not a prerequisite for trust; it is the eventual reward.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus is washing Peter's feet: an act of staggering divine humiliation that offends Peter's sense of propriety. Peter demands an explanation. Jesus refuses to give one in the moment, offering only a promise: 'you will understand later.' Jesus claims the right to act in our lives in ways that are deeply confusing, disorienting, and seemingly contradictory, asking for obedience before comprehension. Understanding is not a prerequisite for trust; it is the eventual reward.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are obsessed with the 'why' of our circumstances. We feel entitled to an explanation before we submit to the process. Jesus asks for the exact opposite. He is doing something in your life right now that makes no sense to you. The challenge is to let Him wash your feet (to let Him work in your heart) without demanding the blueprint first. The understanding will come later.`,
     prayer: `Lord, I am deeply confused by what you are allowing in my life right now. I surrender my demand for an immediate explanation. Help me to trust what you are doing in the dark. Amen.`,
   },
   'rom-8-26': {
     title: 'The Groaning Spirit',
-    reflection: `Paul identifies a common, agonizing human experience: the paralysis of prayer. There are times when suffering is so dense, or confusion so profound, that we simply do not know what to ask for. We have no words. In this precise moment of weakness, the Holy Spirit steps in as our proxy. The Spirit does not offer polite, articulate sentences; He intercedes with 'groanings too deep for words.' God the Spirit takes our inarticulate agony and translates it perfectly to God the Father.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul identifies a common, agonizing human experience: the paralysis of prayer. There are times when suffering is so dense, or confusion so profound, that we simply do not know what to ask for. We have no words. In this precise moment of weakness, the Holy Spirit steps in as our proxy. The Spirit does not offer polite, articulate sentences; He intercedes with 'groanings which can’t be uttered.' God the Spirit takes our inarticulate agony and translates it perfectly to God the Father.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `If you are too exhausted, too grieving, or too confused to pray today, do not add guilt to your burden. You do not need to construct a coherent theological argument to get God's attention. Your silence and your tears are already being translated by the Spirit. Rest in the profound comfort that you are being prayed for, even when you cannot pray.`,
     prayer: `Holy Spirit, I have no words left. I do not know what to ask for. Take my confusion and my groaning, and intercede for me according to the will of God. Amen.`,
   },
   'job-13-15': {
     title: 'The Paradox of Desperate Trust',
-    reflection: `Job utters what might be the most staggering declaration of faith in the entire biblical canon. His life is a smoking crater. He believes God is the one actively destroying him. Yet, in the same breath that he accuses God of slaying him, he declares his absolute hope in Him. This is not passive resignation; the second half of the verse says, 'yet I will argue my ways to his face.' It is a fierce, wrestling, bleeding trust that refuses to let go of God, even when God seems like the enemy.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Job utters what might be the most staggering sentence in the entire book. His life is a smoking crater. He believes God is the one actively destroying him, and he says plainly that he has no hope left. Yet, in the same breath, he refuses to leave: 'Nevertheless, I will maintain my ways before him.' The Hebrew can also be heard as 'though he slay me, yet will I trust in him,' and both readings end in the same place, with a man still standing in front of God. This is not passive resignation. It is a fierce, wrestling, bleeding trust that refuses to let go of God, even when God seems like the enemy.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Faith is often presented as a serene, untroubled disposition. Job proves that true faith can look like a furious, heartbroken argument with the Almighty. You are allowed to be angry. You are allowed to demand answers. But true faith takes its argument directly to God, refusing to walk away. The practice today is to stay in the room with God, even if all you have is tears and questions.`,
-    prayer: `Lord, my life feels like a paradox, and I am struggling to understand your hand in my pain. Though I am crushed, give me the fierce grace to keep hoping in you. Amen.`,
+    prayer: `Lord, my life feels like a paradox, and I am struggling to understand your hand in my pain. When my own hope has run out, give me the fierce grace to stay before you. Amen.`,
   },
   'psalm-88-18': {
     title: 'The Psalm Without a Resolution',
@@ -491,7 +491,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'matt-26-39': {
     title: 'The Agony of the Cup',
-    reflection: `In Gethsemane, the Son of God is sweating blood, terrified of the impending cross. He prays for an escape hatch: 'let this cup pass from me.' The humanity of Jesus is on full, agonizing display. He does not want to suffer. But the turning point of human history hinges on the next phrase: 'nevertheless, not as I will, but as you will.' He subordinates His legitimate human desire for safety to the terrifying, redemptive will of the Father. This is the ultimate definition of obedience.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `In Gethsemane, the Son of God is sweating blood, terrified of the impending cross. He prays for an escape hatch: 'let this cup pass away from me.' The humanity of Jesus is on full, agonizing display. He does not want to suffer. But the turning point of human history hinges on the next phrase: 'nevertheless, not what I desire, but what you desire.' He subordinates His legitimate human desire for safety to the terrifying, redemptive will of the Father. This is the ultimate definition of obedience.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are often taught that if we just have enough faith, God will give us what we want. Gethsemane shatters that theology. Sometimes, the cup does not pass. True faith is not the ability to command God to change our circumstances; it is the agonizing, beautiful surrender to His ultimate purpose, even when it costs us everything.`,
     prayer: `Father, I am begging for this cup of suffering to pass from me. But if it cannot, give me the strength of Christ to say: nevertheless, not my will, but yours be done. Amen.`,
   },
@@ -503,13 +503,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'luke-22-31-32': {
     title: 'The Sifting and the Surety',
-    reflection: `Jesus informs Peter of a terrifying reality: Satan has requested permission to crush him, and God has allowed it. But Jesus does not say, 'I have prayed that you won't be sifted.' He says, 'I have prayed for you that your faith may not fail.' Jesus knows Peter is about to violently deny Him. But Jesus looks past the impending failure to the eventual restoration: 'when you have turned again.' Peter's survival does not depend on his own courage, which is about to evaporate; it depends entirely on the intercession of Christ.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus informs Peter of a terrifying reality: Satan has requested permission to crush him, and God has allowed it. But Jesus does not say, 'I prayed that you won't be sifted.' He says, 'I prayed for you, that your faith wouldn’t fail.' Jesus knows Peter is about to violently deny Him. But Jesus looks past the impending failure to the eventual restoration: 'when once you have turned again.' Peter's survival does not depend on his own courage, which is about to evaporate; it depends entirely on the intercession of Christ.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we undergo intense spiritual or emotional sifting, we assume we are outside of God's protection. But the sifting is often permitted to destroy our deadly self-reliance. Your security does not rest on your flawless performance; it rests on the fact that the Son of God is actively praying for you right now. Your failure will not be fatal.`,
     prayer: `Lord, the sifting is intense, and my courage is failing. I take refuge in the fact that you are praying for me. Hold my faith together when I cannot hold it myself. Amen.`,
   },
   'psalm-27-13-14': {
     title: 'Confidence in the Waiting',
-    reflection: `David is surrounded by false witnesses and violent enemies. The pressure is crushing. Verse 13 is a gasp for air: 'I believe that I shall look upon the goodness of the LORD in the land of the living!' He refuses to postpone God's goodness entirely to the afterlife. He expects grace here, in the dirt and blood of the present world. But the mechanism for experiencing this is grueling: 'Wait for the LORD.' Waiting requires an active, muscular courage. It is the refusal to panic and take matters into your own hands.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `David is surrounded by false witnesses and violent enemies. The pressure is crushing. Verse 13 is a gasp for air: 'I am still confident of this: I will see the goodness of the LORD in the land of the living.' He refuses to postpone God's goodness entirely to the afterlife. He expects grace here, in the dirt and blood of the present world. But the mechanism for experiencing this is grueling: 'Wait for the LORD.' Waiting requires an active, muscular courage. It is the refusal to panic and take matters into your own hands.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are a culture that demands immediate resolution. When God delays, we assume He is denying. David challenges us to an active, courageous waiting. The command to 'let your heart take courage' implies that courage is a choice you make while waiting in the dark. Do not abandon your post today. The goodness of God is coming.`,
     prayer: `God, I am exhausted from waiting, and I am tempted to take control of the situation. Give my heart the courage to stay at my post. Let me see your goodness in the land of the living. Amen.`,
   },
@@ -521,31 +521,31 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   '1-kings-19-4': {
     title: 'The Exhaustion of the Prophet',
-    reflection: `Elijah has just defeated the prophets of Baal and called down fire from heaven. But one threat from Jezebel breaks him. He runs into the desert, collapses under a broom tree, and asks God to kill him. He is suffering from profound physical, emotional, and spiritual burnout. The remarkable thing is God's response. God does not rebuke his lack of faith or give him a theological lecture. God lets him sleep, and sends an angel to bake him bread. God treats the prophet's depression with radical, practical tenderness.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Elijah has just defeated the prophets of Baal and called down fire from heaven. But one threat from Jezebel breaks him. He runs into the desert, collapses under a juniper tree, and asks God to kill him. He is suffering from profound physical, emotional, and spiritual burnout. The remarkable thing is God's response. God does not rebuke his lack of faith or give him a theological lecture. God lets him sleep, and sends an angel to bake him bread. God treats the prophet's depression with radical, practical tenderness.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often spiritualize our exhaustion, assuming that our depression or burnout is a sign of spiritual failure. This text gives us permission to be entirely, humanly depleted. Sometimes the most spiritual thing you can do is not to pray harder, but to sleep, eat, and let God care for your physical body. You do not have to be strong today.`,
     prayer: `Lord, I am depleted, exhausted, and running on empty. Thank you that you do not rebuke my frailty. Give me the grace to stop striving, to rest, and to receive your practical care. Amen.`,
   },
   'psalm-139-11-12': {
     title: 'The Illumination of the Dark',
-    reflection: `The psalmist contemplates the terrifying possibility of being swallowed by absolute darkness, whether literal danger, depression, or hiding from God. But he arrives at a stunning realization: darkness is only an obstacle to human eyes. To the Creator of light, the darkness is utterly transparent. 'The night is bright as the day.' God does not need to turn on a light to find us in the abyss; His presence is the light that penetrates the thickest gloom.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The psalmist contemplates the terrifying possibility of being swallowed by absolute darkness, whether literal danger, depression, or hiding from God. But he arrives at a stunning realization: darkness is only an obstacle to human eyes. To the Creator of light, the darkness is utterly transparent. 'The night shines as the day.' God does not need to turn on a light to find us in the abyss; His presence is the light that penetrates the thickest gloom.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When depression or anxiety descends, it feels like a heavy blanket that cuts us off from God and humanity. We feel hidden and lost. This psalm promises that your darkness does not confuse God. He can see you perfectly in the pitch black. You do not have to find your way back to the light; the Light has already found you in the dark.`,
     prayer: `God, the darkness feels overwhelming, and I feel entirely lost. Remind my soul that the night is not dark to you. See me in this place, and sit with me until the light returns. Amen.`,
   },
   'rom-5-3-5': {
     title: 'The Chain Reaction of Suffering',
-    reflection: `Paul makes a claim that sounds insane to modern ears: 'we rejoice in our sufferings.' He is not a masochist; he rejoices because he understands the mechanics of grace. Suffering is the catalyst for a divine chain reaction. It produces endurance (the muscle to keep going), which produces character (a soul tested in the fire), which produces hope (an unshakeable confidence in God). This hope 'does not put us to shame' because it is not based on human optimism, but on the Holy Spirit poured into our hearts.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul makes a claim that sounds insane to modern ears: 'we also rejoice in our sufferings.' He is not a masochist; he rejoices because he understands the mechanics of grace. Suffering is the catalyst for a divine chain reaction. It produces perseverance (the muscle to keep going), which produces proven character (a soul tested in the fire), which produces hope (an unshakeable confidence in God). This hope 'doesn’t disappoint us' because it is not based on human optimism, but on the Holy Spirit poured into our hearts.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We typically view suffering as a meaningless interruption to our lives. Paul demands that we view it as a forge. Your pain is not random, and it is not wasted. It is the exact tool God is using to forge a bulletproof hope in your soul. The challenge today is to stop fighting the process, and let the suffering do its holy work.`,
-    prayer: `Lord, I despise this suffering, and I want an exit. Change my perspective. Let this pain produce endurance, character, and an unshakeable hope that will not put me to shame. Amen.`,
+    prayer: `Lord, I despise this suffering, and I want an exit. Change my perspective. Let this pain produce perseverance, proven character, and an unshakeable hope that will not disappoint me. Amen.`,
   },
   'heb-11-1': {
     title: 'The Architecture of Faith',
-    reflection: `The writer defines faith not as a blind leap in the dark, but as a solid, structural reality. 'Assurance' (hypostasis) is a word used for a title deed or a foundation. 'Conviction' is the legal evidence presented in a courtroom. Faith is treating the promises of God as absolute, concrete realities, even when they are completely invisible to the physical eye. It is the ability to live in the present based on the absolute certainty of God's future.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The writer defines faith not as a blind leap in the dark, but as a solid, structural reality. 'Assurance' (hypostasis) is a word used for a title deed or a foundation. 'Proof' (elenchos) is the legal evidence presented in a courtroom. Faith is treating the promises of God as absolute, concrete realities, even when they are completely invisible to the physical eye. It is the ability to live in the present based on the absolute certainty of God's future.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We are trained to only trust what we can see, measure, and control. Biblical faith demands a completely different operating system. It asks you to bet your entire life on a God you cannot see. If your circumstances look bleak today, faith is the defiant refusal to let the visible world have the final say. Hold the title deed of God's promise.`,
     prayer: `Father, my eyes are overwhelmed by the visible problems around me. Give me the assurance of things hoped for. Let my faith be a solid foundation when everything else gives way. Amen.`,
   },
   '2-cor-1-8-9': {
     title: 'The Death of Self-Reliance',
-    reflection: `Paul, the great apostle, admits to an episode of absolute psychological and physical collapse. He was 'burdened beyond strength' and 'despaired of life itself.' He felt the executioner's sword on his neck. But then he reveals the theological purpose of this absolute crushing: 'to make us rely not on ourselves but on God who raises the dead.' God allowed the pressure to exceed Paul's human capacity so that his illusion of self-reliance would be permanently shattered.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul, the great apostle, admits to an episode of absolute psychological and physical collapse. He was 'weighed down exceedingly, beyond our power,' and 'despaired even of life.' He felt the executioner's sword on his neck. But then he reveals the theological purpose of this absolute crushing: 'that we should not trust in ourselves, but in God who raises the dead.' God allowed the pressure to exceed Paul's human capacity so that his illusion of self-reliance would be permanently shattered.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we are pushed beyond our limits, we feel like we are failing. Paul says that reaching the end of your strength is actually the beginning of true faith. If you are utterly burdened today, do not try to manufacture more strength. Let your self-reliance die, and fall entirely on the God who raises the dead. You are exactly where He wants you.`,
     prayer: `Lord, I am burdened beyond my strength, and I am despairing. I have nothing left. Break my illusion of self-reliance, and teach me to rely entirely on the God who raises the dead. Amen.`,
   },
@@ -612,7 +612,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   'isaiah-55-1-3': {
     title: 'The Free Banquet of the Thirsty',
     reflection: `Isaiah issues an astonishing invitation to the bankrupt and exhausted: 'Come, buy wine and milk without money and without price.' Why spend your money on what is not bread, and your labor on what does not satisfy? Humanity spends enormous spiritual and emotional capital trying to satisfy the ache of the soul with things that only leave it hungrier. God offers the deepest satisfaction as a free gift of grace.\n\n${TONE_SUFFIX.balanced}`,
-    relevance: `Notice where you run when you are exhausted or lonely: shopping, scrolling, achievement, approval. None of it is bread; none of it satisfies. God invites you to stop spending your life on counterfeit nourishment and come to Him with empty hands. Incline your ear, come to the water, and your soul shall live.`,
+    relevance: `Notice where you run when you are exhausted or lonely: shopping, scrolling, achievement, approval. None of it is bread; none of it satisfies. God invites you to stop spending your life on counterfeit nourishment and come to Him with empty hands. Turn your ear, come to the waters, and your soul will live.`,
     prayer: `Father, forgive me for spending my energy on things that leave my soul empty. I come to your waters today without currency or pretense. Satisfy my thirst with your everlasting covenant of love. Amen.`,
   },
   'matthew-7-7-11': {
@@ -623,7 +623,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   '2-cor-4-16-18': {
     title: 'Renewed in the Hidden Places',
-    reflection: `Paul does not deny that the physical body, emotional energy, and earthly circumstances decay. 'Our outer self is wasting away.' But that decay is not the whole story. Simultaneously, in the secret place of communion with God, 'our inner self is being renewed day by day.' What feels like crushing affliction in the present is, in the mathematics of eternity, 'light and momentary,' preparing an eternal weight of glory that surpasses all comparison.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul does not deny that the physical body, emotional energy, and earthly circumstances decay. 'Our outward person is decaying.' But that decay is not the whole story. Simultaneously, in the secret place of communion with God, 'our inward person is renewed day by day.' What feels like crushing affliction in the present is, in the mathematics of eternity, 'light' and 'for the moment,' working for us an eternal weight of glory.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When you look in the mirror or look at your bank account, you see the visible, temporary world. It can feel like you are losing ground. Paul asks you to adjust your focal length. Look not at what is seen, but at what is unseen. God is renewing your soul today in ways the physical eye cannot detect.`,
     prayer: `Lord, when my body is tired and circumstances wear me down, renew my inner self by your Spirit. Fix my eyes on the unseen, eternal realities, and let me rest in your eternal weight of glory. Amen.`,
   },
@@ -635,7 +635,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'john-10-10-11': {
     title: 'The Abundant Life of the Good Shepherd',
-    reflection: `Jesus draws a sharp contrast between the thief and the Shepherd. The thief comes only to steal, kill, and destroy: draining joy, distorting truth, and leaving the soul impoverished. Jesus comes with a completely opposite mandate: 'that they may have life and have it abundantly.' And the cost of that abundance is borne entirely by the Shepherd Himself, who lays down His life for the sheep.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus draws a sharp contrast between the thief and the Shepherd. The thief comes only to steal, kill, and destroy: draining joy, distorting truth, and leaving the soul impoverished. Jesus comes with a completely opposite mandate: 'that they may have life, and may have it abundantly.' And the cost of that abundance is borne entirely by the Shepherd Himself, who lays down His life for the sheep.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `The enemy constantly lies about God, suggesting that following Christ will make your life narrow, boring, and miserable. Jesus says the exact opposite: true abundance (peace, joy, purpose, and deep life) is found only in following the Shepherd who died to save you. Refuse the thief's counterfeit promises today, and trust the Good Shepherd's care.`,
     prayer: `Jesus, Good Shepherd, thank you that you laid down your life for me. Protect me from the lies of the enemy, lead me into your abundant life, and let me hear your voice above all others today. Amen.`,
   },
@@ -647,9 +647,9 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'psalm-40-1-3': {
     title: 'The Solid Rock and the New Song',
-    reflection: `The psalmist uses vivid imagery of the 'mud of the swamp' (miry clay), a place where every attempt to free yourself only pulls you deeper. Salvation is not self-extraction; it is being pulled up by the hand of God. God sets the believer's feet on solid bedrock and places a 'new song' in the mouth: a fresh testimony of unmerited rescue that inspires others to trust.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `The psalmist uses vivid imagery of the 'miry clay', a place where every attempt to free yourself only pulls you deeper. Salvation is not self-extraction; it is being pulled up by the hand of God. God sets the believer's feet on solid bedrock and places a 'new song' in the mouth: a fresh testimony of unmerited rescue that inspires others to trust.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we are stuck in emotional paralysis or persistent discouragement, trying harder often increases the despair. Psalm 40 invites us to stop thrashing and start crying out. God bends low to lift the soul that admits its helplessness, anchoring your steps in grace.`,
-    prayer: `Father, draw me out of the swamp of despair. Set my feet upon your rock, steady my steps, and fill my heart with a new song of praise. Amen.`,
+    prayer: `Father, draw me up out of the miry clay of despair. Set my feet upon your rock, steady my steps, and fill my heart with a new song of praise. Amen.`,
   },
   'psalm-119-105': {
     title: 'The Light for the Immediate Step',
@@ -658,14 +658,14 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     prayer: `Lord, thank you that your Word is a lamp to my feet. Give me the trust to walk in the light you provide for today, leaving tomorrow in your hands. Amen.`,
   },
   'psalm-146-5-6': {
-    title: 'The Creator Who Keeps Faith Forever',
-    reflection: `The psalmist warns against putting ultimate trust in mortal princes, whose breath departs and plans perish. Instead, true blessedness belongs to the person anchored in the Maker of heaven and earth, who 'keeps faith forever' (emet). God's faithfulness is not an occasional mood; it is as durable and foundational as the laws of creation itself.\n\n${TONE_SUFFIX.balanced}`,
+    title: 'The Creator Who Keeps Truth Forever',
+    reflection: `The psalmist warns against putting ultimate trust in mortal princes, whose breath departs and plans perish. Instead, true blessedness belongs to the person anchored in the Maker of heaven and earth, who 'keeps truth forever' (emet). God's faithfulness is not an occasional mood; it is as durable and foundational as the laws of creation itself.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We frequently anchor our emotional stability in human institutions, economic forecasts, or the approval of others. When these falter, we experience existential vertigo. Psalm 146 calls us to relocate our foundation onto the eternal Creator who never breaks covenant.`,
-    prayer: `Maker of heaven and earth, forgive me for leaning on fragile earthly props. You keep faith forever. Be my help and my unshakeable hope today. Amen.`,
+    prayer: `Maker of heaven and earth, forgive me for leaning on fragile earthly props. You keep truth forever. Be my help and my unshakeable hope today. Amen.`,
   },
   'isaiah-30-15': {
     title: 'The Strength of Sacred Stillness',
-    reflection: `Israel was tempted to make frantic military alliances with Egypt to save themselves from Assyria. God intervened with a shocking counter-strategy: 'In returning and rest you shall be saved; in quietness and trust shall be your strength.' In Hebrew, 'shuvah' (returning/rest) means turning away from self-effort and collapsing into divine sufficiency.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Israel was tempted to make frantic military alliances with Egypt to save themselves from Assyria. God intervened with a shocking counter-strategy: 'You will be saved in returning and rest. Your strength will be in quietness and in confidence.' In Hebrew, 'shuvah' (returning/rest) means turning away from self-effort and collapsing into divine sufficiency.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When anxiety spikes, our cultural reflex is acceleration: more emails, more frantic calls, more striving. God declares that your greatest spiritual power is found in deliberate, trusting stillness. Step off the treadmill and let God be God.`,
     prayer: `Holy One of Israel, silence my frantic striving. Teach my soul the deep, quiet strength of resting entirely in your sovereign care. Amen.`,
   },
@@ -677,7 +677,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'jeremiah-31-3': {
     title: 'The Age-Old Covenant of Mercy',
-    reflection: `Speaking to a fractured, grieving nation, God declares His eternal posture: 'With age-old love (ahavat olam) I have loved you; therefore I have continued my faithfulness (hesed) to you.' This love predates our existence and outlasts our failures. It is uncaused by human merit and unbroken by human frailty.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Speaking to a fractured, grieving nation, God declares His eternal posture: 'Yes, I have loved you with an everlasting love (ahavat olam). Therefore I have drawn you with loving kindness (hesed).' This love predates our existence and outlasts our failures. It is uncaused by human merit and unbroken by human frailty.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Many believers live under the subconscious dread that God is constantly on the verge of giving up on them. Jeremiah 31:3 shatters that fear. God's covenant love is not probationary; it is an eternal, steadfast pursuit of your heart.`,
     prayer: `Father, let the profound reality of your age-old love penetrate my doubts. Rest my soul in your unfailing mercy today. Amen.`,
   },
@@ -689,13 +689,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'micah-7-8': {
     title: 'The Defiance of Rising Again',
-    reflection: `Micah speaks in the voice of the fallen believer confronting the mocking enemy: 'Do not rejoice over me, my enemy! Though I have fallen, I will arise; though I sit in darkness, the Lord is my light.' The fall is acknowledged without excuses, but despair is forbidden. The darkness is not a permanent grave; it is a temporary room illuminated by God.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Micah speaks in the voice of the fallen believer confronting the mocking enemy: 'Don’t rejoice against me, my enemy. When I fall, I will arise. When I sit in darkness, the Lord will be a light to me.' The fall is acknowledged without excuses, but despair is forbidden. The darkness is not a permanent grave; it is a temporary room illuminated by God.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When we fail morally, relationally, or professionally, shame tells us to stay down and accept defeat. Micah models holy resilience. Grace does not pretend you didn't stumble; grace empowers you to stand back up because God is your rising light.`,
     prayer: `Lord, though I have fallen and sit in darkness, be my light today. Give me the grace to rise again and walk in your forgiveness. Amen.`,
   },
   'matthew-6-26-27': {
     title: 'The Mathematics of Fatherly Care',
-    reflection: `Jesus presents an argument from the lesser to the greater. The sparrows neither sow nor gather into barns, yet the Heavenly Father feeds them. If God attends to common birds, will He neglect the children created in His image? Jesus points out the sheer practical futility of worry: it cannot add a single cubit to your life.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus presents an argument from the lesser to the greater. The sparrows neither sow nor gather into barns, yet the Heavenly Father feeds them. If God attends to common birds, will He neglect the children created in His image? Jesus points out the sheer practical futility of worry: it cannot add one moment to your life.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Worry is an exhausting attempt to play God, trying to manage a universe we did not create. Jesus invites you to retire from the role of cosmic manager. Do your faithful work today, and let your Heavenly Father care for the outcomes.`,
     prayer: `Jesus, deliver me from the exhausting delusion of anxious control. Remind me of my Father's faithful care and give me peace for today. Amen.`,
   },
@@ -707,19 +707,19 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'mark-10-27': {
     title: 'The Realm of Divine Possibility',
-    reflection: `Jesus looks directly at His stunned disciples and makes an absolute distinction between human capacity and divine power: 'For human beings it is impossible, but not for God. All things are possible for God.' Human striving reaches a hard ceiling; divine grace operates from the realm of resurrection life.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Jesus looks directly at His stunned disciples and makes an absolute distinction between human capacity and divine power: 'With men it is impossible, but not with God, for all things are possible with God.' Human striving reaches a hard ceiling; divine grace operates from the realm of resurrection life.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When you face a broken relationship, a stubborn habit, or a hopeless circumstance, human analysis will always declare it impossible. Mark 10:27 invites you to bring your impossibility to the God who creates out of nothing.`,
     prayer: `Almighty God, where my human wisdom and strength hit a dead end, let your grace begin. I trust that all things are possible with you. Amen.`,
   },
   'luke-1-78-79': {
-    title: 'The Daybreak of Tender Mercy',
-    reflection: `Zechariah prophesies of the Messiah using the breathtaking phrase 'the tender mercy of our God' (literally, the compassionate inner bowels of God). Through this mercy, the 'daybreak from on high' (anatole) visits those sitting in death's dark shadow, not to condemn them, but to guide their feet into the path of peace (shalom).\n\n${TONE_SUFFIX.balanced}`,
+    title: 'The Dawn of Tender Mercy',
+    reflection: `Zechariah prophesies of the Messiah using the breathtaking phrase 'the tender mercy of our God' (literally, the compassionate inner bowels of God). Through this mercy, the 'dawn from on high' (anatole) visits those sitting in death's dark shadow, not to condemn them, but to guide their feet into the way of peace (shalom).\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When our lives are overshadowed by grief or guilt, we instinctively brace for judgment. Luke reveals that God approaches human darkness with dawn, warmth, and gentle guidance. Step into the morning light of His mercy.`,
-    prayer: `Merciful Father, let the dawn of your tender mercy shine upon my shadowed places today, and guide my steps in your path of peace. Amen.`,
+    prayer: `Merciful Father, let the dawn of your tender mercy shine upon my shadowed places today, and guide my steps in your way of peace. Amen.`,
   },
   'luke-8-15': {
     title: 'The Quiet Labor of Patient Fruit',
-    reflection: `In the Parable of the Sower, the good soil represents those who hear the Word, hold it fast in an honest and good heart, and 'bear fruit through perseverance' (hypomone). Spiritual growth is not an instantaneous flash; it is the quiet, patient subterranean work of roots deepening through changing seasons.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `In the Parable of the Sower, the good soil represents those who hear the Word, hold it fast in an honest and good heart, and 'produce fruit with perseverance' (hypomone). Spiritual growth is not an instantaneous flash; it is the quiet, patient subterranean work of roots deepening through changing seasons.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Our culture expects instant results and overnight transformations. Jesus reminds us that character and holiness are harvested through slow, stubborn faithfulness. Do not grow discouraged by slow progress; keep holding fast to the seed of truth.`,
     prayer: `Lord, give me a patient and generous heart. Keep me rooted in your truth so that I may bear lasting fruit through every season. Amen.`,
   },
@@ -731,7 +731,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'john-14-1-3': {
     title: 'The Prepared Place of Eternal Belonging',
-    reflection: `On the night before His execution, Jesus comforts His terrified disciples with a promise of homecoming: 'In my Father's house there are many rooms... I go to prepare a place for you.' In ancient Jewish wedding customs, the bridegroom returned to his father's house to build an addition for his bride. Jesus frames eternity not as a distant cloud, but as an intimate homecoming.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `On the night before His execution, Jesus comforts His terrified disciples with a promise of homecoming: 'In my Father’s house are many homes... I am going to prepare a place for you.' In ancient Jewish wedding customs, the bridegroom returned to his father's house to build an addition for his bride. Jesus frames eternity not as a distant cloud, but as an intimate homecoming.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often feel homeless or displaced in this world, carrying a deep homesickness of the soul. Jesus assures you that your true home is already prepared and secured by His blood. Let this eternal anchor steady your temporary journey.`,
     prayer: `Lord Jesus, thank you for preparing a permanent place for me in your Father's house. Calm my troubled heart with the certainty of your promises. Amen.`,
   },
@@ -749,19 +749,19 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   '1-cor-10-13': {
     title: 'The Faithfulness That Carries You Through',
-    reflection: `Paul offers two profound guardrails for the struggling believer: your temptation/trial is common to humanity, and God is faithful (pistos). God will not allow the pressure to exceed the grace He supplies, but will provide the 'way out' (ekbasis) so that you can bear it without capitulating.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul offers two profound guardrails for the struggling believer: your temptation/trial is common to humanity, and God is faithful (pistos). God will not allow the pressure to exceed the grace He supplies, but will make 'the way of escape' (ekbasis) so that you can bear it without capitulating.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When trials intensify, the enemy whispers that your suffering is unique, shameful, and unbearable. Scripture counters with the faithfulness of God. The trial is measured by sovereign hands, and grace is provided to stand firm through it.`,
     prayer: `Faithful God, thank you that no trial is beyond your sovereign grace. Provide the way through today and give me strength to stand. Amen.`,
   },
   '2-cor-5-17': {
     title: 'The Total Arrival of the New Creation',
-    reflection: `Paul uses cosmic terminology: 'If anyone is in Christ, he is a new creation (kaine ktisis); the old has passed away; behold, the new has come.' In Christ, we do not merely receive behavioral modification; we are translated into the resurrected life of God's new world.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul uses cosmic terminology: 'If anyone is in Christ, he is a new creation (kaine ktisis). The old things have passed away. Behold, all things have become new.' In Christ, we do not merely receive behavioral modification; we are translated into the resurrected life of God's new world.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often let our past mistakes, family patterns, or old failures define our identity. Paul declares that your old biography has been buried in Christ's tomb. You are a citizen of the new creation. Walk in the dignity of who you now are.`,
     prayer: `Lord, thank you that in Christ I am a new creation. Free me from the gravitational pull of old regrets and let me walk in newness of life. Amen.`,
   },
   '2-cor-12-9-10': {
     title: 'The Sanctuary of Human Weakness',
-    reflection: `Paul pleaded three times for his thorn in the flesh to be removed. Christ's answer was not physical relief, but theological revelation: 'My grace is sufficient for you, for power is perfected in weakness.' The Greek word for 'dwell' (episkenoo) means to pitch a tent or tabernacle. Christ's glory tabernacles precisely in our fragile human limits.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul pleaded three times for his thorn in the flesh to be removed. Christ's answer was not physical relief, but theological revelation: 'My grace is sufficient for you, for my power is made perfect in weakness.' The Greek word for 'dwell' (episkenoo) means to pitch a tent or tabernacle. Christ's glory tabernacles precisely in our fragile human limits.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We live in a culture obsessed with invulnerability and performance. Paul teaches us that human weakness is not an embarrassment to be hidden; it is the exact place where Christ's resurrection power becomes visible to a watching world.`,
     prayer: `Lord Jesus, I bring you my weakness and limitations. Let your grace be sufficient for me today, and let your power rest upon my life. Amen.`,
   },
@@ -773,7 +773,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'philippians-4-19': {
     title: 'The Infinite Treasury of Glory',
-    reflection: `Paul writes this promise from a damp Roman prison cell after receiving support from the Philippians: 'My God will fully supply every need of yours according to His riches in glory in Christ Jesus.' God's supply is not measured by earthly scarcity, but by the boundless treasury of Christ's fullness.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul writes this promise from a damp Roman prison cell after receiving support from the Philippians: 'My God will supply every need of yours according to his riches in glory in Christ Jesus.' God's supply is not measured by earthly scarcity, but by the boundless treasury of Christ's fullness.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When financial pressure or emotional depletion strikes, we look at our dwindling accounts and panic. Paul lifts our eyes to the true Bank of Heaven. God promises to supply what you actually need to accomplish His holy will today.`,
     prayer: `Lord, you are my Provider. Forgive my scarcity mindset and teach me to trust in your glorious riches in Christ Jesus. Amen.`,
   },
@@ -785,7 +785,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   '1-thess-5-16-18': {
     title: 'The Unceasing Posture of Gratitude',
-    reflection: `Paul delivers three rapid imperatives: Rejoice always, pray without ceasing, and give thanks in all circumstances. Notice he says *in* all circumstances, not *for* all circumstances. We do not thank God for tragedy or evil; we thank God for His faithful, redemptive presence in the midst of them.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Paul delivers three rapid imperatives: Always rejoice, pray without ceasing, and give thanks in everything. Notice he says in everything, not for everything. We do not thank God for tragedy or evil; we thank God for His faithful, redemptive presence in the midst of them.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Gratitude is not natural optimism; it is a spiritual weapon that prevents cynicism from taking root in your heart. When you give thanks in hard seasons, you declare that God is bigger than the crisis.`,
     prayer: `Father, give me a heart that rejoices in your goodness, stays connected in prayer, and gives thanks in every circumstance today. Amen.`,
   },
@@ -815,19 +815,19 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   '1-peter-5-10': {
     title: 'The Promise of Divine Establishment',
-    reflection: `Peter concludes his letter with a solemn doxology: 'The God of all grace, who called you to His eternal glory in Christ, after you have suffered a little while, will Himself restore (katartizo), confirm, strengthen, and establish you.' The word 'restore' was used for setting broken bones or mending torn nets. God personally repairs the damage of the storm.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `Peter concludes his letter with a solemn doxology: 'May the God of all grace, who called you to his eternal glory by Christ Jesus, after you have suffered a little while, perfect (katartizo), establish, strengthen, and settle you.' The word 'restore' was used for setting broken bones or mending torn nets. God personally repairs the damage of the storm.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `Suffering often leaves us feeling permanently damaged, fractured, and diminished. God's promise is that your trial will not be the final word. He will personally mend your fractures and establish your feet on bedrock.`,
     prayer: `God of all grace, when suffering leaves me feeling broken, mend my fractures and establish my soul in your unshakeable love. Amen.`,
   },
   '1-john-4-16': {
     title: 'Dwelling in the Heart of Love',
-    reflection: `John delivers the simplest, most profound definition of the divine essence: 'God is love (ho theos agape estin), and whoever remains in love remains in God, and God remains in him.' Love is not merely an attribute of God; God is the source and substance of all true love.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `John delivers the simplest, most profound definition of the divine essence: 'God is love (ho theos agape estin), and he who remains in love remains in God, and God remains in him.' Love is not merely an attribute of God; God is the source and substance of all true love.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `We often view God as a stern judge who reluctantly tolerates us. John reveals that the ultimate atmosphere of the universe is self-giving love. To abide in God is to breathe in His love and breathe out compassion to a hurting world.`,
     prayer: `Lord, let me dwell deeply in your love today. May your love cast out my fears and flow through me to touch everyone I meet. Amen.`,
   },
   'psalm-138-7-8': {
     title: 'The Completion of God’s Handiwork',
-    reflection: `David writes with serene confidence in God's fidelity: 'Though I walk in the midst of trouble, you preserve my life... The Lord will fulfill His purpose for me; your steadfast love, O Lord, endures forever.' God never abandons a project He has begun; His purpose will stand.\n\n${TONE_SUFFIX.balanced}`,
+    reflection: `David writes with serene confidence in God's fidelity: 'Though I walk in the middle of trouble, you will revive me... The Lord will fulfill that which concerns me. Your loving kindness, Lord, endures forever.' God never abandons a project He has begun; His purpose will stand.\n\n${TONE_SUFFIX.balanced}`,
     relevance: `When circumstances seem to derail your plans, remember that God's purpose for your soul cannot be thwarted by earthly trouble. What He began in you, He will faithfully bring to completion. Rest in His enduring love.`,
     prayer: `Lord, fulfill your purpose for my life. When trouble surrounds me, stretch out your hand and preserve me. Do not forsake the work of your hands. Amen.`,
   },
@@ -862,7 +862,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     prayer: "Lord, clothe me today in your truth and peace. Guard my mind against despair and accusations, and give me grace to stand firm in love. Amen.",
   },
   'micah-7-7-8': {
-    title: "Though I Have Fallen, I Will Arise",
+    title: "When I Fall, I Will Arise",
     reflection: "Micah speaks out of a season of national collapse and personal isolation. Yet in the midst of ruins, the prophet makes a bold, defiant confession of trust: God hears. Even when he sits in darkness and experiences the humiliation of a fall, he refuses to surrender to despair. The darkness is not permanent; the fall is not the final chapter. The Lord himself becomes the light that illuminates the shadow and lifts the fallen." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Failure does not disqualify you from God’s mercy. If you have stumbled or find yourself seated in grief, Micah gives voice to hope. Turn your face toward God; he will lift you and illuminate your path.",
     prayer: "God of my salvation, hear my cry in the quiet. When I fall, grant me the grace to rise again, knowing that you are my everlasting light. Amen.",
@@ -919,7 +919,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "The Sparrow at the Altar",
     reflection: "Psalm 84 sings of the joy of dwelling in the divine presence. The psalmist notices that even insignificant sparrows and swallows build their nests close to the sacred altars. If God provides a secure home for fragile birds near his sanctuary, how much more does he welcome and shelter his children? To dwell in God’s house is to make his presence our primary dwelling place throughout the day." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "You do not have to wander through life as a spiritual nomad. In Christ, you have an eternal home where your soul can rest and find safety, no matter where your daily obligations take you.",
-    prayer: "Lord of hosts, how lovely is your presence. Like the sparrow, let my soul find its secure home near your altar today. Amen.",
+    prayer: "Lord of Armies, how lovely are your dwellings. Like the sparrow, let my soul find its secure home near your altar today. Amen.",
   },
   'eph-4-1-3': {
     title: "Walking Worthy of the Calling",
@@ -1051,7 +1051,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "The Song of Holy Lowliness",
     reflection: "Mary’s Magnificat erupts from a young woman of no social standing in an occupied province. Yet her spirit rejoices because God looks upon the lowly rather than the proud. God bypasses imperial palaces to fulfill his ancient promises through humble obedience. In Mary’s song, holiness is revealed not as cold separation, but as revolutionary mercy to the humble." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "You do not need wealth or prestige to be chosen by God. Bring your lowliness, your ordinary routine, and your willing heart to him, and he will do great things through your life.",
-    prayer: "My soul proclaims your greatness, O Lord, and my spirit rejoices in you, my Savior. Look upon my lowliness and let your holy name be glorified through my life today. Amen.",
+    prayer: "My soul magnifies you, Lord, and my spirit rejoices in you, my Savior. Look upon my lowliness and let your holy name be glorified through my life today. Amen.",
   },
   'rom-14-7-9': {
     title: "Whether We Live or Die, We Are the Lord’s",
@@ -1085,7 +1085,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'psalm-13-5-6': {
     title: "From Lament to Bountiful Praise",
-    reflection: "Psalm 13 begins with the agonized cry, 'How long, O Lord? Will you utterly forget me?' Yet within six short verses, the psalmist’s perspective shifts dramatically. He pivots upon a single resolute choice: 'But I trust in your mercy.' Even before his outward circumstances change, faith in God’s steadfast love unlocks rejoicing, turning tears into a song of bountiful deliverance." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Psalm 13 begins with the agonized cry, 'How long, Lord? Will you forget me forever?' Yet within six short verses, the psalmist’s perspective shifts dramatically. He pivots upon a single resolute choice: 'But I trust in your loving kindness.' Even before his outward circumstances change, faith in God’s steadfast love unlocks rejoicing, turning tears into a song of bountiful deliverance." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "You can begin a day in sorrow and end it in quiet praise. The pivot happens when you choose to trust God’s mercy rather than the bleak forecast of your feelings.",
     prayer: "Lord, when I feel weary of waiting, anchor my heart in your mercy. Turn my mourning into joy, for you have dealt bountifully with my soul. Amen.",
   },
@@ -1097,13 +1097,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'hab-3-17-19': {
     title: "Rejoicing When Crops Fail",
-    reflection: "Habakkuk stands in a barren landscape where every visible resource has collapsed: no figs, no vines, no cattle in the stalls. Yet right in the teeth of total depletion, the prophet chooses a stubborn, joyful defiance: 'Yet will I rejoice in the Lord.' His confidence rests not on the abundance of the harvest, but on the unshakeable character of his saving God who makes him tread upon heights." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Habakkuk stands in a barren landscape where every visible resource has collapsed: no figs, no vines, no cattle in the stalls. Yet right in the teeth of total depletion, the prophet chooses a stubborn, joyful defiance: 'Yet I will rejoice in the Lord.' His confidence rests not on the abundance of the harvest, but on the unshakeable character of his saving God who makes him tread upon heights." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "When accounts run low, plans fall apart, or expected results fail to materialize, you can still rejoice. Your primary security has never been your earthly surplus, but the God who supplies strength for every steep incline.",
     prayer: "Sovereign Lord, when outward circumstances falter and resources dry up, let my faith remain unshaken. Be my strength, and make my feet steady upon high places. Amen.",
   },
   'psalm-67-1-2': {
     title: "The Radiance of Divine Favor",
-    reflection: "The psalmist borrows the ancient priestly blessing of Aaron, asking that God's countenance shine upon his people. But this request is devoid of selfish hoarding: the blessing is sought so that 'your way be known upon the earth.' God pours out mercy upon our lives so that our conduct, kindness, and worship may display his saving power to a watching world." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "The psalmist borrows the ancient priestly blessing of Aaron, asking that God's countenance shine upon his people. But this request is devoid of selfish hoarding: the blessing is sought so that 'your way may be known on earth.' God pours out mercy upon our lives so that our conduct, kindness, and worship may display his saving power to a watching world." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Every blessing you receive, whether time, insight, material support, or patience, is meant to flow outward. Ask God to shine upon your life today so others may encounter his goodness through your presence.",
     prayer: "Gracious God, cause your face to shine upon me today. Let the blessings you bestow become channels of your mercy to those who walk beside me. Amen.",
   },
@@ -1115,7 +1115,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'nahum-1-7': {
     title: "A Stronghold in the Day of Trouble",
-    reflection: "In the midst of a prophecy confronting oppressive empires, Nahum sounds a clear bell of pastoral consolation: 'Good is the Lord.' When distress threatens to overwhelm ordinary lives, God does not remain an indifferent spectator. He is a fortified refuge, and he intimately knows every individual who turns to him for shelter." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "In the midst of a prophecy confronting oppressive empires, Nahum sounds a clear bell of pastoral consolation: 'The Lord is good.' When distress threatens to overwhelm ordinary lives, God does not remain an indifferent spectator. He is a fortified refuge, and he intimately knows every individual who turns to him for shelter." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "When modern pressures and unpredictable crises press against you, do not run to fragile substitutes. Step into the fortress of God's presence through quiet prayer, knowing he recognizes your voice.",
     prayer: "Lord, you are truly good, a fortress that cannot be breached. In every hour of distress, remind me to seek shelter beneath your wings, for you know my soul. Amen.",
   },
@@ -1127,7 +1127,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'psalm-100-1-5': {
     title: "Entering His Courts with Thanksgiving",
-    reflection: "Psalm 100 provides the classic liturgical posture of the believer: exuberant gratitude grounded in the reality of who God is. We belong to him; we are the flock he tends. Because his goodness is eternal and his faithfulness spans all generations, praise is never misplaced. Entering his gates with thanksgiving reorients the weary soul to its true home." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Psalm 100 provides the classic liturgical posture of the believer: exuberant gratitude grounded in the reality of who God is. We belong to him; we are the sheep of his pasture. Because his goodness is eternal and his faithfulness spans all generations, praise is never misplaced. Entering his gates with thanksgiving reorients the weary soul to its true home." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Begin your routine today by enumerating God's enduring mercies rather than your immediate grievances. Thanksgiving is a spiritual practice that instantly shifts your vision from scarcity to divine provision.",
     prayer: "Lord, I enter your presence with sincere thanksgiving. You made me, and you faithfully tend my soul. May my words and actions today bless your holy name. Amen.",
   },
@@ -1135,7 +1135,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Mindful of the Mortal",
     reflection: "Psalm 8 invites the worshiper to look up into the immense night sky. David marvels at the moon and constellations set into motion by God's hands, then asks the essential human question: what is frail humanity that God should be mindful of us? The astonishing answer of biblical faith is that the Maker of galaxies bends low to bestow honor, breath, and loving care upon dust." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Modern life can make an individual feel like an anonymous statistic lost in a massive digital crowd. Psalm 8 restores healthy perspective: you are small before the majesty of God, yet deeply cherished, known, and entrusted with divine stewardship.",
-    prayer: "Lord our God, how awesome is your name in all the earth. When I feel insignificant, remind me of your steadfast gaze upon my life. Amen.",
+    prayer: "Lord our God, how majestic is your name in all the earth. When I feel insignificant, remind me of your steadfast gaze upon my life. Amen.",
   },
   'psalm-16-7-9': {
     title: "Unshaken at the Right Hand",
@@ -1159,7 +1159,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Shelter in the Solid Fortress",
     reflection: "Psalm 31 was prayed in a season of intense vulnerability and slander. David flees from human hostility straight into the sanctuary of God's presence. Calling God his rock and fortress is not poetic exaggeration; it is the desperate, practical declaration that safety is found only in the righteous justice of the Almighty." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "When workplace politics, relational betrayals, or public criticism threaten your peace, you do not need to wage a counter-campaign of self-defense. Entrust your reputation to God, who remains your faithful defender and righteous refuge.",
-    prayer: "Lord, in you I take refuge; never let me be put to shame. Be my strong rock and fortress, and lead me safely for your name's sake. Amen.",
+    prayer: "Lord, in you I take refuge; let me never be disappointed. Be my strong rock and fortress, and lead me safely for your name's sake. Amen.",
   },
   'psalm-33-20-22': {
     title: "Waiting for the Shield",
@@ -1176,8 +1176,8 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   'psalm-51-10-12': {
     title: "A Clean Heart Created Anew",
     reflection: "Born out of David's profound repentance, Psalm 51 recognizes that external reformation is never enough. The human heart needs an act of divine creation, the same word used in Genesis for making the universe from nothing. Only God can fashion a pure heart and restore the authentic joy of salvation." + '\n\n' + TONE_SUFFIX.balanced,
-    relevance: "When guilt or broken habits weigh heavily on your conscience, stop trying to fix yourself with sheer willpower. Come openly to God in confession, asking him to create a clean heart and renew a steadfast spirit within your inner life.",
-    prayer: "Create in me a clean heart, O God, and put a new and steadfast spirit within me. Restore to me the joy of your saving presence. Amen.",
+    relevance: "When guilt or broken habits weigh heavily on your conscience, stop trying to fix yourself with sheer willpower. Come openly to God in confession, asking him to create a clean heart and renew a right spirit within your inner life.",
+    prayer: "Create in me a clean heart, O God, and renew a right spirit within me. Restore to me the joy of your saving presence. Amen.",
   },
   'psalm-63-1-3': {
     title: "Thirsting in the Wilderness",
@@ -1201,13 +1201,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Our Home Through Generations",
     reflection: "Attributed to Moses, Psalm 90 reflects on the vast contrast between the eternal majesty of God and the fleeting span of human life. Before the ancient mountains were brought forth, God was sovereign. For mortal wanderers in the wilderness, the everlasting God himself is our dwelling place and true home." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "When careers shift, leases expire, or communities change, we can feel unmoored and adrift. Resting in God's eternal presence reminds us that our true security and home are rooted in him, outlasting all temporal transitions.",
-    prayer: "Lord, you have been our refuge through all generations. In a world of rapid changes, anchor my heart in your unchanging eternity. Amen.",
+    prayer: "Lord, you have been our dwelling place for all generations. In a world of rapid changes, anchor my heart in your unchanging eternity. Amen.",
   },
   'psalm-92-1-4': {
     title: "Morning Praise and Evening Truth",
     reflection: "Psalm 92 frames the entire day with intentional liturgy: proclaiming God's steadfast love at sunrise and his unwavering faithfulness as darkness falls. Praising God with music and joy is not an emotional indulgence; it is a healthy recalibration of the spirit that produces vitality and gladness." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "How you begin and end your day sets the tone for your emotional and spiritual health. Replacing frantic morning news checks with quiet thanksgiving anchors your perspective in divine provision rather than worldly anxiety.",
-    prayer: "It is good to give thanks to you, Lord Most High, and to proclaim your love at dawn. Fill my work today with quiet joy in your deeds. Amen.",
+    prayer: "It is a good thing to give thanks to you, Lord Most High, and to proclaim your loving kindness in the morning. Fill my work today with quiet joy in your deeds. Amen.",
   },
   'psalm-103-8-12': {
     title: "As High as the Heavens",
@@ -1217,7 +1217,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'psalm-111-1-4': {
     title: "Praise for Wondrous Works",
-    reflection: "Psalm 111 is an acrostic hymn of thoughtful celebration. The psalmist notes that the works of the Lord are studied by all who delight in them. God's actions are not haphazard or careless; they reveal his enduring righteousness, his covenant mindfulness, and his gentle compassion toward his people." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Psalm 111 is an acrostic hymn of thoughtful celebration. The psalmist notes that the works of the Lord are pondered by all those who delight in them. God's actions are not haphazard or careless; they reveal his enduring righteousness, his covenant mindfulness, and his gentle compassion toward his people." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "In the rush of productivity, we often treat creation and daily blessings as background noise. Cultivating spiritual attentiveness allows you to see God's fingerprints in small kindnesses, daily bread, and unexpected moments of grace.",
     prayer: "Lord, great are your works, worthy of study and quiet delight. Open my eyes to your gracious deeds and give me a heart that rejoices in your care. Amen.",
   },
@@ -1225,7 +1225,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Treasuring the Living Promise",
     reflection: "The psalmist treats God's instruction as personal treasure, hiding it within the inner chamber of the heart. Memorizing and meditating on Scripture is not an academic chore; it is an active defense against temptation and a fountain of joy more precious than all material wealth." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "What you store in your heart determines how you respond when sudden pressure arrives. Feeding on Scripture rather than panic builds an internal sanctuary of truth that steadies your emotions in challenging moments.",
-    prayer: "Lord, I treasure your promise within my heart. Teach me your statutes, and let me find deeper joy in your testimonies than in any earthly gain. Amen.",
+    prayer: "Lord, I have hidden your word in my heart. Teach me your statutes, and let me find deeper joy in your testimonies than in any earthly gain. Amen.",
   },
   'psalm-130-5-6': {
     title: "Waiting for the Dawn",
@@ -1237,13 +1237,13 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Guidance on Level Ground",
     reflection: "David brings his vulnerability before God at the start of the day. In the midst of opposition, he asks to hear of God's steadfast love at dawn and to be shown the path he should walk. His request is not for worldly success, but for the Holy Spirit to guide him on level, righteous ground." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Life frequently presents confusing crossroads where ethical and relational choices are murky. Beginning your morning by surrendering your agenda to God's Spirit invites divine clarity and prevents missteps caused by pride or fear.",
-    prayer: "At dawn let me hear of your kindness, Lord, for in you I trust. Show me the way I should go, and let your good Spirit lead me on level ground. Amen.",
+    prayer: "Cause me to hear your loving kindness in the morning, Lord, for I trust in you. Show me the way in which I should walk, and let your good Spirit lead me on level ground. Amen.",
   },
   'psalm-146-5-8': {
     title: "The God Who Lifts the Bowed Down",
     reflection: "Psalm 146 warns against putting ultimate trust in mortal leaders who cannot save. Instead, it blesses those whose help is the God of Jacob. The Lord is not indifferent to suffering: he executes justice for the oppressed, feeds the hungry, sets prisoners free, and lifts up those who are bent low under heavy burdens." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "When systems fail or human promises fall through, our hope remains unshakeable because it rests in the God who cares for the vulnerable. We are invited to join his work by standing with those who carry heavy loads.",
-    prayer: "Blessed Lord, you keep faith forever and lift up the bowed down. Be my helper today, and open my eyes to show your compassion to someone in need. Amen.",
+    prayer: "Blessed Lord, you keep truth forever and lift up the bowed down. Be my helper today, and open my eyes to show your compassion to someone in need. Amen.",
   },
   'prov-16-3': {
     title: "Works Committed to the Lord",
@@ -1273,7 +1273,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "A Canopy Against the Storm",
     reflection: "Isaiah's prophetic hymn praises God for fulfilling ancient plans with perfect fidelity. To the impoverished and the needy pressed down by ruthless circumstances, God is a fortress, a dry refuge from the cloudburst, and a sheltering shadow from the blistering desert sun." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Economic pressures, health concerns, and emotional exhaustion can leave you feeling battered by sudden squalls. Remember that God does not abandon the vulnerable; he is your immediate canopy and quiet shelter.",
-    prayer: "Lord God, you are a refuge to the poor and a shelter from the rainstorm. Keep watch over my heart, and quiet my anxieties in your shadow. Amen.",
+    prayer: "Lord God, you are a stronghold to the poor and a refuge from the storm. Keep watch over my heart, and quiet my anxieties in your shadow. Amen.",
   },
   'isaiah-40-10-11': {
     title: "Carried Close to the Shepherd's Heart",
@@ -1289,7 +1289,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
   },
   'isaiah-54-17': {
     title: "The Heritage of Divine Vindication",
-    reflection: "In this promise to the restored people of God, the Lord declares that no weapon fashioned against them will achieve ultimate ruin. Every tongue rising in malicious accusation will be refuted, because the vindication of God's servants originates from the Lord himself, not from human courts." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "In this promise to the restored people of God, the Lord declares that no weapon formed against them will achieve ultimate ruin. Every tongue rising in malicious accusation will be refuted, because the vindication of God's servants originates from the Lord himself, not from human courts." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Criticism, unjust gossip, and internal feelings of worthlessness can wound deeply. Rest in the assurance that your ultimate identity and vindication come from Christ alone, whose finished work silences every accuser.",
     prayer: "Lord, thank you that my righteousness and protection come from you. Silence the voices of condemnation, and let me stand secure in your love. Amen.",
   },
@@ -1297,7 +1297,7 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     title: "Beauty in Place of Ashes",
     reflection: "This prophetic commission, later claimed by Jesus in Nazareth, outlines the restorative heart of the gospel. The Anointed One is sent to bind up the brokenhearted, proclaim freedom to captives, and comfort all who mourn, placing a crown of beauty where there were ashes and wrapping the soul in a mantle of praise." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Grief, loss, and disappointment can leave life looking like a burnt landscape. The gospel does not ignore your ashes; it promises that Christ is actively redeeming your sorrow and preparing a harvest of enduring joy.",
-    prayer: "Lord Jesus, bind up what is wounded in me. Exchange my heaviness for your oil of gladness, and let my life become an oak of your righteousness. Amen.",
+    prayer: "Lord Jesus, bind up what is wounded in me. Exchange my heaviness for your oil of joy, and let my life become an oak of your righteousness. Amen.",
   },
   'jer-33-2-3': {
     title: "The Invitation to Call",
@@ -1342,10 +1342,10 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     prayer: "Lord God, teach me to love you with my entire being, and give me eyes of compassion to love my neighbor as myself in concrete deeds today. Amen.",
   },
   'luke-10-41-42': {
-    title: "Choosing the Better Portion",
+    title: "Choosing the Good Part",
     reflection: "In the home of Bethany, Martha was distracted by much serving, while Mary sat quietly at the feet of Jesus, listening to his word. Jesus does not condemn hospitality, but gently identifies the source of anxiety: Martha was troubled about many things, while Mary chose the one necessary thing that cannot be stolen." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "It is easy to become so consumed by serving, organizing, and managing tasks that we lose our connection to Christ. Prioritize sitting at the feet of Jesus in stillness before rushing into the demands of your schedule.",
-    prayer: "Jesus, quiet the hurried anxiety within my soul. Help me pause to listen to your voice and choose the better portion that will never be taken away. Amen.",
+    prayer: "Jesus, quiet the hurried anxiety within my soul. Help me pause to listen to your voice and choose the good part that will never be taken away. Amen.",
   },
   'luke-12-32': {
     title: "The Father's Good Pleasure",
@@ -1390,26 +1390,26 @@ A faithful response is to make goodness concrete enough to help someone else. Te
     prayer: "Father of glory, strengthen my inner spirit with your power today. Root my heart deeply in Christ's love, and let its limitless depth quiet all my fears. Amen.",
   },
   'col-3-15-17': {
-    title: "The Peace of Christ as Umpire",
-    reflection: "Paul instructs believers to let the peace of Christ rule in their hearts. The Greek word suggests an umpire arbitrating a contest: when competing thoughts, grievances, or anxieties pull at your attention, Christ's peace is to settle the issue. Accompanied by mutual teaching and continuous thanksgiving, everything is done in his holy name." + '\n\n' + TONE_SUFFIX.balanced,
+    title: "The Peace of God as Umpire",
+    reflection: "Paul instructs believers to let the peace of God rule in their hearts. The Greek word suggests an umpire arbitrating a contest: when competing thoughts, grievances, or anxieties pull at your attention, Christ's peace is to settle the issue. Accompanied by mutual teaching and continuous thanksgiving, everything is done in his holy name." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Before you make an impulsive decision or fire off a sharp reply, pause and let Christ's peace decide the path. Living with a grateful heart prevents resentment from establishing a foothold in your relationships.",
     prayer: "Prince of Peace, let your stillness govern my heart and mind today. Let the word of Christ dwell in me richly, and fill my lips with gratitude. Amen.",
   },
   '1-thess-5-23-24': {
     title: "Faithful to Complete the Work",
-    reflection: "Paul concludes his letter with a benediction of total sanctification. The God of peace desires to keep our entire being, spirit, soul, and body, blameless and sound. The ground of our confidence does not rest on human perfection, but on the character of God: the one who calls you is faithful, and he will accomplish it." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Paul concludes his letter with a benediction of total sanctification. The God of peace desires to keep our entire being, spirit, soul, and body, blameless and sound. The ground of our confidence does not rest on human perfection, but on the character of God: he who calls you is faithful, and he will do it." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Spiritual growth often feels slow, and we can easily become discouraged by our recurring weaknesses. Take heart in God's promise: the work of transforming you into Christ's likeness is carried by his faithfulness, not your anxious striving.",
     prayer: "God of peace, sanctify my spirit, soul, and body today. Thank you for your unfailing promise to complete the good work you have begun in my life. Amen.",
   },
   '2-thess-3-16': {
-    title: "Peace at All Times and in Every Way",
+    title: "Peace at All Times, in All Ways",
     reflection: "In a community unsettled by persecution and apocalyptic anxiety, Paul speaks a blessing of comprehensive peace. He does not pray for a temporary truce or occasional relief, but asks that the Lord of peace himself give peace continually and in every conceivable circumstance through his abiding presence." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Peace is not the absence of external trouble; it is the active presence of a person, the Lord Jesus Christ. No matter what unexpected surprises arrive in your schedule today, his peace walks with you into every room.",
-    prayer: "Lord of peace, grant me your deep stillness at all times and in every way. Be with me throughout this day, and let your presence calm my spirit. Amen.",
+    prayer: "Lord of peace, grant me your deep stillness at all times and in all ways. Be with me throughout this day, and let your presence calm my spirit. Amen.",
   },
   '1-tim-6-11-12': {
     title: "Pursuing the Life That Is Truly Life",
-    reflection: "Paul charges his young disciple Timothy to flee the destructive traps of greed and instead pursue righteousness, devotion, faith, love, patience, and gentleness. Running the good race of faith means keeping a firm grip on eternal life, honoring the noble confession made before many witnesses." + '\n\n' + TONE_SUFFIX.balanced,
+    reflection: "Paul charges his young disciple Timothy to flee the destructive traps of greed and instead follow after righteousness, godliness, faith, love, perseverance, and gentleness. Running the good race of faith means keeping a firm grip on eternal life, honoring the good confession made before many witnesses." + '\n\n' + TONE_SUFFIX.balanced,
     relevance: "Every day our culture urges us to chase shallow metrics: status, wealth, and applause. Choosing instead to pursue gentleness, integrity, and faith anchors your life in eternal reality and yields deep, lasting contentment.",
     prayer: "Lord, help me flee empty pursuits and chase after righteousness, faith, and love. Give me endurance to fight the good fight and hold fast to eternal life. Amen.",
   },
