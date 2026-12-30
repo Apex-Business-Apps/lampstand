@@ -26,20 +26,46 @@ RATE = 24000
 KBPS = 48
 LONGEST_BREATH = 300
 
-# Names and older words that the voice would otherwise get wrong, in misaki's phonetic alphabet.
+# Words that the voice would otherwise get wrong, in misaki's phonetic alphabet. Found by comparing
+# misaki with espeak for every word in the readings, and by listening back with a speech recogniser.
 SAY = {
+    # Names
     'Absalom': 'ˈæbsələm', 'Amalek': 'ˈæməlˌɛk', 'Colossians': 'kəlˈɑʃənz', 'Ebenezer': 'ˌɛbənˈizəɹ',
     'Ephraim': 'ˈifɹiəm', 'Gethsemane': 'ɡɛθsˈɛməni', 'Immanuel': 'ɪmˈænjuəl', 'Jeshurun': 'ʤˈɛʃəɹən',
     'Job': 'ʤˈOb', 'Laodicea': 'lAˌɑdəsˈiə', 'Lazarus': 'lˈæzəɹəs', 'Midianites': 'mˈɪdiənˌIts',
     'Rabboni': 'ɹəbˈOnI', 'Roi': 'ɹOˈi', 'Silas': 'sˈIləs', 'Sira': 'sˈIɹə', 'Sirach': 'sˈIɹæk',
     'Thessalonica': 'θˌɛsələnˈIkə', 'Zacchaeus': 'zækˈiəs', 'Zerubbabel': 'zəɹˈʌbəbᵊl',
-    'beloved': 'bəlˈʌvəd', 'Beloved': 'bəlˈʌvəd', 'Blessed': 'blˈɛsəd', 'poorest': 'pˈʊɹəst',
+    # Everyday words
+    'Blessed': 'blˈɛsəd', 'beloved': 'bəlˈʌvəd', 'bow': 'bˈW', 'bowed': 'bˈWd', 'breathed': 'bɹˈiðd',
+    'calm': 'kˈɑm', 'calms': 'kˈɑmz', 'conjure': 'kˈɑnʤəɹ', 'content': 'kəntˈɛnt', 'defect': 'dˈifɛkt',
+    'drawing': 'dɹˈɔɪŋ', 'houses': 'hˈWzᵻz', 'imagines': 'ɪmˈæʤənz', 'mercies': 'mˈɜɹsiz', 'palm': 'pˈɑm',
+    'palms': 'pˈɑmz', 'poorest': 'pˈʊɹəst', 'produce': 'pɹədˈus', 'psalm': 'sˈɑm', 'psalmist': 'sˈɑmɪst', 'psalms': 'sˈɑmz',
+    'skies': 'skˈIz', 'wormwood': 'wˈɜɹmwˌʊd', 'wound': 'wˈund',
+    # Greek and Hebrew
     'agape': 'əɡˈɑpA', 'ahavat': 'ˌɑhɑvˈɑt', 'anatole': 'ˌænətOlˈA', 'eimi': 'Amˈi', 'ekbasis': 'ˈɛkbəsɪs',
     'elenchos': 'ɛlˈɛŋkOs', 'elpida': 'ɛlpˈidə', 'emet': 'ɛmˈɛt', 'episkenoo': 'ˌɛpɪskənˈO', 'heleq': 'hˈɛlɛk',
     'hesed': 'hˈɛsɛd', 'hymon': 'humˈOn', 'hypomone': 'hˌupOmOnˈA', 'kaine': 'kInˈA', 'katartizo': 'kˌætɑɹtˈizO',
     'ktisis': 'kətˈɪsɪs', 'ner': 'nˈɛɹ', 'noam': 'nˈOəm', 'olam': 'Olˈɑm', 'parrhesia': 'pˌæɹəsˈiə',
     'pistos': 'pɪstˈOs', 'poiema': 'pˈOiəmə', 'shuvah': 'ʃuvˈɑ', 'theos': 'θɛˈOs', 'zosan': 'zˈOsən',
 }
+# The same word said two ways, where the sentence decides and the voice decides wrongly.
+SAY_HERE = [(r'\bpress close\b', 'press [close](/klˈOs/)'), (r'\band used to set\b', 'and [used](/jˈuzd/) to set')]
+
+
+def spoken(words):
+    """The words with a pronunciation written in wherever one is needed."""
+    for pattern, said in SAY_HERE:
+        words = re.sub(pattern, said, words)
+
+    def mark(match):
+        word, owner = match[1], match[2]
+        said = SAY.get(word) or SAY.get(word.lower())
+        if said and owner:
+            said += 's' if said[-1] in 'ptkfθ' else 'ᵻz' if said[-1] in 'szʃʒʧʤ' else 'z'
+        return f'[{match[0]}](/{said}/)' if said else match[0]
+
+    # What stands in brackets already has its pronunciation.
+    return ''.join(part if part.startswith('[') else re.sub(r"([A-Za-z]+)(['\u2019]s\b)?", mark, part) for part in re.split(r'(\[[^]]*\]\([^)]*\))', words))
 
 
 class Voice:
@@ -65,8 +91,7 @@ class Voice:
         import numpy as np
         if voice not in self.styles:
             self.styles[voice] = np.fromfile(f'{self.folder}/voices/{voice}.bin', dtype=np.float32).reshape(-1, 1, 256)
-        marked = re.sub(r"[A-Za-z]+", lambda m: f'[{m[0]}](/{SAY[m[0]]}/)' if m[0] in SAY else m[0], words)
-        sounds, _ = self.phonetic(marked)
+        sounds, _ = self.phonetic(spoken(words))
         ids = [self.symbols[s] for s in sounds if s in self.symbols]
         if not 0 < len(ids) <= 508:
             raise ValueError(f'{len(ids)} sounds in: {words}')
