@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { forgetStoredCode } from '@/lib/pwa/appCode';
 
 const FORCE_REFRESH_KEY = 'lampstand_chunk_retry_refreshed';
 
@@ -35,11 +36,7 @@ export function lazyWithRetry<T extends ComponentType<never>>(
       if (!alreadyRefreshed && typeof window !== 'undefined') {
         try {
           sessionStorage.setItem(FORCE_REFRESH_KEY, '1');
-          // Clear service worker caches if available to avoid loading stale HTML
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((key) => caches.delete(key)));
-          }
+          await forgetStoredCode();
         } catch {
           /* ignore cache clear failures */
         }

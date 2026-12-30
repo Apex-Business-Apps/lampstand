@@ -23,7 +23,13 @@ const list = readFileSync(listPath, 'utf8');
 if (!list.includes('self.BUILD_ASSETS = [];')) {
   throw new Error('[precache] BUILD_ASSETS placeholder missing from dist/precache-assets.js');
 }
-writeFileSync(listPath, list.replace('self.BUILD_ASSETS = [];', `self.BUILD_ASSETS = ${JSON.stringify(offlineAssets)};`));
+const { build } = JSON.parse(readFileSync(join('./dist', 'version.json'), 'utf8'));
+writeFileSync(
+  listPath,
+  list
+    .replace('self.BUILD_ASSETS = [];', `self.BUILD_ASSETS = ${JSON.stringify(offlineAssets)};`)
+    .replace("self.BUILD_ID = '';", `self.BUILD_ID = ${JSON.stringify(build)};`),
+);
 console.log(`[precache] Listed ${offlineAssets.length} assets for offline use.`);
 
 // One index.html serves every route. Only what all of them need belongs here: preloading HomePage

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { tendSpiritLight } from '@/lib/spiritLight';
+import { useAppUpdates } from '@/lib/pwa/appUpdates';
 import { hydrateFingerprintFromLocal } from '@/lib/resonance/ResonanceEngine';
 import { armDailyReminder, ensureServiceWorker, isNotificationsSupported } from '@/lib/notifications/dailyReminder';
 import { getSavedPassages, getJournalEntries, getProfile } from '@/lib/storage';
@@ -10,6 +11,7 @@ import { getSavedPassages, getJournalEntries, getProfile } from '@/lib/storage';
  * arms the daily-light reminder if the user has opted in. Idempotent.
  */
 export function useAppBoot() {
+  useAppUpdates();
   const { pathname } = useLocation();
   useEffect(() => {
     tendSpiritLight(pathname);

@@ -69,6 +69,8 @@ export default function ReadPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
+              // A search that was made lives in the browser's history, so a reload brings it back.
+              data-kept={draft.trim() === query || undefined}
               enterKeyHint="search"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}

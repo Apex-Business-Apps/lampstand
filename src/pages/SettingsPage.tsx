@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { AppVersion } from '@/components/AppVersion';
 import { PwaInstallHarness } from '@/components/PwaInstallHarness';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -152,7 +153,7 @@ export default function SettingsPage() {
 
         <Section title="Profile">
           <Field label="First Name">
-            <Input value={profile.firstName} onChange={e => update({ firstName: e.target.value })} maxLength={50} />
+            <Input data-kept value={profile.firstName} onChange={e => update({ firstName: e.target.value })} maxLength={50} />
           </Field>
         </Section>
 
@@ -235,6 +236,7 @@ export default function SettingsPage() {
 
         <Section title="App & Installation">
           <PwaInstallHarness />
+          <AppVersion />
         </Section>
 
         <Section title="Consent & Permissions">

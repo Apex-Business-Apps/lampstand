@@ -15,7 +15,7 @@ export default function KidsPage() {
 
   return (
     <AppShell kidsMode enclosed>
-      <div className="px-5 pt-8 pb-6 space-y-6">
+      <div data-in-progress className="px-5 pt-8 pb-6 space-y-6">
         <div className="text-center space-y-3">
           <div className="flex justify-center gap-2">
             <Star className="h-6 w-6 text-sacred-gold animate-glow-pulse" />

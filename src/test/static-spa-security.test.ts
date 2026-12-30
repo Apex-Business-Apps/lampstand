@@ -163,7 +163,7 @@ describe('static worker edge security, canonicalization & caching', () => {
       expect(response.headers.get('Cache-Control')).toBe('no-cache, no-store, must-revalidate');
     });
 
-    it('sets 1-hour cache on manifest.json', async () => {
+    it('revalidates manifest.json every time, so installed apps notice a new icon', async () => {
       const assetsFetch = vi.fn().mockResolvedValue(new Response('{"name":"TheLampStand"}', {
         status: 200,
         headers: { 'content-type': 'application/manifest+json' },
@@ -174,7 +174,7 @@ describe('static worker edge security, canonicalization & caching', () => {
       const response = await worker.fetch(request, env as never);
 
       expect(response.status).toBe(200);
-      expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
+      expect(response.headers.get('Cache-Control')).toBe('no-cache');
     });
 
     it('sets 24-hour cache on robots.txt and sitemap.xml', async () => {

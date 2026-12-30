@@ -19,6 +19,7 @@
 - **Single Boundary**: `src/lib/storage.ts` owns the only read and write path for persisted records. No module touches `localStorage` for these keys directly.
 - **Never Return an Undeclared Shape**: A getter must never hand a caller a persisted `null`, a value whose shape drifted from its declared default, or a partial legacy record. Callers dereference these results directly.
 - **Writes Never Throw**: A full or disabled store degrades to in-memory behaviour. `getPresenceScore()` writes during render, so a throwing `setItem` takes the whole app down.
+- **Unsaved Work Is Marked**: A screen that holds something only in memory carries `data-in-progress` while it does, or a self-update can wipe it (ADR-017).
 - **Coverage Is Mandatory**: Every getter with a non-null default appears in the corruption matrix in `src/test/storage-corruption-boundary.test.ts`.
 
 ## 4. Security & Safety Gates

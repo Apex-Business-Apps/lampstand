@@ -84,3 +84,10 @@
 - **Rationale**: The policy said 13 and over while the page spoke to children and offered them an AI companion with a microphone. The page now keeps the policy true.
 - **Status**: Implemented, shielded by `tests/e2e/promises.spec.ts`. Age rules differ by country, and the wording has not been reviewed by a lawyer.
 - **Node**: `wiki/decisions/adr-012-kids-corner-read-together.md`.
+
+## ADR-017: The App Updates Itself, and Never Interrupts
+- **Decision**: Every build publishes its id at `/version.json`. An open app compares it on opening, on coming back, when the connection returns, and every half hour. When a release is out, the service worker fetches it, and the page reloads only before it is touched, while it is out of sight, or on the way to another page.
+- **Rationale**: Requested by the owner. Installed apps stay alive for days on phones, and nothing told them to move on.
+- **Icons**: No site can change an installed icon by itself. The phone or browser decides. We change the icon address, serve the manifest uncached, and say so in Settings.
+- **Status**: Implemented, shielded by `src/test/app-updates.test.ts` and `tests/e2e/app-updates.spec.ts`. Proven once with two real builds and a real service worker: under two seconds from check to new release.
+- **Node**: `wiki/decisions/adr-013-self-updating-app.md`.

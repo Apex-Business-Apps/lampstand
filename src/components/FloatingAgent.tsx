@@ -178,6 +178,7 @@ export function FloatingAgent() {
   return field(
     <div
       data-movable
+      data-in-progress={isListening || undefined}
       style={style}
       className={cn(
         'pointer-events-auto',

@@ -124,3 +124,9 @@
 - **Root Cause**: `icon-512-maskable.png` was the framed icon shrunk onto a black square, with its transparent corners left in. A maskable icon is cut to the phone's own shape, which exposed the frame, the corners, and the bars. The iOS set carried the same frame.
 - **Fix**: The same art without its frame, its dark background carried out to every edge.
 - **Regression Shield**: `tests/e2e/app-icons.spec.ts`.
+
+## 21. Recovery From an Old Release Erased the Offline Bible
+- **Symptom**: Found by reading, not reported. When an open app asked for a page file that a new release had replaced, it deleted every cache before reloading, including all saved books of the Bible. Offline, it deleted the only copy of the app itself.
+- **Root Cause**: `lazyWithRetry.ts` and `ErrorBoundary.tsx` were written when the caches held only code.
+- **Fix**: `src/lib/pwa/appCode.ts` removes code only, and nothing without a connection.
+- **Regression Shield**: "recovering from a broken release" in `src/test/app-updates.test.ts`.
