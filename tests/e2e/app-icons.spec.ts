@@ -28,22 +28,25 @@ test('icons that phones reshape are dark and solid to every edge, with the art i
       let clearest = 255;
       let brightestRim = 0;
       let brightestArt = 0;
+      let artReach = 0;
       for (let y = 0; y < n; y += 1) {
         for (let x = 0; x < n; x += 1) {
           const i = (y * n + x) * 4;
           clearest = Math.min(clearest, data[i + 3]);
           const light = Math.max(data[i], data[i + 1], data[i + 2]);
           const rim = Math.min(x, y, n - 1 - x, n - 1 - y) < n * 0.08;
-          // Every phone shows at least the middle circle, 80% across.
-          const alwaysShown = Math.hypot(x - n / 2, y - n / 2) < n * 0.4;
+          const fromCentre = Math.hypot(x - n / 2, y - n / 2) / n;
+          if (light > 140) artReach = Math.max(artReach, fromCentre);
           if (rim) brightestRim = Math.max(brightestRim, light);
-          if (alwaysShown) brightestArt = Math.max(brightestArt, light);
+          if (fromCentre < 0.33) brightestArt = Math.max(brightestArt, light);
         }
       }
-      return { clearest, brightestRim, brightestArt };
+      return { clearest, brightestRim, brightestArt, artReach };
     }, src);
     expect(icon.clearest, `${src} has see-through pixels`).toBe(255);
     expect(icon.brightestRim, `${src} has a frame or a bar at its edge`).toBeLessThan(70);
     expect(icon.brightestArt, `${src} lost its flame`).toBeGreaterThan(200);
+    // Samsung enlarges maskable icons by about a fifth, so the art needs more room than the standard's 0.4.
+    if (src !== apple) expect(icon.artReach, `${src} would crowd the edge on a Samsung home screen`).toBeLessThan(0.35);
   }
 });

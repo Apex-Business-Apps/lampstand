@@ -43,6 +43,6 @@
 A new route must be added in three places, or it opens in development and returns 404 when loaded directly: `src/App.tsx`, `KNOWN_SPA_ROUTES` in `src/workers/static-spa.ts` (production), and `KNOWN_SPA_ROUTES` in `functions/_middleware.ts` (Cloudflare Pages previews). Add it to the route list in `src/test/cloudflare-hardening.test.ts` as well.
 
 ## 8. App Icons
-- **Icons that phones reshape are full-bleed**: every `maskable` icon, everything in `public/icons/ios/`, and the Play Store icon must be opaque and dark to all four edges, with no frame, bars, or transparent corners, and with the cross and lamp inside the middle 80%. `public/icons/ios/Icon-1024.png` is the master; resize from it. `tests/e2e/app-icons.spec.ts` checks this.
+- **Icons that phones reshape are full-bleed**: every `maskable` icon, everything in `public/icons/ios/`, and the Play Store icon must be opaque and dark to all four edges, with no frame, bars, or transparent corners, and with the art well inside. Samsung enlarges maskable icons by about a fifth (measured from an S25 Ultra photo), so in those the art is drawn at 74%, against 90% in the iOS and Play Store set, whose master is `public/icons/ios/Icon-1024.png`. `tests/e2e/app-icons.spec.ts` checks this.
 - The gold-framed art (`source-icon.png`, `icon-192.png`, `icon-512.png`) is only for places that show it uncut, such as desktop.
 - When an icon changes, raise the `?v=` in `public/manifest.json` and `index.html`, or installed phones keep the cached one.
