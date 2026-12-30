@@ -6,9 +6,6 @@ const root = createRoot(rootElement);
 
 async function boot() {
   try {
-    const { bootstrapAdapters } = await import('./lib/bootstrapAdapters');
-    bootstrapAdapters();
-
     const { default: App } = await import("./App.tsx");
     root.render(<App />);
   } catch (error) {

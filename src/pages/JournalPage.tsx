@@ -113,9 +113,9 @@ export default function JournalPage() {
                 size="icon"
                 variant={isRecording ? "destructive" : "secondary"}
                 className={`h-8 w-8 rounded-full transition-all ${isRecording ? 'animate-pulse' : ''}`}
-                disabled={(!isReady && !isDownloading) || isProcessing}
+                disabled={isDownloading || isProcessing}
                 onClick={isRecording ? stopRecording : startRecording}
-                title={!isReady && !isDownloading ? "Initializing STT..." : isRecording ? "Stop Dictation" : "Start Dictation"}
+                title={isRecording ? "Stop Dictation" : "Start Dictation"}
               >
                 {isProcessing || isDownloading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

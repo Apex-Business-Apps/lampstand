@@ -9,7 +9,7 @@
 - `SermonPage.tsx`: Homiletic sermon generation and catalog with dynamic tone suffixes.
 - `LectioPage.tsx`: 4-step Benedictine Lectio Divina flow.
 - `ExamenPage.tsx`: 5-step Ignatian Daily Examen flow.
-- `JournalPage.tsx`: Private spiritual journal with local storage encryption and export.
+- `JournalPage.tsx`: Private spiritual journal in plain local storage on the device. It is not encrypted.
 - `SavedPage.tsx`: Bookmarked scriptures and pastoral reflections.
 - `MarketingPage.tsx`: Public landing page with candle reveal veil, wordmark header, brand anthem, and 1-click guest entry.
 - `InstallPage.tsx`: PWA installation guide.
@@ -19,6 +19,12 @@
 - `runtime/agentRuntime.ts`: Headless turn pipeline, circuit breaker, safety gates, and grounding validator.
 - `agent/Grounding.ts`: Request guardrails, prompt templates, and zero-em-dash text sanitizer.
 - `agent/Prompts.ts`: Burning Bush agent system prompts.
+- `agent/concernTopics.ts`, `agent/passageIndex.ts`, `agent/quotations.ts`: what the person means, which passage fits, and whether a quotation is true.
+- `runtime/agentIntents.ts`: intent and Scripture reference detection.
+- `scripture.ts`: opens any reference from `public/scripture/`.
+- `rotation.ts`, `churchSeason.ts`, `dailyLight.ts`: which entry belongs to which day.
+- `burningBush.ts`: the WebGL bush. `components/AgentPresence.tsx` is its only consumer.
+- `spiritLight.ts`: the seven-day light and the list of pages outside the companion (ADR-013).
 - `resonance/ResonanceEngine.ts`: 5-axis personalized recommendation math.
 - `guidance/contextAssembler.ts`: Context window packager.
 - `safety.ts`: Crisis, injection, and abuse pattern matcher.
@@ -38,4 +44,13 @@
 - `storage-corruption-boundary.test.ts`: every storage getter against nine corruption shapes (ADR-012).
 - `pwa-corrupt-storage.spec.ts`: the real UI across five routes with each record key corrupted.
 - `pwa-service-worker.test.ts`, `pwa-manifest.test.ts`, `pwa-registration.test.ts`, `pwa-standalone.test.ts`, `pwa-html-wiring.test.ts`: PWA wiring invariants.
+- `agent-understanding.test.ts`: intents, topics, conversation, quotations, and the request size limit.
+- `scripture-library.test.ts`: every new passage word for word against the source, rotation, and the church year.
+- `spirit-light.test.ts`: the light day by day, the missed day, Gentle Mode, and consent.
+- `crisis-and-privacy.test.ts`, `offline-library.spec.ts`: crisis wording, private defaults, and offline pages.
 - `guidance-safety.spec.ts`: crisis guardrail against the live UI.
+
+### Content & Build Scripts
+- `src/data/year/`: 172 passages with their own writing. Edit the notes, then run `node scripts/build-year-passages.mjs`.
+- `scripts/build-scripture.mjs <usfm folder>`: rebuilds `public/scripture/` from the eBible.org download.
+- `docs/FREE_IMPROVEMENTS_ROADMAP.md`: researched next steps with sources.

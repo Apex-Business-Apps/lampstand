@@ -474,7 +474,7 @@ export const SEED_PASSAGES: ScripturePassage[] = [
   },
   {
     id: 'psalm-126-5-6', book: 'Psalms', chapter: 126, verseStart: 5, verseEnd: 6,
-    text: "\"Those who sow in tears will reap with cries of joy. Those who go forth weeping, bearing sacks of seed, will return with shouts of joy, bearing their sheaves.\"",
+    text: "\"Those who sow in tears will reap with cries of joy. Those who go forth weeping, carrying sacks of seed, will return with cries of joy, carrying their bundled sheaves.\"",
     translation: 'NABRE', reference: 'Psalm 126:5-6',
   },
   {

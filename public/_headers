@@ -26,6 +26,9 @@
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/precache-assets.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 # PWA manifest: short-lived
 /manifest.json
   Cache-Control: public, max-age=3600

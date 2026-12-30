@@ -7,3 +7,4 @@ Spiritual growth is not a game. TheLampStand provides a "Gentle Mode" toggle in 
 - Hides streak counters, fire icons, and urgency badges.
 - Replaces pressure with still encouragement.
 - Preserves full practice logging and presence tracking quietly in local storage without display shaming.
+- Keeps the seven-day light still, at the ordinary dark (ADR-013).

@@ -367,7 +367,7 @@ export default function MarketingPage() {
               onClick={() => ensureGuestProfile()}
               className="rounded-xl border border-border bg-background/60 p-5 transition hover:border-primary/50 hover:bg-card"
             >
-              <h4 className="font-semibold text-foreground">Encrypted Local Journal</h4>
+              <h4 className="font-semibold text-foreground">Private Local Journal</h4>
               <p className="mt-1.5 text-xs text-muted-foreground">Private spiritual notebook with on-device resonance tracking.</p>
             </Link>
           </div>
@@ -417,6 +417,15 @@ export default function MarketingPage() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/80 px-3 py-2 text-foreground hover:border-primary/50"
             >
               <span>NABRE Bible (USCCB)</span>
+              <ExternalLink className="h-3.5 w-3.5 text-primary" />
+            </a>
+            <a
+              href="https://worldenglish.bible/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/80 px-3 py-2 text-foreground hover:border-primary/50"
+            >
+              <span>World English Bible (Public Domain)</span>
               <ExternalLink className="h-3.5 w-3.5 text-primary" />
             </a>
             <a

@@ -1,6 +1,6 @@
 # Open Loop: Precache the built shell assets on service worker install
 
-## Status: Open
+## Status: Resolved 2026-12-29
 ## Opened: 2026-08-29
 
 ## Observation
@@ -13,3 +13,6 @@ That pass was scoped to the crash in `wiki/corrections/persisted-null-crashes-in
 
 ## Proposed approach
 Emit the built asset list at build time (a `postbuild` step alongside `scripts/inject-modulepreload.mjs`) and have `install` add the entry chunk and CSS from it, keeping the existing runtime cache for lazy routes.
+
+## Resolution
+Service worker v8 precaches every page chunk listed at build time. `tests/e2e/offline-library.spec.ts` opens pages that were never visited, offline, after a single visit.

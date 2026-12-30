@@ -60,7 +60,12 @@ export type AgentIntent =
   | 'journal_save'
   | 'examen'
   | 'sermon_outline'
-  | 'scripture_study';
+  | 'scripture_study'
+  | 'bible_question'
+  | 'follow_up'
+  | 'greeting'
+  | 'thanks'
+  | 'about';
 
 export interface AgentStepItem {
   title: string;
@@ -94,6 +99,8 @@ export interface GuidanceResult {
   source?: 'cloud' | 'local';
   journalEntryId?: string;
   actionLink?: AgentActionLink;
+  /** True when the reply is plain conversation, so no Scripture card belongs under it. */
+  hidePassage?: boolean;
 }
 
 // ─── Journal & Saved ───
@@ -127,7 +134,7 @@ export interface LocalKnowledge {
 // ─── Safety ───
 export interface SafetyEvent {
   id: string;
-  type: 'injection' | 'hijack' | 'abuse' | 'out-of-scope' | 'unsafe';
+  type: 'injection' | 'hijack' | 'abuse' | 'out-of-scope' | 'unsafe' | 'crisis';
   input: string;
   action: 'blocked' | 'fallback' | 'scripture-only';
   timestamp: string;

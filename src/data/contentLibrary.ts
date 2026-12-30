@@ -1,5 +1,6 @@
 import type { DailyLight, GuidanceResult, ScripturePassage } from '@/types';
 import { SEED_PASSAGES } from './seed';
+import { YEAR_DAILY_LIGHT, YEAR_PASSAGES } from './year';
 
 const EXTRA_PASSAGES: ScripturePassage[] = [
   {
@@ -9,7 +10,7 @@ const EXTRA_PASSAGES: ScripturePassage[] = [
     verseStart: 22,
     verseEnd: 23,
     text: '"The steadfast love of the LORD never ceases, his mercies never come to an end; they are new every morning; great is your faithfulness."',
-    translation: 'NABRE',
+    translation: 'ESV',
     reference: 'Lamentations 3:22-23',
   },
   {
@@ -215,7 +216,7 @@ const EXTRA_PASSAGES: ScripturePassage[] = [
   {
     id: 'rom-8-1',
     book: 'Romans', chapter: 8, verseStart: 1, verseEnd: 1,
-    text: '"There is now no condemnation for those who are in Christ Jesus."',
+    text: '"Hence, now there is no condemnation for those who are in Christ Jesus."',
     translation: 'NABRE', reference: 'Romans 8:1',
   },
   {
@@ -706,12 +707,25 @@ const EXTRA_PASSAGES: ScripturePassage[] = [
   },
 ];
 
-export const CONTENT_PASSAGES: ScripturePassage[] = [...SEED_PASSAGES, ...EXTRA_PASSAGES];
+const ALL_PASSAGES: ScripturePassage[] = [...SEED_PASSAGES, ...EXTRA_PASSAGES, ...YEAR_PASSAGES];
 
-const passagesById = Object.fromEntries(CONTENT_PASSAGES.map((passage) => [passage.id, passage])) as Record<string, ScripturePassage>;
+/** Every passage once. Some references were written up twice over the years; the first stands. */
+export const CONTENT_PASSAGES: ScripturePassage[] = uniqueByReference(ALL_PASSAGES, (passage) => passage.reference);
+
+const passagesById = Object.fromEntries(ALL_PASSAGES.map((passage) => [passage.id, passage])) as Record<string, ScripturePassage>;
 
 type GuidanceTemplate = Omit<GuidanceResult, 'id' | 'concern' | 'themes' | 'createdAt'>;
 type DailyLightTemplate = Omit<DailyLight, 'id' | 'date'>;
+
+function uniqueByReference<T>(items: T[], referenceOf: (item: T) => string): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const reference = referenceOf(item);
+    if (seen.has(reference)) return false;
+    seen.add(reference);
+    return true;
+  });
+}
 
 export function hashString(value: string) {
   let hash = 0;
@@ -722,7 +736,7 @@ export function hashString(value: string) {
   return Math.abs(hash);
 }
 
-export const DAILY_LIGHT_LIBRARY: DailyLightTemplate[] = [
+const WRITTEN_DAILY_LIGHT: DailyLightTemplate[] = [
   {
     passage: passagesById['matt-5-14-16'],
     reflection: 'You do not need a dramatic moment to carry light. Faithfulness often looks like staying kind, staying honest, and staying present in ordinary rooms.',
@@ -1991,6 +2005,12 @@ export const DAILY_LIGHT_LIBRARY: DailyLightTemplate[] = [
     theme: 'mercy',
   },
 ];
+
+/** One entry for each reference, so a verse never comes back until the rest have been read. */
+export const DAILY_LIGHT_LIBRARY: DailyLightTemplate[] = uniqueByReference(
+  [...WRITTEN_DAILY_LIGHT, ...YEAR_DAILY_LIGHT],
+  (entry) => entry.passage.reference,
+);
 
 const GUIDANCE_THEME_LIBRARY: Record<string, GuidanceTemplate[]> = {
   fear: [

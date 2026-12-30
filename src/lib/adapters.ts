@@ -3,58 +3,19 @@ import type {
   ScripturePassage, ToneStyle, Sermon, GuidanceResult,
 } from '@/types';
 import { SEED_PASSAGES, SEED_GUIDANCE_MAP } from '@/data/seed';
-import { CONTENT_PASSAGES } from '@/data/contentLibrary';
 import { buildGroundedSermon } from '@/data/sermonLibrary';
 import { getKnowledge, updateKnowledge } from './storage';
 import { checkInputSafety } from './safety';
 import { GraphRAGAdapter, setGraphRAGFallback } from './retrieval/graphRAGAdapter';
 import { normalizeBookReference } from './runtime/agentIntents';
-
-const ALL_CANONICAL_PASSAGES: ScripturePassage[] = Array.from(
-  new Map([...SEED_PASSAGES, ...CONTENT_PASSAGES].map((p) => [p.id, p])).values(),
-);
-
-// ─── Utility: cosine similarity via TF-IDF term overlap ───────────────────────
-function tokenize(text: string): Record<string, number> {
-  const terms = text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
-  const tf: Record<string, number> = {};
-  for (const t of terms) tf[t] = (tf[t] || 0) + 1;
-  return tf;
-}
-
-function cosineSim(a: Record<string, number>, b: Record<string, number>): number {
-  let dot = 0, magA = 0, magB = 0;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const k of keys) {
-    const av = a[k] || 0, bv = b[k] || 0;
-    dot += av * bv; magA += av * av; magB += bv * bv;
-  }
-  return magA && magB ? dot / (Math.sqrt(magA) * Math.sqrt(magB)) : 0;
-}
-
-// ─── Theme → passage keyword expansion (semantic bridge) ─────────────────────
-// Bridges the gap between concern themes and passage content.
-// TF-IDF alone cannot match "loneliness" → Psalm 23 because the word is absent.
-// This map injects theme-relevant keywords into the retrieval query.
-const THEME_PASSAGE_KEYWORDS: Record<string, string[]> = {
-  fear:        ['fear', 'afraid', 'anxious', 'strength', 'uphold', 'peace', 'troubled'],
-  grief:       ['broken', 'brokenhearted', 'crushed', 'close', 'saves', 'mourn', 'loss'],
-  loneliness:  ['shepherd', 'alone', 'walk', 'valley', 'comfort', 'lead', 'restore'],
-  forgiveness: ['love', 'patient', 'kind', 'bears', 'endures', 'mercy', 'forgive'],
-  purpose:     ['plans', 'future', 'hope', 'welfare', 'direction', 'path', 'calling'],
-  peace:       ['still', 'know', 'rest', 'quiet', 'peace', 'settle', 'calm'],
-  gratitude:   ['thankful', 'thanksgiving', 'prayer', 'peace', 'understanding', 'guards'],
-  temptation:  ['rest', 'burden', 'yoke', 'come', 'labor', 'meek', 'humble'],
-  conflict:    ['peace', 'troubled', 'afraid', 'heart', 'leave', 'give'],
-  uncertainty: ['trust', 'heart', 'paths', 'straight', 'mindful', 'wisdom'],
-  anxiety:     ['anxiety', 'anxious', 'worry', 'worries', 'overwhelmed', 'peace', 'prayer', 'thanksgiving'],
-  burnout:     ['weary', 'tired', 'exhausted', 'burden', 'burdened', 'rest', 'yoke', 'labor'],
-  guilt:       ['guilt', 'guilty', 'condemnation', 'forgive', 'mercy', 'grace', 'mistake', 'ashamed'],
-  betrayal:    ['betrayed', 'betrayal', 'trust', 'refuge', 'wounded', 'faithful', 'unshakeable'],
-  waiting:     ['waiting', 'wait', 'delay', 'patient', 'patience', 'renew', 'strength', 'timing'],
-  strength:    ['strength', 'weak', 'weakness', 'uphold', 'carry', 'endurance', 'courage'],
-  crisis:      ['brokenhearted', 'crushed', 'close', 'saves', 'spirit'],
-};
+import { openPassage } from './scripture';
+import { matchConcernTopic } from './agent/concernTopics';
+import {
+  LIBRARY_PASSAGES,
+  findPassageByReference,
+  getPassageNotes,
+  searchPassages,
+} from './agent/passageIndex';
 
 // ─── Synonym expansion map (v2 classification) ──────────────────────────────
 const THEME_SYNONYMS: Record<string, string[]> = {
@@ -66,7 +27,7 @@ const THEME_SYNONYMS: Record<string, string[]> = {
                   'abandoned', 'left out', 'forgotten', 'unloved', 'friendless'],
   forgiveness:  ['forgive', 'forgiveness', 'guilt', 'sorry', 'regret', 'ashamed', 'shame',
                   'blame', 'resentment', 'bitter', 'hurt', 'wronged', 'mistake', 'failed'],
-  purpose:      ['purpose', 'meaning', 'why', 'direction', 'lost', 'confused', 'pointless',
+  purpose:      ['purpose', 'meaning', 'direction', 'feel lost', 'confused', 'pointless',
                   'empty', 'aimless', 'drift', 'calling', 'vocation', 'path', 'future'],
   gratitude:    ['thankful', 'grateful', 'blessed', 'gratitude', 'appreciate', 'thankfulness',
                   'abundance', 'gift', 'joy', 'content', 'fortunate'],
@@ -91,13 +52,19 @@ const THEME_SYNONYMS: Record<string, string[]> = {
 // Negation window check - "not afraid" should not match 'fear'
 const NEGATION_RE = /\b(not|never|no longer|didn't|don't|won't|wasn't|isn't|aren't)\b.{0,20}$/i;
 
+function findWord(text: string, keyword: string): number {
+  return text.search(new RegExp(`\\b${keyword}(?:s|es|d|ed|ing|ly|ness)?\\b`));
+}
+
 function classifyConcernV2(input: string): string[] {
   const lower = input.toLowerCase();
   const found: string[] = [];
 
   for (const [theme, keywords] of Object.entries(THEME_SYNONYMS)) {
     for (const kw of keywords) {
-      const idx = lower.indexOf(kw);
+      // Whole words only, so "since" is not "sin" and "mission" is not "miss".
+      // Crisis phrases stay as loose as possible: missing one costs more than a false match.
+      const idx = theme === 'crisis' ? lower.indexOf(kw) : findWord(lower, kw);
       if (idx === -1) continue;
       const prefix = lower.slice(Math.max(0, idx - 30), idx);
       if (NEGATION_RE.test(prefix)) continue;
@@ -107,33 +74,6 @@ function classifyConcernV2(input: string): string[] {
   }
 
   return found.length > 0 ? [...new Set(found)] : ['peace'];
-}
-
-// ─── Concern intensity scoring ────────────────────────────────────────────────
-// Returns 0.0-1.0 urgency score. Higher = more intense / urgent concern.
-// Used to calibrate reflection depth and pastoral framing weight.
-const INTENSITY_AMPLIFIERS = [
-  /completely|totally|utterly|absolutely|always|never|every\s+day/i,
-  /can't\s+(stop|cope|function|breathe|go\s+on)/i,
-  /no\s+(one|hope|reason|way|point)/i,
-  /nothing\s+(works|helps|matters)/i,
-  /worst|darkest|desperate|unbearable|overwhelming/i,
-];
-
-function scoreConcernIntensity(input: string): number {
-  if (!input) return 0;
-  let score = 0.3; // baseline - any concern deserves attention
-  const wordCount = input.trim().split(/\s+/).length;
-  // Longer disclosures indicate more willingness to share (moderate boost)
-  if (wordCount > 20) score += 0.1;
-  if (wordCount > 50) score += 0.1;
-  for (const pattern of INTENSITY_AMPLIFIERS) {
-    if (pattern.test(input)) {
-      score += 0.15;
-      break; // one amplifier match is enough
-    }
-  }
-  return Math.min(1.0, score);
 }
 
 // ─── Reflection templates: tone × variant (5 per tone, rotated) ──────────────
@@ -192,101 +132,40 @@ function buildConcernAnchor(concern: string, themes: string[], passage: Scriptur
 
 // ─── Sermon content is now generated from a passage-specific research bank ─────
 
-// ─── Multi-theme composite guidance ──────────────────────────────────────────
-// Returns guidance data + an internal `_isCrisis` sentinel.
-// The sentinel is stripped before the public GuidanceResult is assembled.
-type CompositeGuidance = Omit<GuidanceResult, 'id' | 'concern' | 'themes' | 'createdAt'> & { _isCrisis?: boolean };
+// ─── Crisis pathway: always fires for the crisis theme, never bypassed ─────────
+type GuidanceDraft = Omit<GuidanceResult, 'id' | 'concern' | 'themes' | 'createdAt'>;
 
-function buildCompositeGuidance(
-  themes: string[],
-  concern: string,
-  tone: ToneStyle,
-): CompositeGuidance {
-  const primary = themes[0];
-  const secondary = themes[1];
-
-  // Crisis pathway - always fires for crisis theme. Never bypassed.
-  if (themes.includes('crisis')) {
-    return {
-      passage: SEED_PASSAGES[8], // Psalm 34:18 - "The LORD is close to the brokenhearted"
-      pastoralFraming: `What you're carrying right now sounds incredibly heavy. I want you to know: you don't have to carry it alone, and you don't have to carry it right now.\n\nThere are people trained to walk through this with you - please reach out to a crisis line (988 in the US/Canada) or someone you trust.\n\nI'm here for scripture and reflection, but your safety matters more than anything else. Here is a passage that has brought comfort to many in the darkest moments:`,
-      reflectionQuestions: [
-        'Is there one person you can reach out to right now?',
-        'What would it mean to let someone carry this with you?',
-      ],
-      prayer: `God, you are close to the brokenhearted. Be close to this person right now. Amen.`,
-      _isCrisis: true,
-    };
-  }
-
-  const base = SEED_GUIDANCE_MAP[primary] ?? SEED_GUIDANCE_MAP['peace'];
-
-  if (!secondary || secondary === primary) {
-    return { ...base };
-  }
-
-  // Blend: primary passage + secondary framing injection + combined questions
-  const secondaryData = SEED_GUIDANCE_MAP[secondary];
-  const extraQuestion = secondaryData?.reflectionQuestions?.[0];
-
+function buildCrisisGuidance(): GuidanceDraft {
   return {
-    ...base,
-    pastoralFraming: `${base.pastoralFraming}\n\nI notice something else in what you've shared - there may be a thread of **${secondary}** here too. These two experiences often travel together. Both deserve attention, and neither cancels the other out.`,
+    passage: SEED_PASSAGES[8], // Psalm 34:18
+    pastoralFraming: `What you're carrying right now sounds incredibly heavy. I want you to know: you don't have to carry it alone, and you don't have to carry it right now.\n\nThere are people trained to walk through this with you. Please reach out to a crisis line (988 in the US/Canada) or someone you trust.\n\nI'm here for scripture and reflection, but your safety matters more than anything else. Here is a passage that has brought comfort to many in the darkest moments:`,
     reflectionQuestions: [
-      ...base.reflectionQuestions,
-      ...(extraQuestion ? [extraQuestion] : []),
+      'Is there one person you can reach out to right now?',
+      'What would it mean to let someone carry this with you?',
     ],
+    prayer: `God, you are close to the brokenhearted. Be close to this person right now. Amen.`,
   };
 }
 
-// ─── Local Retrieval Adapter - TF-IDF + semantic theme boosting ───────────────
+// ─── Local Retrieval Adapter: curated topics first, then BM25 over the library ─
 export class LocalRetrievalAdapter implements IRetrievalAdapter {
   async search(req: RetrievalRequest): Promise<RetrievalResult> {
-    const knowledge = getKnowledge();
-
-    // Build expanded query: user query + theme-bridge keywords + frequent topics
-    const themes = req.context ? req.context.split(',').map(t => t.trim()) : [];
-    const themeKeywords = themes
-      .flatMap(t => THEME_PASSAGE_KEYWORDS[t] ?? [])
-      .join(' ');
-    const expandedQuery = [req.query, themeKeywords].filter(Boolean).join(' ');
-
-    const queryTf = tokenize(expandedQuery);
-
-    const scored = ALL_CANONICAL_PASSAGES.map(p => {
-      const passageTf = tokenize(p.text + ' ' + p.book + ' ' + p.reference);
-      let score = cosineSim(queryTf, passageTf);
-
-      // Boost passages matching classified themes via SEED_GUIDANCE_MAP
-      for (const theme of themes) {
-        const guidancePassage = SEED_GUIDANCE_MAP[theme]?.passage;
-        if (guidancePassage && guidancePassage.id === p.id) {
-          score *= 2.0; // Strong boost: this passage was hand-curated for this theme
-        }
-      }
-
-      // Moderate boost for frequent user topics (behavioral personalization)
-      if (knowledge.frequentTopics.some(t => p.text.toLowerCase().includes(t))) {
-        score *= 1.3;
-      }
-
-      return { passage: p, score };
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-
     const topK = req.topK || 3;
-    const top = scored.slice(0, topK).filter(s => s.score > 0).map(s => s.passage);
+    const topic = matchConcernTopic(req.query);
+    const curated = (topic?.references ?? [])
+      .map(findPassageByReference)
+      .filter((p): p is ScripturePassage => Boolean(p));
 
-    if (top.length === 0) {
-      const random = ALL_CANONICAL_PASSAGES[Math.floor(Math.random() * ALL_CANONICAL_PASSAGES.length)];
-      return { passages: [random], confidence: 0.3, source: 'local-seed-fallback' };
+    const ranked = searchPassages(req.query, topK + curated.length).filter((r) => r.isRelevant);
+    const passages = [...curated];
+    for (const { passage } of ranked) {
+      if (!passages.some((p) => p.reference === passage.reference)) passages.push(passage);
     }
 
     return {
-      passages: top,
-      confidence: Math.min(0.95, scored[0].score * 2),
-      source: 'local-tfidf-semantic',
+      passages: passages.slice(0, Math.max(topK, curated.length)),
+      confidence: curated.length > 0 ? 0.95 : Math.min(0.9, (ranked[0]?.score ?? 0) / 20),
+      source: curated.length > 0 ? 'local-curated-topic' : 'local-bm25',
     };
   }
 
@@ -296,25 +175,21 @@ export class LocalRetrievalAdapter implements IRetrievalAdapter {
     const candidates = [rawNormalised, canonicalNormalised];
 
     for (const target of candidates) {
-      const exact = ALL_CANONICAL_PASSAGES.find((p) => p.reference.toLowerCase() === target);
+      const exact = LIBRARY_PASSAGES.find((p) => p.reference.toLowerCase() === target);
       if (exact) return exact;
     }
 
     // Support chapter-only or verse-prefix queries like "Psalm 23" -> "Psalm 23:1-4"
     for (const target of candidates) {
-      const starts = ALL_CANONICAL_PASSAGES.find((p) => {
+      const starts = LIBRARY_PASSAGES.find((p) => {
         const pRef = p.reference.toLowerCase();
         return pRef.startsWith(`${target}:`) || pRef.startsWith(`${target}-`) || pRef.startsWith(`${target} `);
       });
       if (starts) return starts;
     }
 
-    for (const target of candidates) {
-      const partial = ALL_CANONICAL_PASSAGES.find((p) => p.reference.toLowerCase().includes(target));
-      if (partial) return partial;
-    }
-
-    return null;
+    // Anything else is opened from the full text rather than guessed at.
+    return openPassage(normalizeBookReference(ref));
   }
 }
 
@@ -367,36 +242,39 @@ export class LocalAIAdapter implements IAIAdapter {
     const updated = [...new Set([...knowledge.frequentTopics, ...themes])].slice(-10);
     updateKnowledge({ frequentTopics: updated });
 
-    // Score intensity - available for future adaptive depth logic
-    const _intensity = scoreConcernIntensity(concern);
-
-    // Build composite guidance with concern context
-    const composite = buildCompositeGuidance(themes, concern, tone);
-
-    // Strip internal sentinel before assembling the public GuidanceResult
-    const { _isCrisis, ...guidanceData } = composite;
-
-    // When the caller retrieved a passage and no specific non-peace theme matched,
-    // honor the retrieved passage instead of collapsing every query to Psalm 46:10.
-    const isDefaultPeaceOnly = themes.length === 1 && themes[0] === 'peace';
-    const resolvedPassage =
-      !_isCrisis && selectedPassage?.reference && isDefaultPeaceOnly
-        ? selectedPassage
-        : guidanceData.passage;
-
-    // Generate a concern-aware reflection for the resolved passage
-    const reflection = await this.generateReflection(resolvedPassage, tone, concern);
-
-    return {
-      ...guidanceData,
-      passage: resolvedPassage,
-      // Blend concern-specific reflection into pastoralFraming for non-crisis responses
-      ...(!_isCrisis && { pastoralFraming: `${guidanceData.pastoralFraming}\n\n${reflection}` }),
+    const envelope = {
       id: crypto.randomUUID(),
       concern,
-      themes,
-      source: 'local',
+      source: 'local' as const,
       createdAt: new Date().toISOString(),
+    };
+
+    if (themes.includes('crisis')) {
+      return { ...buildCrisisGuidance(), ...envelope, themes };
+    }
+
+    const topic = matchConcernTopic(concern);
+    const base = SEED_GUIDANCE_MAP[themes[0]] ?? SEED_GUIDANCE_MAP['peace'];
+    const passage =
+      (selectedPassage?.reference ? selectedPassage : null) ??
+      (topic ? findPassageByReference(topic.references[0]) : null) ??
+      base.passage;
+    const notes = getPassageNotes(passage, tone);
+
+    const paragraphs = [
+      topic?.opening ?? `Of everything in the library here, ${passage.reference} stands closest to what you wrote.`,
+      notes?.reflection || (await this.generateReflection(passage, tone, concern)),
+    ];
+
+    return {
+      ...envelope,
+      themes: topic ? [topic.theme] : [notes?.theme ?? themes[0]],
+      passage,
+      pastoralFraming: paragraphs.join('\n\n'),
+      reflectionQuestions: topic?.questions ?? [
+        `Which words in ${passage.reference} speak to this, and which ones do you want to argue with?`,
+      ],
+      prayer: notes?.prayer ?? base.prayer,
     };
   }
 
@@ -438,8 +316,9 @@ export function buildLocalPrayer(
   tone: ToneStyle,
 ): { framing: string; prayer: string } {
   const cleanedTopic = input
-    .replace(/^\s*(help\s+me\s+pray|pray\s+(with|for)\s+me|write\s+(me\s+)?a\s+prayer|give\s+me\s+a\s+prayer|lead\s+me\s+in\s+prayer|a\s+prayer\s+for)\b/i, '')
-    .replace(/^\s*(for|about|through|in|right\s+now)\b/i, '')
+    .replace(/^\s*((can|could|will|would)\s+you\s+|please\s+)*/i, '')
+    .replace(/^\s*(help\s+me\s+(to\s+)?pray|pray(\s+(with|for)\s+me)?|write\s+(me\s+)?a\s+prayer|give\s+me\s+a\s+prayer|say\s+a\s+prayer|lead\s+me\s+in\s+prayer|a\s+prayer\s+for|i\s+need\s+(a\s+)?prayers?)\b/i, '')
+    .replace(/^\s*(for|about|over|through|in|right\s+now)\b/i, '')
     .replace(/[.?!]+$/, '')
     .trim();
 
@@ -464,4 +343,4 @@ export function buildLocalPrayer(
 }
 
 // ─── Exported utilities (for testing) ────────────────────────────────────────
-export { classifyConcernV2, scoreConcernIntensity };
+export { classifyConcernV2 };

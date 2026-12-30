@@ -4,6 +4,7 @@ import { PwaInstallHarness } from '@/components/PwaInstallHarness';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getProfile, saveProfile, getKnowledge, clearKnowledge, resetAllData, getConsentState, saveConsentState, getVoicePreferences, saveVoicePreferences, clearVoiceHistory, saveSyncState } from '@/lib/storage';
+import { showSpiritLight } from '@/lib/spiritLight';
 import { runFullSync } from '@/lib/supabaseSync';
 import type { UserProfile, ToneStyle, ReadingPreference } from '@/types';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +36,8 @@ export default function SettingsPage() {
     if (!p) { navigate('/onboarding', { replace: true }); return; }
     setProfile(p);
   }, [authLoading, navigate, user]);
+
+  useEffect(() => showSpiritLight(), [profile, consent]);
 
   if (authLoading || !profile) {
     return (
@@ -96,6 +99,7 @@ export default function SettingsPage() {
 
   function handleResetKnowledge() {
     clearKnowledge();
+    showSpiritLight();
     resetFingerprint();
     setShowReset(false);
     toast({ title: 'Adaptive memory cleared' });
@@ -194,6 +198,7 @@ export default function SettingsPage() {
             >
               {profile.hideStreakVisuals ? 'Enabled' : 'Disabled'}
             </button>
+            <p className="text-xs text-muted-foreground">The room brightens a little each day you return, for up to seven days. Gentle Mode keeps it still.</p>
           </Field>
         </Section>
 
@@ -218,7 +223,7 @@ export default function SettingsPage() {
               </p>
             )}
             <p className="text-xs text-muted-foreground mt-2">
-              A gentle nudge at your chosen time. Delivered locally - no third-party push service.
+              A gentle nudge at your chosen time, while the app is open. Delivered locally, with no third-party push service.
             </p>
           </Field>
         </Section>

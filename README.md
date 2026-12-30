@@ -19,7 +19,7 @@ TheLampStand is a local-first, privacy-first Scripture companion built with Reac
 | Agent Runtime | `src/lib/runtime/agentRuntime.ts`: safety gate, turn pipeline, retrieval, circuit breaker |
 | Voice | `src/lib/voice.ts`: STT browser/null fallback, TTS cloud/browser/silent fallback |
 | SEO & GEO | Schema.org JSON-LD graph (WebSite, Organization, WebApplication, FAQPage, HowTo, BreadcrumbList) + robots.txt AI crawler allowlist |
-| PWA | `public/manifest.json` (`start_url` `/app`, standalone) + `public/sw.js` v5 offline shell |
+| PWA | `public/manifest.json` (`start_url` `/app`, standalone) + `public/sw.js` v8 offline shell |
 | Deploy | Cloudflare Workers static assets via `wrangler.json` / `wrangler.production.toml` |
 
 ---
@@ -46,7 +46,7 @@ All consent is explicit opt-in. Settings expose toggles for:
 - Microphone access
 - Voice output (TTS)
 - Notifications
-- Gentle Mode (hides streak/gamification visuals for quiet focus)
+- Gentle Mode (hides streak visuals and keeps the seven-day light still, for quiet focus)
 
 Defaults are privacy-first. Raw audio is never stored. Transcripts are local-first and deletable. See [`MISSION.md`](MISSION.md) for the permanent non-monetization commitment.
 
@@ -56,9 +56,10 @@ Defaults are privacy-first. Raw audio is never stored. Transcripts are local-fir
 
 TheLampStand includes an extensive offline-first canonical library:
 
-- **100+ Canonical Scripture Passages**: Spanning the Psalms, Gospels, Epistles, and Prophets with NABRE, ESV, and NIV text.
-- **60+ Daily Light Morning Reflections**: Curated daily passages with short, empathetic pastoral reflections and prayers.
-- **35+ Homiletic Sermons**: Structured teachings with reflections, modern relevance, and adaptive tone adjustments.
+- **The Whole Bible, Offline-Ready**: All 73 books of the World English Bible (public domain) in `public/scripture/`. The companion opens any reference from here and never recites a verse from memory.
+- **430 Canonical Scripture Passages**: Spanning the Law, Psalms, Prophets, Gospels, and Epistles in NABRE, ESV, and World English Bible text, each reference held once.
+- **376 Daily Light Reflections**: More than a year of mornings without a repeated verse, with Christmas, Holy Week, Easter, Pentecost, and Advent keeping their own readings.
+- **400 Homiletic Sermons**: A different one opens each day. Structured teachings with reflections, modern relevance, and adaptive tone adjustments.
 - **4-Step Benedictine Lectio Divina**: Sacred reading, meditation, prayer, and contemplation.
 - **5-Step Ignatian Daily Examen**: Evening prayer review of gratitude, light, review, reconciliation, and resolution.
 - **Pastoral Guidance Themes**: 16+ pastoral counseling themes with dedicated grounding passages and empathetic reflection prompts.

@@ -29,6 +29,10 @@ export default function PrivacyPolicyPage() {
         by Supabase Inc. You can disable cloud sync at any time in Settings, which stops future
         uploads. To delete data already uploaded, contact us (see below).
       </p>
+      <p className="mt-3">
+        <strong>Prayer Circles are shared by nature.</strong> The circles you join and the intentions
+        you post in them are stored in the same database so that other members can read them.
+      </p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Consent</h2>
       <p>
@@ -44,7 +48,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <ul className="list-disc pl-6 space-y-1 mt-2">
         <li>
-          <strong>Groq (Llama 3 model)</strong>: for pastoral AI responses. Your request text is
+          <strong>Groq (GPT-OSS models)</strong>: for pastoral AI responses. Your request text is
           processed by Groq's API and subject to their privacy policy. Groq does not train on API
           request data by default.
         </li>

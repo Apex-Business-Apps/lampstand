@@ -2,16 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 0 to 1: days returned in a row, set by src/lib/spiritLight.ts. Registered so that it can ease. */
+@property --spirit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer base {
+  :root {
+    --spirit: 0;
+    transition: --spirit 1.6s ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      transition: none;
+    }
+  }
   :root,
   .dark {
-    --background: 0 0% 4%; /* Obsidian */
+    /* Obsidian, warming to a soft half-dark as --spirit rises */
+    --background: 24 calc(var(--spirit) * 20%) calc(4% + var(--spirit) * 9%);
     --foreground: 40 20% 90%; /* Light ivory text */
 
-    --card: 0 0% 6%;
+    --card: 24 calc(var(--spirit) * 18%) calc(6% + var(--spirit) * 9%);
     --card-foreground: 40 20% 90%;
 
-    --popover: 0 0% 6%;
+    --popover: 24 calc(var(--spirit) * 18%) calc(6% + var(--spirit) * 9%);
     --popover-foreground: 40 20% 90%;
 
     --primary: 24 67% 53%; /* Amber #D97736 */
@@ -20,8 +37,8 @@
     --secondary: 33 87% 62%; /* Gold #F2A649 */
     --secondary-foreground: 0 0% 4%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 40 10% 60%;
+    --muted: 24 calc(var(--spirit) * 16%) calc(12% + var(--spirit) * 8%);
+    --muted-foreground: 40 10% calc(60% + var(--spirit) * 8%);
 
     --accent: 24 40% 20%;
     --accent-foreground: 40 20% 90%;
@@ -29,7 +46,7 @@
     --destructive: 0 60% 40%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 15%;
+    --border: 24 calc(var(--spirit) * 16%) calc(15% + var(--spirit) * 9%);
     --input: 0 0% 15%;
     --ring: 24 67% 53%;
 
@@ -87,6 +104,44 @@
 }
 
 @layer components {
+  /* The fire in the spirit: rises with --spirit, and breathes once it is full. Sits behind content. */
+  .spirit-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: var(--spirit);
+  }
+  .spirit-glow::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: max(130vw, 110vh);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(
+      closest-side,
+      hsl(var(--sacred-gold) / 0.22),
+      hsl(var(--warm-glow) / 0.17) 32%,
+      hsl(var(--warm-glow) / 0.05) 66%,
+      transparent
+    );
+  }
+  [data-spirit-full] .spirit-glow::before {
+    animation: spirit-breath 6s ease-in-out infinite;
+  }
+  @media (min-width: 768px) {
+    .spirit-glow::before {
+      width: max(80vw, 110vh);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-spirit-full] .spirit-glow::before {
+      animation: none;
+    }
+  }
   .scripture-text {
     font-family: var(--font-display);
     @apply text-lg leading-relaxed italic;
@@ -162,6 +217,17 @@
   50% {
     opacity: 1;
     transform: scale(1.05);
+  }
+}
+@keyframes spirit-breath {
+  0%,
+  100% {
+    opacity: 0.6;
+    scale: 0.9;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.08;
   }
 }
 @keyframes fadeIn {

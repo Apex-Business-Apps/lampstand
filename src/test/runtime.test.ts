@@ -209,7 +209,7 @@ describe('agent runtime safety', () => {
     };
     setAIAdapter(adapter);
 
-    const result = await agentRuntime.runGuidance('hello', 'balanced');
+    const result = await agentRuntime.runGuidance('the evening feels heavy', 'balanced');
     expect(result.pastoralFraming).toContain('Take a quiet breath');
   });
 

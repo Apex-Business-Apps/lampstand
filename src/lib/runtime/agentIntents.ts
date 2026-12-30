@@ -208,9 +208,32 @@ export function normalizeBookReference(rawRef: string): string {
   return `${numericPrefix}${canonicalBook} ${chapterVerse}`;
 }
 
+// Book names and abbreviations that are also everyday words. "I lost my job 5 months ago",
+// "my daughter is 14" and "I am 3 months sober" are not Job 5, Isaiah 14 and Amos 3.
+const EVERYDAY_WORD_BOOKS = new Set([
+  'job', 'mark', 'numbers', 'acts', 'judges', 'kings', 'wisdom', 'num', 'is', 'am', 'he', 'ho', 'la', 'le',
+  'na', 'ne', 'da', 'ex', 'ch', 'co', 'ac', 'mc', 'pr', 'pe', 'ge', 'ga', 'ep', 'ro', 'sa', 'ki', 'ti', 'th',
+  'nu', 'ob', 'jos', 'gen', 'dan', 'sam', 'tim', 'jude', 'james', 'peter', 'john', 'ruth', 'esther', 'daniel',
+  'joel', 'amos', 'micah', 'luke', 'samuel', 'joshua', 'titus', 'tob', 'bar', 'lam', 'hag', 'mal', 'pet', 'mac',
+]);
+
 export function extractScriptureReference(input: string): string | undefined {
   const match = input.match(SCRIPTURE_REF_REGEX);
   if (!match) return undefined;
+
+  const word = match[1].replace(/^(?:[1-3]|I{1,3})\s+/i, '');
+  if (EVERYDAY_WORD_BOOKS.has(word.toLowerCase())) {
+    const hasVerse = match[2].includes(':');
+    const isCapitalized = /^[A-Z]/.test(word);
+    const isWholeInput = input.replace(/[.?!]+$/, '').trim() === match[0].trim();
+    const isLongName = word.length > 2;
+    const followedByUnit = /^\s*(?:years?|months?|weeks?|days?|hours?|minutes?|times?|yrs?|kids?|children|percent|%|and\b)/i.test(
+      input.slice((match.index ?? 0) + match[0].length),
+    );
+    const looksLikeReference = hasVerse || isWholeInput || (isLongName && isCapitalized && !followedByUnit);
+    if (!looksLikeReference) return undefined;
+  }
+
   return normalizeBookReference(`${match[1]} ${match[2]}`);
 }
 
@@ -233,11 +256,38 @@ const DAILY_REFLECT_REGEX =
   /\b(today['\u2019]?s|daily)\s+(passage|light|reading|scripture|verse|devotional)\b|\breflect\s+on\s+today\b/i;
 
 const PRAYER_REGEX =
-  /^\s*(help\s+me\s+pray|pray\s+(with|for)\s+me|write\s+(me\s+)?a\s+prayer|give\s+me\s+a\s+prayer|lead\s+me\s+in\s+prayer|a\s+prayer\s+for)\b/i;
+  /^\s*(?:(?:can|could|will|would)\s+you\s+|please\s+)*(?:help\s+me\s+(?:to\s+)?pray|pray\s+(?:with|for|about|over)\b|write\s+(?:me\s+)?a\s+prayer|give\s+me\s+a\s+prayer|say\s+a\s+prayer|lead\s+me\s+in\s+prayer|a\s+prayer\s+for|i\s+need\s+(?:a\s+)?prayers?)\b/i;
+
+const GREETING_REGEX =
+  /^\s*(?:hi|hello|hey|hiya|yo|good\s+(?:morning|afternoon|evening|night)|peace\s+be\s+with\s+you|how\s+are\s+you(?:\s+(?:today|doing))?)(?:\s+(?:there|again|lampstand|friend))?[\s!.,?]*$/i;
+
+const THANKS_REGEX =
+  /^\s*(?:ok(?:ay)?[\s,]+)?(?:thank\s*you|thanks|thx|amen|bless\s+you|god\s+bless(?:\s+you)?|that\s+helped|that\s+helps)(?:\s+(?:so\s+much|very\s+much|a\s+lot|for\s+(?:that|this|everything|your\s+help)))?[\s!.,]*$/i;
+
+const ABOUT_REGEX =
+  /^\s*(?:who|what)\s+(?:are\s+you|is\s+(?:this|thelampstand|lampstand))\b|\bwhat\s+can\s+you\s+do\b|\bhow\s+(?:do|does)\s+(?:this|you)\s+work\b|\bare\s+you\s+(?:an?\s+)?(?:ai|bot|robot|human|real|person|chatgpt)\b|^\s*help[\s!.?]*$/i;
+
+const FOLLOW_UP_REGEX =
+  /^\s*(?:(?:can|could)\s+you\s+|please\s+)*(?:tell\s+me\s+more|say\s+more|more|go\s+on|go\s+deeper|continue|keep\s+going|explain\s+(?:that|this|it|more|further)|what\s+do(?:es)?\s+(?:you|that|this|it)\s+mean|(?:give|show)\s+me\s+(?:another|a\s+different|one\s+more)\b.*|another\s+(?:one|verse|passage|scripture)|a\s+different\s+(?:one|verse|passage)|(?:any|something)\s+else)[\s!.?]*$/i;
+
+const ANOTHER_PASSAGE_REGEX = /\b(?:another|different|one\s+more|else)\b/i;
+
+const QUESTION_REGEX =
+  /^\s*(?:who|what|where|when|which|whose|why|how\s+(?:many|much|old|long\s+(?:did|was|is))|is|are|was|were|does|did|do|explain|describe|define|tell\s+me\s+(?:about|the))\b/i;
+const PERSONAL_REGEX = /\b(?:i|i'?m|i'?ve|me|my|myself|we|our|us)\b/i;
+
+export function wantsAnotherPassage(input: string): boolean {
+  return ANOTHER_PASSAGE_REGEX.test(input);
+}
 
 export function detectAgentIntent(input: string): DetectedIntent {
   const trimmed = input.trim();
   if (!trimmed) return { intent: 'guidance' };
+
+  if (GREETING_REGEX.test(trimmed)) return { intent: 'greeting' };
+  if (THANKS_REGEX.test(trimmed)) return { intent: 'thanks' };
+  if (ABOUT_REGEX.test(trimmed)) return { intent: 'about' };
+  if (FOLLOW_UP_REGEX.test(trimmed)) return { intent: 'follow_up' };
 
   const referenceQuery = extractScriptureReference(trimmed);
 
@@ -259,12 +309,18 @@ export function detectAgentIntent(input: string): DetectedIntent {
   }
 
   if (PRAYER_REGEX.test(trimmed)) {
-    const topicQuery = extractTopicQuery(trimmed, /\b(?:for|about|through|in)\s+(.+)$/i);
+    const topicQuery = extractTopicQuery(trimmed, /\b(?:for|about|over|through|in)\s+(?!me\b)(.+)$/i);
     return { intent: 'prayer', referenceQuery, topicQuery };
   }
 
   if (referenceQuery) {
     return { intent: 'scripture_study', referenceQuery };
+  }
+
+  // A question about Scripture deserves an answer. A question about one's own life deserves company.
+  const normalized = trimmed.replace(/\u2019/g, "'");
+  if (QUESTION_REGEX.test(normalized) && !PERSONAL_REGEX.test(normalized.replace(/^\s*tell\s+me\b/i, ''))) {
+    return { intent: 'bible_question' };
   }
 
   return { intent: 'guidance' };

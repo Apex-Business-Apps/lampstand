@@ -14,7 +14,9 @@ import { rankCandidates, recordSignal } from '@/lib/resonance/ResonanceEngine';
 import { assembleGuidanceContext } from '@/lib/guidance/contextAssembler';
 import type { GroqAIAdapter, GroqContextOptions } from '@/lib/groq';
 import { getRequestGuardrail, normalizeUserInput } from '@/lib/agent/Grounding';
-import { detectAgentIntent } from '@/lib/runtime/agentIntents';
+import { detectAgentIntent, wantsAnotherPassage } from '@/lib/runtime/agentIntents';
+import { matchConcernTopic } from '@/lib/agent/concernTopics';
+import { getPassageNotes } from '@/lib/agent/passageIndex';
 import { getDailyLight } from '@/lib/dailyLight';
 import { getExamenSteps } from '@/lib/examen/examenFlow';
 import { buildGroundedSermon } from '@/data/sermonLibrary';
@@ -132,12 +134,18 @@ export function sanitizeAIFiller(text: string): { sanitized: string; hadFiller: 
     return { sanitized: text, hadFiller: false };
   }
 
-  const sentences = text.match(/[^.!?]+(?:[.!?]+["']?|$)/g) || [text];
-  const kept = sentences
-    .filter((sentence) => !bannedPattern.test(sentence))
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const candidate = kept.join(' ').trim();
+  const candidate = text
+    .split(/\n{2,}/)
+    .map((paragraph) =>
+      (paragraph.match(/[^.!?]+(?:[.!?]+["']?|$)/g) || [paragraph])
+        .filter((sentence) => !bannedPattern.test(sentence))
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .join(' '),
+    )
+    .filter(Boolean)
+    .join('\n\n')
+    .trim();
 
   if (candidate.length >= Math.floor(text.length * 0.5) && candidate.length > 0) {
     return { sanitized: candidate, hadFiller: true };
@@ -229,9 +237,10 @@ export class SafetyGate {
 }
 
 export class RetrievalOrchestrator {
-  async retrieve(query: string): Promise<ScripturePassage[]> {
+  async retrieve(query: string, alreadyShared: string[] = []): Promise<ScripturePassage[]> {
     const result = await getRetrievalAdapter().search({ query, topK: 5 });
-    return result.passages;
+    const fresh = result.passages.filter((p) => !alreadyShared.includes(p.reference));
+    return fresh.length > 0 ? fresh : result.passages;
   }
 
   async lookupReference(ref: string): Promise<ScripturePassage | null> {
@@ -251,6 +260,7 @@ export class ConversationOrchestrator {
     opts?: {
       context?: ReturnType<typeof assembleGuidanceContext>;
       bestPassage?: ScripturePassage | null;
+      candidates?: ScripturePassage[];
       intent?: AgentIntent;
       history?: AgentConversationTurn[];
     },
@@ -261,6 +271,7 @@ export class ConversationOrchestrator {
       const extra: GroqContextOptions = {
         intent: opts.intent,
         history: opts.history,
+        candidates: opts.candidates,
       };
       return adapter.generateGuidanceWithContext(
         input,
@@ -310,7 +321,7 @@ export class TurnPipeline {
     if (intent === 'guidance' && (!result.reflectionQuestions || result.reflectionQuestions.length === 0)) {
       result.reflectionQuestions = getAdaptiveReflectionQuestions(
         result.themes?.[0],
-        context?.spiritualSeason,
+        context?.resonanceSeason,
       );
     }
 
@@ -730,19 +741,7 @@ export class TurnPipeline {
   ): Promise<GuidanceResult> {
     const normalizedInput = normalizeUserInput(input);
 
-    if (this.breaker.isOpen()) {
-      return {
-        id: 'runtime-circuit-break',
-        concern: normalizedInput,
-        themes: ['peace'],
-        passage: SAFE_FALLBACK_RESPONSE.passage,
-        pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
-        reflectionQuestions: ['What small next step can you take now?'],
-        source: 'local',
-        createdAt: new Date().toISOString(),
-      };
-    }
-
+    // Runs before the circuit breaker so emergency support is never replaced by the generic pause.
     const grounding = getRequestGuardrail(normalizedInput);
     if (grounding.blocked) {
       return {
@@ -752,6 +751,19 @@ export class TurnPipeline {
         passage: SAFE_FALLBACK_RESPONSE.passage,
         pastoralFraming: grounding.response || SAFE_FALLBACK_RESPONSE.message,
         reflectionQuestions: [],
+        source: 'local',
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    if (this.breaker.isOpen()) {
+      return {
+        id: 'runtime-circuit-break',
+        concern: normalizedInput,
+        themes: ['peace'],
+        passage: SAFE_FALLBACK_RESPONSE.passage,
+        pastoralFraming: SAFE_FALLBACK_RESPONSE.message,
+        reflectionQuestions: ['What small next step can you take now?'],
         source: 'local',
         createdAt: new Date().toISOString(),
       };
@@ -813,22 +825,69 @@ export class TurnPipeline {
       );
     }
 
-    let bestPassage: ScripturePassage | null = null;
-    try {
-      const candidates = await this.retrieval.retrieve(normalizedInput);
-      if (candidates.length > 0) {
-        const ranked = rankCandidates(candidates.map((p) => ({ passage: p })));
-        bestPassage = ranked[0]?.candidate.passage ?? null;
-      }
-    } catch {
-      // Retrieval failure is non-fatal; adapter handles fallback selection.
+    if (detected.intent === 'greeting' || detected.intent === 'thanks' || detected.intent === 'about') {
+      return this.runConversationTurn(normalizedInput, detected.intent);
     }
 
-    const synthesized = await this.conversation.synthesizeGuidance(
-      normalizedInput,
-      tone,
-      { context, bestPassage, intent: 'guidance', history: options?.history },
-    );
+    const previous = options?.previousResult?.hidePassage ? null : options?.previousResult ?? null;
+    if (detected.intent === 'follow_up' && previous) {
+      const local = this.runLocalFollowUp(normalizedInput, tone, previous, wantsAnotherPassage(normalizedInput), options);
+      if (local) return local;
+    }
+
+    // A follow-up is about what was said before it, so it is searched with those words.
+    const isFollowUp = detected.intent === 'follow_up';
+    const query = isFollowUp && previous ? previous.concern : normalizedInput;
+    const intent: AgentIntent = detected.intent === 'bible_question' ? 'bible_question' : 'guidance';
+
+    let candidates: ScripturePassage[] = [];
+    try {
+      const alreadyShared = (options?.history ?? []).map((t) => t.passageRef).filter((r): r is string => Boolean(r));
+      candidates = await this.retrieval.retrieve(query, alreadyShared);
+    } catch {
+      // Retrieval failure is non-fatal; the adapter handles fallback selection.
+    }
+
+    // Asked for another verse with nothing left to go on, today's reading is a real one to give.
+    if (isFollowUp && candidates.length === 0) candidates = [getDailyLight().passage];
+
+    const topic = matchConcernTopic(query);
+    if (topic && candidates.length > 1) {
+      // Every curated passage fits, so the reader's own history may choose among them.
+      // Text matches keep their order: there, reordering would trade relevance for novelty.
+      const curated = candidates.filter((p) => topic.references.includes(p.reference));
+      const rest = candidates.filter((p) => !topic.references.includes(p.reference));
+      const ranked = rankCandidates(curated.map((p) => ({ passage: p, theme: topic.theme })));
+      candidates = [...ranked.map((r) => r.candidate.passage), ...rest];
+    }
+    const bestPassage = candidates[0] ?? null;
+
+    const synthesized = await this.conversation.synthesizeGuidance(normalizedInput, tone, {
+      context,
+      bestPassage,
+      candidates,
+      intent,
+      history: options?.history,
+    });
+
+    if (synthesized.source === 'local' && !topic && (intent === 'bible_question' || !bestPassage)) {
+      return this.runOpenEndedTurn(normalizedInput, intent, bestPassage ? synthesized : undefined);
+    }
+
+    // An answer that rests on no passage here carries no verse card, and says so.
+    if (synthesized.source === 'cloud' && (synthesized.hidePassage || !bestPassage)) {
+      const { sanitized } = sanitizeAIFiller(synthesized.pastoralFraming);
+      return {
+        ...synthesized,
+        hidePassage: true,
+        intent,
+        pastoralFraming:
+          intent === 'bible_question'
+            ? `${sanitized}\n\nThis answer did not come from a passage in the library here. Test it against Scripture and a teacher you trust.`
+            : sanitized,
+        ...(intent === 'bible_question' ? { sectionLabel: 'What Scripture Says' } : {}),
+      };
+    }
 
     // Keep the card passage and Sources citation locked together whenever retrieval found a passage.
     // Preserve null grounding when retrieval returned empty so unverified warnings remain intact.
@@ -837,12 +896,99 @@ export class TurnPipeline {
     return this.finalizeResult(
       {
         ...synthesized,
-        intent: synthesized.intent ?? 'guidance',
+        intent: synthesized.intent ?? intent,
+        ...(intent === 'bible_question' ? { sectionLabel: 'What Scripture Says' } : {}),
       },
       groundingPassage,
       context,
-      'guidance',
+      intent,
     );
+  }
+
+  /** Greetings, thanks, and "who are you": answered plainly, with no verse pressed on anyone. */
+  private runConversationTurn(input: string, intent: 'greeting' | 'thanks' | 'about'): GuidanceResult {
+    const daily = getDailyLight();
+    const replies = {
+      greeting: {
+        sectionLabel: 'Welcome',
+        text: `Peace to you. Say what is on your mind, large or small, or ask about a passage.\n\nIf you would rather begin with Scripture, today's light is ${daily.passage.reference}.`,
+        actionLink: { label: 'Open Daily Light', to: '/daily' },
+      },
+      thanks: {
+        sectionLabel: 'Go in Peace',
+        text: 'Go gently. This will be here when you want it again.\n\nIf something in it is worth keeping, save it to your journal before the day covers it over.',
+        actionLink: { label: 'Open Journal', to: '/journal' },
+      },
+      about: {
+        sectionLabel: 'About TheLampStand',
+        text: 'I am TheLampStand, a companion for Scripture and prayer. I am software, not a person, and not a substitute for a pastor, a counselor, or a friend who knows you.\n\nTell me what you are carrying and I will bring you a passage that speaks to it. You can also name any passage to study, ask for a prayer, take a short Examen, or shape a sermon outline.',
+        actionLink: undefined,
+      },
+    }[intent];
+
+    return {
+      id: crypto.randomUUID(),
+      concern: input,
+      themes: [],
+      passage: daily.passage,
+      hidePassage: true,
+      pastoralFraming: replies.text,
+      reflectionQuestions: [],
+      intent,
+      sectionLabel: replies.sectionLabel,
+      actionLink: replies.actionLink,
+      source: 'local',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  /** "Tell me more" goes deeper into the same passage using the study written for it. */
+  private runLocalFollowUp(
+    input: string,
+    tone: ToneStyle,
+    previous: GuidanceResult,
+    wantsAnother: boolean,
+    options?: RunTurnOptions,
+  ): GuidanceResult | null {
+    if (wantsAnother) return null;
+    const shown = (options?.history ?? []).map((t) => t.content).join('\n') + previous.pastoralFraming;
+    const unread = (getPassageNotes(previous.passage, tone)?.study ?? []).filter((p) => !shown.includes(p.slice(0, 60)));
+    if (unread.length === 0) return null;
+
+    return {
+      id: crypto.randomUUID(),
+      concern: previous.concern,
+      themes: previous.themes,
+      passage: previous.passage,
+      hidePassage: false,
+      pastoralFraming: `Stay with ${previous.passage.reference} a little longer.\n\n${unread.slice(0, 2).join('\n\n')}`,
+      reflectionQuestions: [],
+      intent: 'follow_up',
+      sectionLabel: 'Going Deeper',
+      source: 'local',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  /** Nothing on this device truly answers it. Saying so beats handing over an unrelated verse. */
+  private runOpenEndedTurn(input: string, intent: AgentIntent, nearest?: GuidanceResult): GuidanceResult {
+    const isQuestion = intent === 'bible_question';
+    const text = isQuestion
+      ? 'I cannot answer that well right now. The full companion is out of reach, and the library on this device holds passages and reflections, not a Bible dictionary.'
+      : 'Say a little more, and I can find something that truly speaks to it. What happened, and what has it left you feeling?';
+    return {
+      id: crypto.randomUUID(),
+      concern: input,
+      themes: nearest?.themes ?? [],
+      passage: nearest?.passage ?? getDailyLight().passage,
+      hidePassage: !nearest,
+      pastoralFraming: nearest ? `${text}\n\nThe nearest passage it holds is ${nearest.passage.reference}.` : text,
+      reflectionQuestions: [],
+      intent,
+      sectionLabel: isQuestion ? 'An Honest Answer' : 'Before We Begin',
+      source: 'local',
+      createdAt: new Date().toISOString(),
+    };
   }
 }
 

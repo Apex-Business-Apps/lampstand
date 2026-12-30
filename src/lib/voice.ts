@@ -145,7 +145,7 @@ function updateMediaSession(title = 'Scripture Reflection') {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
-        artist: 'The Lamp Stand',
+        artist: 'TheLampStand',
         album: 'Scripture Companion',
         artwork: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

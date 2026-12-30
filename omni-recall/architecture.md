@@ -68,7 +68,7 @@ TheLampStand is an offline-first, private Bible companion and pastoral AI web ap
   6. `ResonanceEngine.rankCandidates()`: Personalizes passage selection via multi-axis on-device scoring.
   7. `contextAssembler.assembleGuidanceContext()`: Assembles local signals capped at `MAX_CONTEXT_CHARS = 600`.
   8. `ConversationOrchestrator.synthesizeGuidance()`: Generates response via GroqAIAdapter or LocalAIAdapter.
-  9. `sanitizeAIFiller()`: Strips clauses matching banned AI filler phrases.
+  9. `verifyQuotations()` checks every quotation against the shipped text, then `sanitizeAIFiller()`: Strips clauses matching banned AI filler phrases.
   10. `ensureRuntimeGrounding()`: Validates scripture citation with abbreviation and verse range tolerance (`hasScriptureCitation`).
 
 ### 2. Resonance Personalization Engine (`src/lib/resonance/ResonanceEngine.ts`)
@@ -93,4 +93,4 @@ TheLampStand is an offline-first, private Bible companion and pastoral AI web ap
 
 ### 5. Progressive Web App Shell (`public/manifest.json`, `public/sw.js`)
 - **Installed Entry**: `start_url` is `/app` in `standalone` display mode. `ProfileGuard` lets standalone traffic in as a local guest, so the installed app is the first surface to read every persisted record on first paint.
-- **Service Worker v5**: never intercepts Supabase or Groq traffic, cache-first for hashed `/assets/`, network-first for navigations with a cached shell fallback that each successful navigation refreshes.
+- **Service Worker v8**: never intercepts Supabase or Groq traffic, precaches every page chunk on install, cache-first for hashed `/assets/` and opened `/scripture/` books, network-first for navigations with a cached shell fallback that each successful navigation refreshes.

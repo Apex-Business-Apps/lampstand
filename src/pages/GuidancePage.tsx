@@ -188,11 +188,13 @@ export default function GuidancePage() {
               </div>
             )}
 
-            <ScriptureCard
-              passage={agent.result.passage}
-              onSave={() => agent.handleSave()}
-              saved={agent.saved}
-            />
+            {!agent.result.hidePassage && (
+              <ScriptureCard
+                passage={agent.result.passage}
+                onSave={() => agent.handleSave()}
+                saved={agent.saved}
+              />
+            )}
 
             <ReflectionBlock
               label={agent.result.sectionLabel || 'Pastoral Reflection'}

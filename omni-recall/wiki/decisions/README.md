@@ -16,6 +16,8 @@ Cite decisions by their **title**, not by a bare number. When a number is unavoi
 | `adr-006-brand-unification-and-typography.md` | ADR-010 | Brand unification and zero em-dash typography |
 | `adr-007-desktop-sanctuary-and-pwa.md` | ADR-009 | Responsive desktop sanctuary and PWA hooks |
 | `adr-008-trusted-local-storage-boundary.md` | ADR-012 | Trusted local storage boundary |
+| `adr-009-seven-day-light.md` | ADR-013 | The seven-day light |
+| `adr-010-verifiable-scripture-text.md` | ADR-014 | Verifiable Scripture text |
 
 Decisions recorded only in `decisions.md`, with no node in this directory: ADR-005 (clause-level AI filler sanitization), ADR-006 (abbreviation-tolerant citation grounding), ADR-008 (canonical crisis safety pipeline), ADR-011 (expanded scripture catalog).
 

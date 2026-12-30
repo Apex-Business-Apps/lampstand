@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BurningBushCanvas } from './BurningBushCanvas';
+import { AgentPresence } from './AgentPresence';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import {
@@ -43,32 +43,12 @@ export function FullscreenAgent({
 }: FullscreenAgentProps) {
   const agent = useAgentController();
   const navigate = useNavigate();
-  const rafRef = useRef<number>(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const latestTurnRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const lastConsumedRef = useRef<string | null>(null);
-  const intensityRef = useRef(0.15);
 
   const latestTurnId = agent.turns[agent.turns.length - 1]?.id;
-
-  useEffect(() => {
-    const poll = () => {
-      const amp = audioAnalyzer.getAmplitude();
-      if (agent.agentMode === 'speaking') {
-        intensityRef.current = Math.max(0.1, amp);
-      } else if (agent.agentMode === 'listening') {
-        intensityRef.current = 0.3 + Math.sin(Date.now() / 400) * 0.15;
-      } else if (agent.agentMode === 'thinking') {
-        intensityRef.current = 0.2 + Math.sin(Date.now() / 600) * 0.1;
-      } else {
-        intensityRef.current = 0.1 + Math.sin(Date.now() / 2000) * 0.05;
-      }
-      rafRef.current = requestAnimationFrame(poll);
-    };
-    rafRef.current = requestAnimationFrame(poll);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [agent.agentMode]);
 
   useEffect(() => {
     if (!initialPrompt) {
@@ -115,11 +95,12 @@ export function FullscreenAgent({
 
   const statusLabel = MESSAGE_PATTERNS.agentStates[agent.agentMode] || 'Ready';
   const statusHelp = agent.agentMode === 'speaking'
-    ? 'Tap the flame or stop button to pause voice'
+    ? 'Tap the bush or stop button to pause voice'
     : 'Share one clear thought and receive scripture-first guidance';
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0a0a0a] text-white flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-background text-white flex flex-col">
+      <div className="spirit-glow" aria-hidden="true" />
       <div className="relative z-10 flex flex-col h-full min-h-0">
 
         {/* Header */}
@@ -166,11 +147,11 @@ export function FullscreenAgent({
               <div className="flex items-center gap-3 sm:gap-4 flex-1">
                 <button
                   onClick={handleFlameTap}
-                  className="shrink-0 rounded-full overflow-hidden border border-[#D97736]/35 w-16 h-16 transition-colors hover:border-[#F2A649]/65 relative"
+                  className="shrink-0 -my-1 rounded-2xl transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A649]"
                   title={agent.agentMode === 'speaking' ? 'Tap to stop voice' : 'Tap to replay reflection or focus input'}
                   aria-label="Agent presence"
                 >
-                  <BurningBushCanvas intensity={intensityRef.current} className="w-full h-full" />
+                  <AgentPresence mode={agent.agentMode} getVoice={() => audioAnalyzer.getAmplitude()} className="h-24 w-24 sm:h-32 sm:w-32" />
                 </button>
                 <div className="min-w-0">
                   <p className="text-[15.75px] font-display italic text-white">{statusLabel}</p>
@@ -290,6 +271,7 @@ export function FullscreenAgent({
                     </div>
                   )}
 
+                  {!turn.result.hidePassage && (
                   <section className="rounded-xl border border-[#D97736]/25 bg-[#D97736]/10 p-3 sm:p-4">
                     <p className="mb-1 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
                       {turn.result.passage.reference}{' '}
@@ -330,6 +312,7 @@ export function FullscreenAgent({
                       </button>
                     </div>
                   </section>
+                  )}
 
                   <section className="rounded-xl border border-[#D97736]/20 bg-[#D97736]/10 p-3 sm:p-4">
                     <p className="mb-2 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">

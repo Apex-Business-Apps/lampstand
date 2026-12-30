@@ -3,7 +3,7 @@ import { isSupabaseConfigured } from '@/integrations/supabase/config';
 
 export function bootstrapAdapters(): void {
   if (isSupabaseConfigured()) {
-    // Dynamic import to avoid bundling GroqAIAdapter into the guest-mode critical path
+    // Loaded with the companion (see App.tsx), so the public pages never download it
     import('@/lib/groq').then(({ GroqAIAdapter }) => {
       setAIAdapter(new GroqAIAdapter());
     }).catch(() => {

@@ -19,7 +19,7 @@ describe('cloud sync deduplication', () => {
 
     const passage: SavedPassage = {
       id: 'test-passage-id-1',
-      passage: { id: 'p1', book: 'Psalms', chapter: 23, verseStart: 1, text: 'The LORD is my shepherd', translation: 'ESV', reference: 'Psalm 23:1' },
+      passage: { id: 'p1', book: 'Psalms', chapter: 23, verseStart: 1, verseEnd: 1, text: 'The LORD is my shepherd', translation: 'ESV', reference: 'Psalm 23:1' },
       savedAt: new Date().toISOString(),
     };
 
