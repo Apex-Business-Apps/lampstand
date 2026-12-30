@@ -9,6 +9,7 @@
  */
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { isReadingAloud } from '@/lib/voice/deviceVoice';
 
 // Set by vite.config.ts. Absent in unit tests and in the dev server.
 declare const __BUILD_ID__: string | undefined;
@@ -40,7 +41,7 @@ export const KEPT = 'data-kept';
 export function isInTheMiddleOfSomething({ ignoreScroll = false } = {}): boolean {
   if (document.querySelector(`[${IN_PROGRESS}]`)) return true;
   if (!ignoreScroll && window.scrollY > READ_DOWN_PX) return true;
-  if (window.speechSynthesis?.speaking || navigator.mediaSession?.playbackState === 'playing') return true;
+  if (isReadingAloud() || window.speechSynthesis?.speaking || navigator.mediaSession?.playbackState === 'playing') return true;
   if ([...document.querySelectorAll('audio')].some((audio) => !audio.paused)) return true;
   const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
     'textarea, input:not([type=time]):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden])',

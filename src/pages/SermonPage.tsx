@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ScriptureCard } from '@/components/ScriptureCard';
 import { ReflectionBlock } from '@/components/ReflectionBlock';
@@ -22,6 +22,7 @@ import {
   Sparkles,
   BookOpen,
 } from 'lucide-react';
+import { readWithDevice } from '@/lib/voice/deviceVoice';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
 import { inRotation } from '@/lib/rotation';
 
@@ -41,6 +42,7 @@ export default function SermonPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSelector, setShowSelector] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const stopReading = useRef<(() => void) | null>(null);
   const [copied, setCopied] = useState(false);
 
   const [currentPassage, setCurrentPassage] = useState<ScripturePassage>(() => inRotation(CONTENT_PASSAGES)[0]);
@@ -61,9 +63,7 @@ export default function SermonPage() {
   // Clean up speech on unmount
   useEffect(() => {
     return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopReading.current?.();
     };
   }, []);
 
@@ -147,23 +147,23 @@ export default function SermonPage() {
   }
 
   function toggleSpeech() {
-    if (!('speechSynthesis' in window)) return;
-
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      stopReading.current?.();
       setIsSpeaking(false);
       return;
     }
-
-    window.speechSynthesis.cancel();
-    const textToSpeak = `${sermon.title}. ${sermon.passage.reference}. ${sermon.passage.text}. Reflection: ${sermon.reflection}. Why this matters today: ${sermon.relevance}. Prayer: ${sermon.prayer}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
     setIsSpeaking(true);
+    stopReading.current = readWithDevice({
+      sections: [
+        `${sermon.title}. ${sermon.passage.reference}.`,
+        sermon.passage.text,
+        ...sermon.reflection.split(/\n{2,}/),
+        `Why this matters today. ${sermon.relevance}`,
+        `Let us pray. ${sermon.prayer}`,
+      ],
+      gender: getProfile()?.voiceGender,
+      onEnd: () => setIsSpeaking(false),
+    });
   }
 
   return (

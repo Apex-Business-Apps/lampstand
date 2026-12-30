@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (self-updating app, not merged). PRs 131 to 135 are merged and live.*
+*Active Branch: `claude/amazing-keller-d8jnge` (better device voices, not merged). PRs 131 to 136 are merged and live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -28,7 +28,7 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 63 files, 516 tests passed |
+| Unit | `npx vitest run` | 64 files, 534 tests passed |
 | E2E | `npx playwright test` | 53 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |

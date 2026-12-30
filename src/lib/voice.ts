@@ -1,10 +1,11 @@
 import { audioAnalyzer } from '@/lib/audioAnalyzer';
+import { readWithDevice, type VoiceGender } from '@/lib/voice/deviceVoice';
 import { getConsentState, getVoicePreferences, pushVoiceTranscript } from '@/lib/storage';
 import { getEdgeFunctionHeaders } from '@/lib/supabaseAuthHeaders';
 import { isSupabaseConfigured, getSupabaseConfig } from '@/integrations/supabase/config';
 
 
-export type VoiceGender = 'male' | 'female';
+export type { VoiceGender };
 
 export interface SpeechToTextProvider {
   isSupported(): boolean;
@@ -173,6 +174,7 @@ export class TextToSpeechAdapter {
   private audio: HTMLAudioElement | null = null;
   private abortController: AbortController | null = null;
   private lastText = '';
+  private stopDevice: (() => void) | null = null;
   private stateListeners = new Set<(state: 'idle' | 'speaking' | 'loading') => void>();
   public onStateChange?: (state: 'idle' | 'speaking' | 'loading') => void;
 
@@ -237,7 +239,7 @@ export class TextToSpeechAdapter {
           clearMediaSession();
           this.emitState('idle');
           URL.revokeObjectURL(audioUrl);
-          this.browserSpeak(text, voicePref.speed, onEnd);
+          this.browserSpeak(text, voice, voicePref.speed, onEnd);
         };
         await this.audio.play();
         return;
@@ -253,36 +255,33 @@ export class TextToSpeechAdapter {
     }
 
     // 2) Browser fallback
-    this.browserSpeak(text, voicePref.speed, onEnd);
+    this.browserSpeak(text, voice, voicePref.speed, onEnd);
   }
 
-  private browserSpeak(text: string, speed: number, onEnd?: () => void) {
+  private browserSpeak(text: string, voice: VoiceGender, speed: number, onEnd?: () => void) {
     if (!('speechSynthesis' in window)) {
       clearMediaSession();
       this.emitState('idle');
       onEnd?.();
       return;
     }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = speed;
-    utterance.pitch = 0.9;
-    utterance.onstart = () => {
-      updateMediaSession('Pastoral Reflection');
-      this.emitState('speaking');
-    };
-    utterance.onend = () => {
-      clearMediaSession();
-      this.emitState('idle');
-      onEnd?.();
-    };
-    utterance.onerror = () => {
-      clearMediaSession();
-      this.emitState('idle');
-      onEnd?.();
-    };
-    synth.speak(utterance);
+    this.stopDevice = readWithDevice({
+      sections: text.split(/\n{2,}/),
+      gender: voice,
+      rate: speed * 0.95,
+      // What the companion says answers something private.
+      isPrivate: true,
+      onStart: () => {
+        updateMediaSession('Pastoral Reflection');
+        this.emitState('speaking');
+      },
+      onEnd: () => {
+        this.stopDevice = null;
+        clearMediaSession();
+        this.emitState('idle');
+        onEnd?.();
+      },
+    });
   }
 
   replay(voice: VoiceGender = 'male', onEnd?: () => void) {
@@ -297,12 +296,14 @@ export class TextToSpeechAdapter {
       try { this.audio.pause(); this.audio.currentTime = 0; } catch { /* noop */ }
       this.audio = null;
     }
+    this.stopDevice?.();
+    this.stopDevice = null;
     try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
     this.emitState('idle');
   }
 
   get isSpeaking(): boolean {
-    return this.audio ? !this.audio.paused : !!window.speechSynthesis?.speaking;
+    return this.audio ? !this.audio.paused : this.stopDevice !== null;
   }
 }
 

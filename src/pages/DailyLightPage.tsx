@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ScriptureCard } from '@/components/ScriptureCard';
 import { ReflectionBlock } from '@/components/ReflectionBlock';
@@ -6,7 +6,7 @@ import { AgentPresence } from '@/components/AgentPresence';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { getDailyLight, getDailyLightWithHistory } from '@/lib/dailyLight';
-import { savePassage, getSavedPassages, saveJournalEntry } from '@/lib/storage';
+import { getProfile, savePassage, getSavedPassages, saveJournalEntry } from '@/lib/storage';
 import { useAuth } from '@/hooks/useAuth';
 import type { DailyLight, SavedPassage, JournalEntry } from '@/types';
 import {
@@ -20,6 +20,7 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react';
+import { readWithDevice } from '@/lib/voice/deviceVoice';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
 
 export default function DailyLightPage() {
@@ -31,6 +32,7 @@ export default function DailyLightPage() {
   );
 
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const stopReading = useRef<(() => void) | null>(null);
   const [copied, setCopied] = useState(false);
   const [showJournalInput, setShowJournalInput] = useState(false);
   const [journalNote, setJournalNote] = useState('');
@@ -52,9 +54,7 @@ export default function DailyLightPage() {
 
   useEffect(() => {
     return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopReading.current?.();
     };
   }, []);
 
@@ -100,25 +100,17 @@ export default function DailyLightPage() {
   }
 
   function toggleSpeech() {
-    if (!('speechSynthesis' in window)) return;
-
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      stopReading.current?.();
       setIsSpeaking(false);
       return;
     }
-
-    window.speechSynthesis.cancel();
-    const ref = today?.passage?.reference ?? '';
-    const text = today?.passage?.text ?? '';
-    const textToSpeak = `${ref}. ${text}. Reflection: ${today?.reflection ?? ''}. Prayer: ${today?.prayer ?? ''}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
     setIsSpeaking(true);
+    stopReading.current = readWithDevice({
+      sections: [today.passage.reference, today.passage.text, today.reflection, `Let us pray. ${today.prayer}`],
+      gender: getProfile()?.voiceGender,
+      onEnd: () => setIsSpeaking(false),
+    });
   }
 
   function handleSaveJournal() {

@@ -130,3 +130,10 @@
 - **Root Cause**: `lazyWithRetry.ts` and `ErrorBoundary.tsx` were written when the caches held only code.
 - **Fix**: `src/lib/pwa/appCode.ts` removes code only, and nothing without a connection.
 - **Regression Shield**: "recovering from a broken release" in `src/test/app-updates.test.ts`.
+
+## 22. The Robotic Voice
+- **Symptom**: Owner report. Listen on Daily Light and Sermon Mode sounded robotic, while the companion sounded natural.
+- **Root Cause**: Only the companion uses ElevenLabs. The two pages gave their whole text to `speechSynthesis` without choosing a voice, so the browser used its default. The companion's fallback did the same, at a lowered pitch.
+- **Fix**: `src/lib/voice/deviceVoice.ts` chooses the most natural voice a device has and pauses between thoughts. `src/lib/voice/spokenText.ts` says references and names as a person would. All three places use them.
+- **Limit**: A device with one voice still has one voice. Recorded audio is the next step: see `wiki/open_loops/recorded-natural-voice.md`.
+- **Regression Shield**: `src/test/device-voice.test.ts`.
