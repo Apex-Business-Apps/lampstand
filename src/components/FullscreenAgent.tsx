@@ -23,6 +23,7 @@ import { useAgentController } from '@/hooks/useAgentController';
 import { cn } from '@/lib/utils';
 import { audioAnalyzer } from '@/lib/audioAnalyzer';
 import { MESSAGE_PATTERNS } from '@/lib/content/messagePatterns';
+import { pathToReference } from '@/lib/reader';
 
 interface FullscreenAgentProps {
   onMinimize: () => void;
@@ -91,6 +92,13 @@ export function FullscreenAgent({
       return;
     }
     composerRef.current?.focus();
+  };
+
+  const readChapter = (reference: string) => {
+    const path = pathToReference(reference);
+    if (!path) return;
+    onMinimize();
+    navigate(path);
   };
 
   const statusLabel = MESSAGE_PATTERNS.agentStates[agent.agentMode] || 'Ready';
@@ -274,7 +282,14 @@ export function FullscreenAgent({
                   {!turn.result.hidePassage && (
                   <section className="rounded-xl border border-[#D97736]/25 bg-[#D97736]/10 p-3 sm:p-4">
                     <p className="mb-1 text-[13.5px] font-semibold uppercase tracking-wider text-[#F2A649]">
-                      {turn.result.passage.reference}{' '}
+                      <button
+                        type="button"
+                        onClick={() => readChapter(turn.result.passage.reference)}
+                        className="uppercase tracking-wider underline decoration-[#D97736]/50 underline-offset-4 transition-colors hover:text-white"
+                        title="Read the whole chapter"
+                      >
+                        {turn.result.passage.reference}
+                      </button>{' '}
                       <span className="text-[11px] font-normal opacity-70">
                         ({turn.result.passage.translation})
                       </span>

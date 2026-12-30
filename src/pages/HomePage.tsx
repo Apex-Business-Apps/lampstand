@@ -84,7 +84,7 @@ export default function HomePage() {
           <ActionCard icon={Sun} label="Read Today's Light" onClick={() => navigate('/daily')} />
           <ActionCard icon={PlayCircle} label="Sermon Mode" onClick={() => navigate('/sermon')} />
           <ActionCard icon={MessageCircle} label="Ask for Guidance" onClick={() => navigate('/guidance')} />
-          <ActionCard icon={BookOpen} label="Continue Reading" onClick={() => navigate('/saved')} />
+          <ActionCard icon={BookOpen} label="Continue Reading" onClick={() => navigate('/read')} />
         </div>
 
         <Button variant="outline" className="w-full" onClick={() => navigate('/return')}>The Return</Button>

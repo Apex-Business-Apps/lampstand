@@ -6,6 +6,7 @@ import {
   getKnowledge,
   getPracticePreferences,
   getPresenceScore,
+  getReadingPlace,
   getProfile,
   ensureGuestProfile,
   getSafetyEvents,
@@ -36,6 +37,7 @@ const RECORD_GETTERS = {
   lampstand_sync_state: getSyncState,
   lampstand_auth_state: getAuthState,
   lampstand_practice_preferences: getPracticePreferences,
+  lampstand_reading_place: getReadingPlace,
 } as const;
 
 // Getters that must always return an array.

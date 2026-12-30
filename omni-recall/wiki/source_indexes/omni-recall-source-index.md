@@ -5,6 +5,7 @@
 ### Frontend Pages (`src/pages/`)
 - `HomePage.tsx`: Main dashboard, streak status, daily light hero card, quick discipline action cards.
 - `DailyLightPage.tsx`: Morning scripture reading, reflection, prayer, audio player, theme switcher.
+- `ReadPage.tsx`: The Bible reader and search. See `wiki/architecture_nodes/bible-reader.md`.
 - `GuidancePage.tsx`: Dedicated Burning Bush pastoral AI conversation surface with voice input and reflection block.
 - `SermonPage.tsx`: Homiletic sermon generation and catalog with dynamic tone suffixes.
 - `LectioPage.tsx`: 4-step Benedictine Lectio Divina flow.
@@ -21,6 +22,7 @@
 - `agent/Prompts.ts`: Burning Bush agent system prompts.
 - `agent/concernTopics.ts`, `agent/passageIndex.ts`, `agent/quotations.ts`: what the person means, which passage fits, and whether a quotation is true.
 - `runtime/agentIntents.ts`: intent and Scripture reference detection.
+- `reader.ts`: places, addresses, and full Bible search.
 - `scripture.ts`: opens any reference from `public/scripture/`.
 - `rotation.ts`, `churchSeason.ts`, `dailyLight.ts`: which entry belongs to which day.
 - `burningBush.ts`: the WebGL bush. `components/AgentPresence.tsx` is its only consumer.

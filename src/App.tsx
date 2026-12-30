@@ -18,6 +18,7 @@ const LiteLandingPage = lazyWithRetry(() => import("./pages/LiteLandingPage"));
 const HomePage = lazyWithRetry(() => import("./pages/HomePage"));
 const Onboarding = lazyWithRetry(() => import("./pages/Onboarding"));
 const DailyLightPage = lazyWithRetry(() => import("./pages/DailyLightPage"));
+const ReadPage = lazyWithRetry(() => import("./pages/ReadPage"));
 const SermonPage = lazyWithRetry(() => import("./pages/SermonPage"));
 const GuidancePage = lazyWithRetry(() => import("./pages/GuidancePage"));
 const KidsPage = lazyWithRetry(() => import("./pages/KidsPage"));
@@ -130,6 +131,9 @@ const App = () => (
                   <Route element={<ProfileGuard />}>
                     <Route path="/app" element={<HomePage />} />
                     <Route path="/daily" element={<DailyLightPage />} />
+                    <Route path="/read" element={<ReadPage />} />
+                    <Route path="/read/:book" element={<ReadPage />} />
+                    <Route path="/read/:book/:chapter" element={<ReadPage />} />
                     <Route path="/sermon" element={<SermonPage />} />
                     <Route path="/guidance" element={<GuidancePage />} />
                     <Route path="/kids" element={<KidsPage />} />

@@ -8,6 +8,7 @@ import {
   Flame,
   PenLine,
   Layers,
+  BookMarked,
 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
@@ -22,6 +23,7 @@ interface AppShellProps {
 const mobileNavItems = [
   { path: '/app', icon: Home, label: 'Home' },
   { path: '/daily', icon: Sun, label: 'Daily Light' },
+  { path: '/read', icon: BookMarked, label: 'Bible' },
   { path: '/guidance', icon: MessageCircle, label: 'Guidance' },
   { path: '/saved', icon: BookOpen, label: 'Saved' },
   { path: '/settings', icon: User, label: 'Settings' },
@@ -33,6 +35,7 @@ const desktopNavSections = [
     items: [
       { path: '/app', icon: Home, label: 'Home' },
       { path: '/daily', icon: Sun, label: 'Daily Light' },
+      { path: '/read', icon: BookMarked, label: 'Bible' },
       { path: '/guidance', icon: MessageCircle, label: 'Guidance' },
       { path: '/journal', icon: PenLine, label: 'Journal' },
     ],
@@ -58,6 +61,8 @@ const desktopNavSections = [
 export function AppShell({ children, kidsMode }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  // Chapters live under /read, so the whole branch counts as the Bible.
+  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <div className={`min-h-screen flex ${kidsMode ? 'kids-mode' : ''} bg-background text-foreground`}>
@@ -83,7 +88,7 @@ export function AppShell({ children, kidsMode }: AppShellProps) {
               </h3>
               <div className="space-y-0.5 pt-1">
                 {section.items.map((item) => {
-                  const active = location.pathname === item.path;
+                  const active = isActive(item.path);
                   return (
                     <button
                       key={item.path}
@@ -154,12 +159,12 @@ export function AppShell({ children, kidsMode }: AppShellProps) {
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-card/95 backdrop-blur-md border-t border-border z-50">
         <div className="max-w-lg mx-auto flex justify-around py-2">
           {mobileNavItems.map((item) => {
-            const active = location.pathname === item.path;
+            const active = isActive(item.path);
             return (
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors ${
+                className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg transition-colors ${
                   active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

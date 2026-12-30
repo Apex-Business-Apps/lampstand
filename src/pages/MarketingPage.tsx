@@ -323,6 +323,14 @@ export default function MarketingPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
+              to="/read"
+              onClick={() => ensureGuestProfile()}
+              className="rounded-xl border border-border bg-background/60 p-5 transition hover:border-primary/50 hover:bg-card sm:col-span-2 lg:col-span-3"
+            >
+              <h4 className="font-semibold text-foreground">The Whole Bible, With Search</h4>
+              <p className="mt-1.5 text-xs text-muted-foreground">All 73 books to read, search, and keep on your device for offline reading.</p>
+            </Link>
+            <Link
               to="/daily"
               onClick={() => ensureGuestProfile()}
               className="rounded-xl border border-border bg-background/60 p-5 transition hover:border-primary/50 hover:bg-card"
