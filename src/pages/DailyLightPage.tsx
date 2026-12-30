@@ -3,6 +3,7 @@ import { AppShell } from '@/components/AppShell';
 import { ScriptureCard } from '@/components/ScriptureCard';
 import { ReflectionBlock } from '@/components/ReflectionBlock';
 import { AgentPresence } from '@/components/AgentPresence';
+import { ListenButton } from '@/components/ListenButton';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { getDailyLight, getDailyLightWithHistory } from '@/lib/dailyLight';
@@ -11,8 +12,6 @@ import { useAuth } from '@/hooks/useAuth';
 import type { DailyLight, SavedPassage, JournalEntry } from '@/types';
 import {
   ChevronDown,
-  Volume2,
-  VolumeX,
   Share2,
   Bookmark,
   BookmarkCheck,
@@ -20,6 +19,8 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react';
+import { useReadAloud } from '@/hooks/useReadAloud';
+import { dailyLightReading } from '@/lib/voice/readings';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
 
 export default function DailyLightPage() {
@@ -30,7 +31,7 @@ export default function DailyLightPage() {
     getSavedPassages().some((s) => s.passage?.reference === today?.passage?.reference)
   );
 
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const listening = useReadAloud(dailyLightReading(today), `Daily Light: ${today.passage.reference}`);
   const [copied, setCopied] = useState(false);
   const [showJournalInput, setShowJournalInput] = useState(false);
   const [journalNote, setJournalNote] = useState('');
@@ -49,14 +50,6 @@ export default function DailyLightPage() {
       cancelled = true;
     };
   }, [user?.id]);
-
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   async function handleShare() {
     const ref = today?.passage?.reference ?? '';
@@ -97,28 +90,6 @@ export default function DailyLightPage() {
     if (today?.passage) {
       recordSignal({ signal: 'reflected', passage: today.passage, theme: today.theme });
     }
-  }
-
-  function toggleSpeech() {
-    if (!('speechSynthesis' in window)) return;
-
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const ref = today?.passage?.reference ?? '';
-    const text = today?.passage?.text ?? '';
-    const textToSpeak = `${ref}. ${text}. Reflection: ${today?.reflection ?? ''}. Prayer: ${today?.prayer ?? ''}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
-    setIsSpeaking(true);
   }
 
   function handleSaveJournal() {
@@ -163,15 +134,7 @@ export default function DailyLightPage() {
         <div className="flex items-center justify-between rounded-xl border border-border/60 bg-card/60 px-3 py-2 backdrop-blur-sm">
           <span className="text-xs text-muted-foreground font-medium">Daily Scripture Meditation</span>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={toggleSpeech}
-              title={isSpeaking ? 'Stop audio' : 'Listen aloud'}
-            >
-              {isSpeaking ? <VolumeX className="h-4 w-4 text-primary" /> : <Volume2 className="h-4 w-4" />}
-            </Button>
+            <ListenButton {...listening} label="Listen aloud" />
             <Button
               variant="ghost"
               size="sm"

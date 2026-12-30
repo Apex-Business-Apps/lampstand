@@ -3,6 +3,7 @@ import { AppShell } from '@/components/AppShell';
 import { ScriptureCard } from '@/components/ScriptureCard';
 import { ReflectionBlock } from '@/components/ReflectionBlock';
 import { AgentPresence } from '@/components/AgentPresence';
+import { ListenButton } from '@/components/ListenButton';
 import { CONTENT_PASSAGES } from '@/data/contentLibrary';
 import { buildGroundedSermon } from '@/data/sermonLibrary';
 import { getProfile, savePassage, getSavedPassages } from '@/lib/storage';
@@ -11,8 +12,6 @@ import { getSecureRandomInt } from '@/lib/utils';
 import type { Sermon, ToneStyle, SavedPassage, ScripturePassage } from '@/types';
 import {
   RefreshCw,
-  Volume2,
-  VolumeX,
   Bookmark,
   BookmarkCheck,
   Share2,
@@ -22,6 +21,8 @@ import {
   Sparkles,
   BookOpen,
 } from 'lucide-react';
+import { useReadAloud } from '@/hooks/useReadAloud';
+import { sermonReading } from '@/lib/voice/readings';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
 import { inRotation } from '@/lib/rotation';
 
@@ -40,12 +41,12 @@ export default function SermonPage() {
   const [selectedTheme, setSelectedTheme] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSelector, setShowSelector] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [currentPassage, setCurrentPassage] = useState<ScripturePassage>(() => inRotation(CONTENT_PASSAGES)[0]);
   const [sermon, setSermon] = useState<Sermon>(() => buildGroundedSermon(currentPassage, profileTone));
   const [loading, setLoading] = useState(false);
+  const listening = useReadAloud(sermonReading(sermon), sermon.title);
 
   const [saved, setSaved] = useState(() =>
     getSavedPassages().some((s) => s.passage?.reference === currentPassage.reference)
@@ -57,15 +58,6 @@ export default function SermonPage() {
     setSermon(updated);
     setSaved(getSavedPassages().some((s) => s.passage?.reference === currentPassage.reference));
   }, [currentPassage, profileTone]);
-
-  // Clean up speech on unmount
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   const filteredPassages = useMemo(() => {
     return CONTENT_PASSAGES.filter((p) => {
@@ -146,26 +138,6 @@ export default function SermonPage() {
     recordSignal({ signal: 'shared', passage: currentPassage });
   }
 
-  function toggleSpeech() {
-    if (!('speechSynthesis' in window)) return;
-
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const textToSpeak = `${sermon.title}. ${sermon.passage.reference}. ${sermon.passage.text}. Reflection: ${sermon.reflection}. Why this matters today: ${sermon.relevance}. Prayer: ${sermon.prayer}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
-    setIsSpeaking(true);
-  }
-
   return (
     <AppShell>
       <div
@@ -240,15 +212,7 @@ export default function SermonPage() {
           </div>
 
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={toggleSpeech}
-              title={isSpeaking ? 'Pause reading' : 'Read sermon aloud'}
-            >
-              {isSpeaking ? <VolumeX className="h-4 w-4 text-primary" /> : <Volume2 className="h-4 w-4" />}
-            </Button>
+            <ListenButton {...listening} label="Read sermon aloud" />
             <Button
               variant="ghost"
               size="sm"

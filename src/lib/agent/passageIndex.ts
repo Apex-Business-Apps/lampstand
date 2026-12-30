@@ -8,7 +8,8 @@
 import type { ScripturePassage, ToneStyle } from '@/types';
 import { SEED_PASSAGES } from '@/data/seed';
 import { CONTENT_PASSAGES, DAILY_LIGHT_LIBRARY } from '@/data/contentLibrary';
-import { TONE_SUFFIX, getGroundedSermonDrafts } from '@/data/sermonLibrary';
+import { getGroundedSermonDrafts } from '@/data/sermonLibrary';
+import { TONE_SUFFIX } from '@/data/toneSuffix';
 
 export const LIBRARY_PASSAGES: ScripturePassage[] = Array.from(
   new Map([...SEED_PASSAGES, ...CONTENT_PASSAGES].map((p) => [p.id, p])).values(),

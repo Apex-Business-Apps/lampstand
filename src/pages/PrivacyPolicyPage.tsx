@@ -56,6 +56,12 @@ export default function PrivacyPolicyPage() {
           <strong>ElevenLabs</strong>: for text-to-speech audio. Response text is sent to ElevenLabs
           for voice synthesis. ElevenLabs does not retain audio for training by default.
         </li>
+        <li>
+          <strong>Your own device</strong>: Daily Light, Sermon Mode, and Kids Corner are read from
+          recordings that ship with the app, made once with an open synthetic voice. Listening sends
+          nothing about you to anyone. When a recording or ElevenLabs cannot be reached, a voice that
+          runs on your own device reads instead, and never one that sends the words elsewhere.
+        </li>
       </ul>
       <p className="mt-3">
         No private API keys are ever sent to or stored in your browser or device. All AI and TTS calls

@@ -43,31 +43,76 @@ export function parseReference(reference: string): ParsedReference | null {
   };
 }
 
+/** A note for the musicians at the very end of Habakkuk, which is no part of the prayer. */
+const MUSICIANS_NOTE = / For the music director, on my stringed instruments\.$/;
+
+/** Two or three words that begin a sentence the excerpt does not finish. */
+const LEFT_HANGING = /([.!?]\u201d?) [^.!?\u201d]{1,15}[,;:]$/;
+
+/** "...," says the LORD. After words like these, an opening mark at the next verse is a new beginning. */
+const SPEAKER_NAMED = /\u201d [\w ,]{1,40}[.,:;]$/;
+
+/**
+ * Follows speech from verse to verse, counting how deep it goes. An opening mark that only begins a
+ * new paragraph of the same speech is dropped, and so is a closing mark that nothing opened.
+ */
+function followSpeech(verses: string[], start: { depth: number; previous?: string }) {
+  let { depth, previous = '' } = start;
+  let shallowest = depth;
+  const kept = verses.map((verse) => {
+    const isSameSpeech = depth > 0 && !SPEAKER_NAMED.test(previous);
+    previous = verse;
+    let text = '';
+    for (const char of isSameSpeech ? verse.replace(/^\u201c[\u2018\u201c]*/, '') : verse) {
+      if (char === '\u201c') depth += 1;
+      if (char === '\u201d') {
+        if (depth === 0) continue;
+        depth -= 1;
+        shallowest = Math.min(shallowest, depth);
+      }
+      text += char;
+    }
+    return text;
+  });
+  return { text: kept.join(' ').trim(), depth, shallowest };
+}
+
+/** True when one speech fills the text from its first mark to its last. */
+function isOneSpeech(text: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '\u201c') depth += 1;
+    if (text[i] === '\u201d') depth -= 1;
+    if (depth === 0) return i === text.length - 1 && i > 0;
+  }
+  return false;
+}
+
 /**
  * Joins verses the way the rest of the library prints them: straight quotes around the passage,
- * single quotes for speech inside it. Quotation marks that begin or end outside the excerpt are
- * tidied, as is a comma left hanging at the end. The words themselves are never touched.
+ * single quotes for speech inside it. Speech that begins before the excerpt or runs on past it is
+ * opened and closed at the edges, an excerpt that is all one speech needs no marks of its own, and
+ * a comma left hanging at the end is dropped. The house style has no dashes, so a comma stands in
+ * for one. The words themselves are never touched.
  */
-export function formatExcerpt(verses: string[]): string {
-  let depth = 0;
-  let body = '';
-  for (const char of verses.join(' ')) {
-    if (char === '\u201c') depth += 1;
-    if (char === '\u201d') {
-      if (depth === 0) continue;
-      depth -= 1;
-    }
-    body += char;
-  }
-  // Speech still open at the end is closed there, unless the whole excerpt is that speech.
-  if (depth > 0) body = body.startsWith('\u201c') ? body.slice(1) : `${body.trim()}\u201d`;
+export function formatExcerpt(verses: string[], before: string[] = []): string {
+  const { depth: depthBefore } = followSpeech(before, { depth: 0 });
+  const { text, depth, shallowest } = followSpeech(verses, { depth: depthBefore, previous: before.at(-1) });
+  // Speech that surrounds the whole excerpt is left unmarked. Only what opens or closes inside it shows.
+  const opened = '\u201c'.repeat(depthBefore - shallowest);
+  const closed = '\u201d'.repeat(depth - shallowest);
+  let body = `${opened}${text.replace(MUSICIANS_NOTE, '').replace(LEFT_HANGING, '$1').replace(/[,;:]$/, '')}${closed}`;
+  while (isOneSpeech(body)) body = body.slice(1, -1).trim();
   body = body
     .replace(/^\u2018(?!.*\u2019\s*$)/, '')
-    .replace(/[\u201c]/g, '\u2018')
-    .replace(/[\u201d]/g, '\u2019')
+    .replace(/^([^\u2018]*[.!?\u201d])\u2019$/, '$1')
+    .replace(/\u201c/g, '\u2018')
+    .replace(/\u201d/g, '\u2019')
+    .replace(/\s*[\u2013\u2014]\s*/g, ', ')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[,;:]$/, '');
+    .replace(/[,;:]$/, '')
+    .replace(/^\u2018?[a-z]/, (start) => start.toUpperCase());
   return `"${body}"`;
 }
 
@@ -78,6 +123,7 @@ export function buildPassage(parsed: ParsedReference, chapters: string[][], maxV
   if (parsed.verseStart > chapter.length || (parsed.verseEnd ?? 0) > chapter.length) return null;
   const verseEnd = Math.min(lastWanted, parsed.verseStart + maxVerses - 1);
   const verses = chapter.slice(parsed.verseStart - 1, verseEnd).filter(Boolean);
+  const before = chapter.slice(0, parsed.verseStart - 1).filter(Boolean);
   if (verses.length === 0) return null;
 
   const range = verseEnd > parsed.verseStart ? `${parsed.verseStart}-${verseEnd}` : `${parsed.verseStart}`;
@@ -89,7 +135,7 @@ export function buildPassage(parsed: ParsedReference, chapters: string[][], maxV
     chapter: parsed.chapter,
     verseStart: parsed.verseStart,
     verseEnd,
-    text: formatExcerpt(verses),
+    text: formatExcerpt(verses, before),
     translation: 'WEB',
     reference,
   };

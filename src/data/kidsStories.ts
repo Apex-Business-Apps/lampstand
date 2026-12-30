@@ -20,7 +20,7 @@ const KIDS_NOTES: Array<{ reference: string; story: string; activity: string }> 
   },
   {
     reference: 'Matthew 11:28-30',
-    story: "Have you ever felt really tired? Not just sleepy, but tired from worrying or trying really hard? Jesus says something beautiful here: 'Come to me, and I'll give you rest.' It's like getting the biggest, warmest hug when you need it most. You don't have to be perfect. You just have to show up.",
+    story: "Have you ever felt really tired? Not just sleepy, but tired from worrying or trying really hard? Jesus says something beautiful here: 'Come to me, and I will give you rest.' It's like getting the biggest, warmest hug when you need it most. You don't have to be perfect. You just have to show up.",
     activity: "Close your eyes, take three deep breaths, and imagine being wrapped in the warmest blanket ever. That's rest.",
   },
   {

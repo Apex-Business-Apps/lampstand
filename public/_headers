@@ -16,6 +16,10 @@
 /icons/*
   Cache-Control: public, max-age=86400, must-revalidate
 
+# Recorded readings, each named after the words it holds
+/recordings/*
+  Cache-Control: public, max-age=2592000
+
 # Static discovery files
 /robots.txt
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

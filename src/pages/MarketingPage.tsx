@@ -415,18 +415,9 @@ export default function MarketingPage() {
             </h3>
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            TheLampStand adheres to classical orthodox theology, drawing from canonical translations and historical Christian contemplative traditions. It uses strict on-device grounding rules to eliminate superficial answers and prevent hallucinations.
+            TheLampStand adheres to classical orthodox theology, drawing from the World English Bible and historical Christian contemplative traditions. It uses strict on-device grounding rules to eliminate superficial answers and prevent hallucinations.
           </p>
           <div className="mt-6 flex flex-wrap gap-4 text-xs font-medium text-muted-foreground">
-            <a
-              href="https://bible.usccb.org/bible"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/80 px-3 py-2 text-foreground hover:border-primary/50"
-            >
-              <span>NABRE Bible (USCCB)</span>
-              <ExternalLink className="h-3.5 w-3.5 text-primary" />
-            </a>
             <a
               href="https://worldenglish.bible/"
               target="_blank"

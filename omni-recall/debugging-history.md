@@ -130,3 +130,15 @@
 - **Root Cause**: `lazyWithRetry.ts` and `ErrorBoundary.tsx` were written when the caches held only code.
 - **Fix**: `src/lib/pwa/appCode.ts` removes code only, and nothing without a connection.
 - **Regression Shield**: "recovering from a broken release" in `src/test/app-updates.test.ts`.
+
+## 22. The Robotic Voice
+- **Symptom**: Owner report. Listen on Daily Light and Sermon Mode sounded robotic, while the companion sounded natural.
+- **Root Cause**: Only the companion uses ElevenLabs. The two pages gave their whole text to `speechSynthesis` without choosing a voice, so the browser used its default. The companion's fallback did the same, at a lowered pitch. The button also claimed to be reading before any sound, and did nothing on a device without a voice.
+- **Fix**: The readings are recorded once with an open voice and played as files (ADR-018). Where there is no recording, `src/lib/voice/deviceVoice.ts` chooses the most natural voice that runs on the device. The button shows reading only once sound is heard, and says so when no voice can be reached.
+- **Regression Shield**: `src/test/recorded-readings.test.ts`, `src/test/device-voice.test.ts`, `tests/e2e/listening.spec.ts`.
+
+## 23. Speech Marks Lost at the Edges of an Excerpt
+- **Symptom**: Found while moving the library to one text. Jeremiah 29:11 printed only its second speech mark, some passages kept a mark that nothing opened, and Habakkuk 3:19 ended with a note to the musicians.
+- **Root Cause**: `formatExcerpt()` saw only the verses it was given, so it could not know that a speech had begun before them. In the source, a new paragraph of the same speech opens with another mark.
+- **Fix**: `src/lib/scripture.ts` follows speech from the start of the chapter.
+- **Regression Shield**: "cutting an excerpt" and "carries no dash and no stray speech mark" in `src/test/scripture-library.test.ts`.

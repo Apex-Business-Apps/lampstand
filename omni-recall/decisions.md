@@ -68,7 +68,7 @@
 - **Node**: `wiki/decisions/adr-009-seven-day-light.md`.
 
 ## ADR-014: Verifiable Scripture Text
-- **Decision**: New Scripture and all verse lookups use the World English Bible, Catholic edition, shipped whole in `public/scripture/` and built by script from the public domain source. Quotations in generated replies are checked against shipped text before display.
+- **Decision**: All Scripture, in the library and in verse lookups, uses the World English Bible, Catholic edition, shipped whole in `public/scripture/` and built by script from the public domain source. Quotations in generated replies are checked against shipped text before display.
 - **Rationale**: Entries typed by hand contained wording errors and references held twice in different wording. The public domain text can be shipped whole, checked by machine, and read offline, with no licence limit and no service to pay for.
 - **Status**: Implemented, shielded by `src/test/scripture-library.test.ts` and `src/test/agent-understanding.test.ts`.
 - **Node**: `wiki/decisions/adr-010-verifiable-scripture-text.md`.
@@ -91,3 +91,9 @@
 - **Icons**: No site can change an installed icon by itself. The phone or browser decides. We change the icon address, serve the manifest uncached, and say so in Settings.
 - **Status**: Implemented, shielded by `src/test/app-updates.test.ts` and `tests/e2e/app-updates.spec.ts`. Proven once with two real builds and a real service worker: under two seconds from check to new release.
 - **Node**: `wiki/decisions/adr-013-self-updating-app.md`.
+
+## ADR-018: Readings Are Recorded Once and Served as Files
+- **Decision**: Daily Light, Sermon Mode, and Kids Corner are read from recordings made once with Kokoro-82M, an open synthetic voice (Michael and Heart, chosen by the owner). Each recording is named after the exact words it holds. The voice on the device reads whatever has no recording.
+- **Rationale**: The owner asked for a natural voice everywhere at no cost. The best voice on a phone differs from phone to phone. These texts never change between listeners, so no service needs to be called when someone listens.
+- **Status**: Implemented, shielded by `src/test/recorded-readings.test.ts`, `src/test/device-voice.test.ts`, and `tests/e2e/listening.spec.ts`.
+- **Node**: `wiki/decisions/adr-014-recorded-readings.md`.

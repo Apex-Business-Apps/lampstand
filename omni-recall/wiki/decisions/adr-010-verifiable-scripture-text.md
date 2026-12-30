@@ -12,4 +12,4 @@ Existing passages were typed by hand from NABRE and ESV. A partial check on 2026
 4. Generated replies pass through `verifyQuotations()`.
 
 ## Consequences
-The app carries two registers of English: NABRE or ESV for the older entries and WEB for the new. Moving everything to one text would also end the licence question, and is the owner's decision.
+On 2026-12-30 the owner chose to move the 258 older NABRE and ESV entries to WEB as well, which ended the licence question. About 110 lines in our own writing quoted the old wording and were corrected. Job 13:15 changes in sense ("I have no hope. Nevertheless, I will maintain my ways before him"), so its sermon was rewritten. Passages that people saved earlier keep the wording and label they were saved with.

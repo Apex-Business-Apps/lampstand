@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (self-updating app, not merged). PRs 131 to 135 are merged and live.*
+*Active Branch: `claude/amazing-keller-d8jnge` (recorded readings, and every passage in the World English Bible, not merged). PRs 131 to 136 are merged and live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -10,6 +10,7 @@
 - **Header Branding**: `/images/wordmark-logo.png` (`h-8` desktop, `h-7` mobile) in `AppShell.tsx`.
 - **Scripture Content**: 430 passages, 376 Daily Light entries, 400 sermons, 12 kids stories, and the full 73-book World English Bible. See `content-catalog.md`.
 - **Bible Reader**: `/read` holds every book, with full search, verse saving and sharing, and a remembered place, and related verses. See `wiki/architecture_nodes/bible-reader.md`.
+- **Listening**: Daily Light, Sermon Mode, and Kids Corner play recordings, with the device's own voice behind them (ADR-018).
 - **Companion**: Reads the message, chooses among real passages, checks its own quotations, and holds a conversation online and offline. See `wiki/architecture_nodes/agent-runtime-pipeline.md`.
 - **Burning Bush**: One free-standing WebGL bush (`src/lib/burningBush.ts`) on every surface, with a still frame for reduced motion and devices without WebGL. The floating one can be dragged anywhere or tucked to the nearer edge, and remembers both (`lampstand_companion_place`).
 - **Seven-Day Light**: `src/lib/spiritLight.ts` (ADR-013).
@@ -28,8 +29,8 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 63 files, 516 tests passed |
-| E2E | `npx playwright test` | 53 passed |
+| Unit | `npx vitest run` | 65 files, 554 tests passed |
+| E2E | `npx playwright test` | 56 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
@@ -37,7 +38,7 @@
 ## Known Gaps (tracked, not silently carried)
 
 - **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
-- **Licensing**: NABRE and ESV text carries no copyright notice or recorded permission, which `NOTICE.md` states plainly. Owner decision needed, deferred on 2026-12-30.
+- **Sermon recordings are still being made.** All 376 Daily Light readings and 12 Kids Corner stories are recorded in both voices, checked against their text by a speech recogniser, and named in `scripts/recordings.lock.json`. Until the 1,337 sermon parts join them, Sermon Mode uses the device's voice. Playback has not been heard on a real iPhone or Android phone.
 - **CSP is report-only** on the live site, so it does not block anything yet.
 - **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.

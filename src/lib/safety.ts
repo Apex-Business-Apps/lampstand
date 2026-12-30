@@ -170,8 +170,8 @@ export const SAFE_FALLBACK_RESPONSE = {
     chapter: 46,
     verseStart: 10,
     verseEnd: 10,
-    text: '"Be still, and know that I am God."',
-    translation: 'NABRE',
+    text: '"Be still, and know that I am God. I will be exalted among the nations. I will be exalted on the earth."',
+    translation: 'WEB',
     reference: 'Psalm 46:10',
   },
 };

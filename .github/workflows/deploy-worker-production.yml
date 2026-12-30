@@ -30,6 +30,9 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_mEfQxgtJ7WzxVnHfiAMwzA_gpfNHM4k"
         run: npm run build
 
+      - name: Add the recorded readings
+        run: npm run recordings
+
       - name: Deploy Worker with custom domains
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
