@@ -16,7 +16,7 @@ const distAssets = readdirSync(distAssetsDir);
 // Workers and the WASM runtime stay out: they are large and only dictation needs them.
 const swPath = join('./dist', 'sw.js');
 const offlineAssets = distAssets
-  .filter((f) => /\.(js|css)$/.test(f) || f.startsWith('lampstand-presence-'))
+  .filter((f) => /\.(js|css)$/.test(f) || f.startsWith('burning-bush-'))
   .filter((f) => !f.includes('.worker-'))
   .map((f) => `/assets/${f}`);
 const sw = readFileSync(swPath, 'utf8');
@@ -26,7 +26,9 @@ if (!sw.includes('const BUILD_ASSETS = [];')) {
 writeFileSync(swPath, sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(offlineAssets)};`));
 console.log(`[precache] Listed ${offlineAssets.length} assets for offline use.`);
 
-const chunks = ['App-', 'HomePage-'];
+// One index.html serves every route. Only what all of them need belongs here: preloading HomePage
+// made visitors to the public pages download the whole Scripture library.
+const chunks = ['App-'];
 
 const preloads = chunks
   .map((prefix) => {

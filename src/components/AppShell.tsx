@@ -61,6 +61,7 @@ export function AppShell({ children, kidsMode }: AppShellProps) {
 
   return (
     <div className={`min-h-screen flex ${kidsMode ? 'kids-mode' : ''} bg-background text-foreground`}>
+      <div className="spirit-glow" aria-hidden="true" />
       {/* Desktop Side Rail Navigation (md and above) */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-border/60 bg-card/40 backdrop-blur-xl z-40">
         <div className="p-5 border-b border-border/40 flex items-center">
@@ -119,7 +120,7 @@ export function AppShell({ children, kidsMode }: AppShellProps) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-screen md:pl-64 w-full">
+      <div className="relative flex-1 flex flex-col min-h-screen md:pl-64 w-full">
         {/* Mobile Header (Hidden on md) */}
         <header className="md:hidden flex justify-between items-center px-4 py-3 border-b border-border/40 bg-card/60 backdrop-blur-md sticky top-0 z-30">
           <Link to="/app" className="flex items-center">

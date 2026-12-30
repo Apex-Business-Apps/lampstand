@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { tendSpiritLight } from '@/lib/spiritLight';
 import { hydrateFingerprintFromLocal } from '@/lib/resonance/ResonanceEngine';
 import { armDailyReminder, ensureServiceWorker, isNotificationsSupported } from '@/lib/notifications/dailyReminder';
 import { getSavedPassages, getJournalEntries, getProfile } from '@/lib/storage';
@@ -8,6 +10,17 @@ import { getSavedPassages, getJournalEntries, getProfile } from '@/lib/storage';
  * arms the daily-light reminder if the user has opted in. Idempotent.
  */
 export function useAppBoot() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    tendSpiritLight(pathname);
+    // An app left open overnight meets the new day when it is looked at again.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tendSpiritLight(pathname);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [pathname]);
+
   useEffect(() => {
     const run = () => {
       try {

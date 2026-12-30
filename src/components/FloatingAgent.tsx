@@ -5,18 +5,13 @@ import { Button } from './ui/button';
 import { Mic, MicOff, Volume2, VolumeX, X, Maximize2 } from 'lucide-react';
 import { sttAdapter, ttsAdapter } from '@/lib/voice';
 import { getProfile } from '@/lib/storage';
+import { isOutsideCompanion } from '@/lib/spiritLight';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'react-router-dom';
 import type { AgentMode } from './AgentPresence';
 import type { VoiceGender } from '@/lib/voice';
 
 type ViewMode = 'fullscreen' | 'mini-collapsed' | 'mini-expanded';
-
-const HIDDEN_PATHS = [
-  '/', '/welcome', '/lite',
-  '/onboarding', '/auth', '/reset-password', '/legal', '/legal/privacy', '/legal/terms',
-  '/legal/acceptable-use', '/legal/disclaimer', '/legal/company',
-];
 
 export function FloatingAgent() {
   const [viewMode, setViewMode] = useState<ViewMode>('mini-collapsed');
@@ -90,7 +85,7 @@ export function FloatingAgent() {
     }
   }, [agentMode, lastText, isSpeechEnabled, voiceGender]);
 
-  if (HIDDEN_PATHS.includes(location.pathname)) return null;
+  if (isOutsideCompanion(location.pathname)) return null;
 
   // Fullscreen mode
   if (viewMode === 'fullscreen') {
@@ -109,10 +104,9 @@ export function FloatingAgent() {
       <button
         onClick={() => setViewMode('mini-expanded')}
         className={cn(
-          'fixed bottom-20 right-4 z-[300] rounded-full shadow-lg',
-          'bg-card/95 backdrop-blur-md border border-border',
-          'p-1.5 transition-all duration-300 hover:scale-105',
-          'active:scale-95',
+          'fixed bottom-20 right-3 md:bottom-6 md:right-6 z-[300] rounded-2xl',
+          'transition-transform duration-300 hover:scale-105 active:scale-95',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         )}
         title="Open companion"
       >

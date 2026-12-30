@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,8 +9,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AuthGuard } from "@/components/AuthGuard";
 import { ProfileGuard } from "@/components/ProfileGuard";
-import { FloatingAgent } from "@/components/FloatingAgent";
 import { useAppBoot } from "@/hooks/useAppBoot";
+import { isOutsideCompanion } from "@/lib/spiritLight";
 
 // Lazy-load all pages with automated single-reload recovery for rotated chunk hashes
 const MarketingPage = lazyWithRetry(() => import("./pages/MarketingPage"));
@@ -42,6 +42,15 @@ const PrayerCircleDetailPage = lazyWithRetry(
 );
 const LectioPage = lazyWithRetry(() => import("./pages/LectioPage"));
 const ExamenPage = lazyWithRetry(() => import("./pages/ExamenPage"));
+// The companion brings the whole Scripture library with it, so the public pages never load it.
+const FloatingAgent = lazyWithRetry(async () => {
+  const [{ FloatingAgent }, { bootstrapAdapters }] = await Promise.all([
+    import("@/components/FloatingAgent"),
+    import("@/lib/bootstrapAdapters"),
+  ]);
+  bootstrapAdapters();
+  return { default: FloatingAgent };
+});
 const EntryPage = lazyWithRetry(() => import("./pages/EntryPage"));
 
 const queryClient = new QueryClient({
@@ -78,6 +87,16 @@ function PageFallback() {
 function AppBootGate({ children }: { children: React.ReactNode }) {
   useAppBoot();
   return <>{children}</>;
+}
+
+function Companion() {
+  const { pathname } = useLocation();
+  if (isOutsideCompanion(pathname)) return null;
+  return (
+    <Suspense fallback={null}>
+      <FloatingAgent />
+    </Suspense>
+  );
 }
 
 const App = () => (
@@ -160,7 +179,7 @@ const App = () => (
                 </Routes>
               </Suspense>
             </AppBootGate>
-            <FloatingAgent />
+            <Companion />
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

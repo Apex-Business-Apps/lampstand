@@ -282,6 +282,7 @@ export function updateKnowledge(partial: Partial<LocalKnowledge>) {
   set(KEYS.knowledge, { ...getKnowledge(), ...partial });
 }
 export function updateStreak() {
+  if (!getConsentState().localAdaptiveMemory) return;
   const k = getKnowledge();
   const today = formatLocalDate();
   const yesterday = getRelativeLocalDate(-1);
