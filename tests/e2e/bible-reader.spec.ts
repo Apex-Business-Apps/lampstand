@@ -1,10 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const PROFILE = {
   id: 'guest', firstName: 'Seeker', toneStyle: 'balanced', faithFamiliarity: 'familiar', preferredUses: ['daily'],
   kidsMode: false, readingPreference: 'balanced', voiceGender: 'male', notificationsEnabled: false,
   notificationTime: '08:00', hideStreakVisuals: false, onboardingComplete: true, createdAt: '2026-01-01T00:00:00.000Z',
 };
+
+async function searchFor(page: Page, words: string) {
+  await page.getByLabel('Search the Bible').fill(words);
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+}
 
 test.describe('Bible reader', () => {
   test.beforeEach(async ({ context }) => {
@@ -51,8 +56,7 @@ test.describe('Bible reader', () => {
 
   test('searches every book, opens the verse, and comes back to the results', async ({ page }) => {
     await page.goto('/read');
-    await page.getByLabel('Search the Bible').fill('Jesus wept');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await searchFor(page, 'Jesus wept');
     const verse = page.getByRole('link', { name: /John 11:35/ });
     await expect(verse).toBeVisible();
     await expect(verse.locator('mark').first()).toHaveText('Jesus');
@@ -60,6 +64,23 @@ test.describe('Bible reader', () => {
     await expect(page.getByTestId('verse-35')).toBeInViewport();
     await page.goBack();
     await expect(verse).toBeVisible();
+  });
+
+  test('never sends the words searched for, even on reload', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', async (request) => {
+      sent.push(JSON.stringify([request.url(), await request.allHeaders().catch(() => ({})), request.postData()]));
+    });
+    await page.goto('/read');
+    await searchFor(page, 'barren');
+    await expect(page.getByRole('status')).toContainText(/\d+ verses/);
+    await page.getByRole('button', { name: 'New Testament' }).click();
+    await expect(page.getByRole('link', { name: /Luke 1:/ }).first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Search the Bible')).toHaveValue('barren');
+    await expect(page.getByRole('link', { name: /Luke 1:/ }).first()).toBeVisible();
+    expect(sent.length).toBeGreaterThan(70);
+    expect(sent.filter((r) => r.includes('barren'))).toEqual([]);
   });
 
   test('goes straight to a reference, and recovers from an address that leads nowhere', async ({ page }) => {
@@ -75,12 +96,12 @@ test.describe('Bible reader', () => {
   test('keeps the whole Bible for offline reading once it has been searched', async ({ page, context }) => {
     await page.goto('/read');
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
-    await page.goto('/read?q=lampstand');
+    await searchFor(page, 'lampstand');
     await expect(page.getByRole('status')).toContainText(/\d+ verses/);
     await context.setOffline(true);
     await page.goto('/read/obadiah/1');
     await expect(page.getByTestId('verse-1')).toContainText('Obadiah');
-    await page.goto('/read?q=shepherd');
+    await searchFor(page, 'shepherd');
     await expect(page.getByRole('status')).toContainText(/\d+ verses/);
   });
 

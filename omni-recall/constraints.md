@@ -23,6 +23,7 @@
 - **Quotation Check**: No cloud reply is shown until `verifyQuotations()` has checked it. Never bypass it for a new generated field.
 - **Prompt Injection Detection**: `checkInputSafety()` in `src/lib/safety.ts` evaluates all incoming user prompts.
 - **Guardrail Interceptors**: `getRequestGuardrail()` in `src/lib/agent/Grounding.ts` prevents fabricated scriptures and intercepts self-harm, domestic violence, medical diagnosis, and legal advice requests.
+- **Private Words Stay Out of Addresses**: Never put what a person typed (searches, prayers, concerns) in a URL. It leaks through reloads, referrers, and logs. Use history state.
 - **Circuit Breaker**: `shouldCircuitBreak()` fails closed to safe resting passage when consecutive safety violations occur.
 - **Content Security Policy**: `src/workers/static-spa.ts` sends a CSP in report-only mode (observed live 2026-12-29), allowlisting Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), Supabase, and Groq.
 

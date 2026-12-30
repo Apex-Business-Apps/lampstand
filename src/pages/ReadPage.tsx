@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Search, Share2, X } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BiblePicker } from '@/components/BiblePicker';
@@ -18,15 +18,32 @@ const TEXT_SIZES: Array<{ id: TextSize; label: string; button: string; verse: st
   { id: 'large', label: 'Large text', button: 'text-lg', verse: 'text-2xl leading-relaxed' },
 ];
 
+/**
+ * What someone searches Scripture for can be as private as a prayer. It travels in the browser's
+ * history, never in the address: addresses reach the server on reload and as the referrer of every
+ * file the page loads. Back, forward, and reload still work.
+ */
+interface SearchState {
+  q: string;
+  in: SearchScope;
+}
+
+function searchFrom(state: unknown): SearchState | null {
+  const { q, in: scope } = (state ?? {}) as Partial<Record<keyof SearchState, unknown>>;
+  if (typeof q !== 'string' || !q.trim()) return null;
+  return { q: q.trim(), in: scope === 'old' || scope === 'new' ? scope : 'all' };
+}
+
 export default function ReadPage() {
   const { book, chapter } = useParams();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const { state } = useLocation();
   const navigate = useNavigate();
 
-  const query = params.get('q')?.trim() ?? '';
-  const scopeParam = params.get('in');
-  const scope: SearchScope = scopeParam === 'old' || scopeParam === 'new' ? scopeParam : 'all';
   const place = book ? placeFromAddress(book, chapter) : null;
+  const search = book ? null : searchFrom(state);
+  const query = search?.q ?? '';
+  const scope = search?.in ?? 'all';
   const [draft, setDraft] = useState(query);
   useEffect(() => setDraft(query), [query]);
 
@@ -37,7 +54,9 @@ export default function ReadPage() {
     event.preventDefault();
     const wanted = draft.trim();
     if (!wanted) return;
-    navigate(pathFromQuery(wanted) ?? `/read?q=${encodeURIComponent(wanted)}${scope === 'all' ? '' : `&in=${scope}`}`);
+    const path = pathFromQuery(wanted);
+    if (path) navigate(path);
+    else navigate('/read', { state: { q: wanted, in: scope } satisfies SearchState });
   }
 
   return (
@@ -70,7 +89,7 @@ export default function ReadPage() {
             <BibleSearchResults
               query={query}
               scope={scope}
-              onScope={(next) => setParams(next === 'all' ? { q: query } : { q: query, in: next }, { replace: true })}
+              onScope={(next) => navigate('/read', { replace: true, state: { q: query, in: next } satisfies SearchState })}
             />
           </>
         ) : (
