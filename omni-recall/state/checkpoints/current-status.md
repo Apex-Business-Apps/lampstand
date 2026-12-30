@@ -29,8 +29,8 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 64 files, 534 tests passed |
-| E2E | `npx playwright test` | 53 passed |
+| Unit | `npx vitest run` | 65 files, 554 tests passed |
+| E2E | `npx playwright test` | 56 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
@@ -38,6 +38,7 @@
 ## Known Gaps (tracked, not silently carried)
 
 - **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
+- **Recordings are being made** and none are listed in `scripts/recordings.lock.json` yet. Until then every reading uses the device's voice. Playback has not been heard on a real iPhone or Android phone.
 - **CSP is report-only** on the live site, so it does not block anything yet.
 - **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.
