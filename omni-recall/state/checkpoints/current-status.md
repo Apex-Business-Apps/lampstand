@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (cross references and movable companion, not merged). PR 131 (companion, light, Scripture) and PR 132 (Bible reader) are merged and live.*
+*Active Branch: `claude/amazing-keller-d8jnge` (full-bleed app icons, not merged). PRs 131 (companion, light, Scripture), 132 (Bible reader), and 133 (related verses, movable companion) are merged and live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -28,7 +28,7 @@
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
 | Unit | `npx vitest run` | 61 files, 497 tests passed |
-| E2E | `npx playwright test` | 42 passed |
+| E2E | `npx playwright test` | 43 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |

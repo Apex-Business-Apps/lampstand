@@ -15,7 +15,7 @@ describe('index.html PWA wiring', () => {
   it('declares an apple-touch-icon (iOS home screen icon)', () => {
     expect(html).toMatch(/<link rel="apple-touch-icon" sizes="180x180" href="[^"]+"\s*\/?>/);
     const iconPath = html.match(/<link rel="apple-touch-icon" sizes="180x180" href="([^"]+)"/)![1];
-    expect(fs.existsSync(`public${iconPath}`), `missing apple-touch-icon file: ${iconPath}`).toBe(true);
+    expect(fs.existsSync(`public${iconPath.split('?')[0]}`), `missing apple-touch-icon file: ${iconPath}`).toBe(true);
   });
 
   it('declares a favicon', () => {
