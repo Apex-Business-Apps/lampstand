@@ -114,6 +114,7 @@ export function getProfile(): UserProfile | null {
   if (!isPlainObject(value)) return null;
   // Older profiles showed streaks unless told not to. That "no" still counts. A silence is not a "yes".
   const { hideStreakVisuals, ...profile } = value as UserProfile & { hideStreakVisuals?: boolean };
+  if (typeof profile.showStreak !== 'boolean') delete profile.showStreak;
   if (hideStreakVisuals === true && profile.showStreak === undefined) profile.showStreak = false;
   return profile;
 }

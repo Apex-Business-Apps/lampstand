@@ -33,6 +33,14 @@ describe('the seven-day light', () => {
     expect(isFull()).toBe(false);
   });
 
+  it.each(['"yes"', '1', '{}', 'null'])('takes nothing but true for a yes, not a stored %s', (stored) => {
+    localStorage.setItem('lampstand_profile', `{"firstName":"Ana","onboardingComplete":true,"showStreak":${stored}}`);
+    expect(getProfile()!.showStreak).toBeUndefined();
+    lastSeen(9, 1);
+    tendSpiritLight('/app');
+    expect(light()).toBe(0);
+  });
+
   it('counts a return on any page, once a day', () => {
     lastSeen(6, 1);
     tendSpiritLight('/journal');
