@@ -73,7 +73,7 @@ describe('consent-gated writes', () => {
     saveConsentState({ localAdaptiveMemory: false, localJournalStorage: false });
     const passage = {
       id: 'p1',
-      passage: { id: 'pp1', book: 'Psalms', chapter: 23, verseStart: 1, text: 'The LORD', translation: 'ESV', reference: 'Psalm 23:1' },
+      passage: { id: 'pp1', book: 'Psalms', chapter: 23, verseStart: 1, verseEnd: 1, text: 'The LORD', translation: 'ESV', reference: 'Psalm 23:1' },
       savedAt: new Date().toISOString()
     };
     savePassage(passage);

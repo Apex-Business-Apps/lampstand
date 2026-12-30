@@ -56,7 +56,7 @@ describe('GraphRAG failure falls back to local retrieval', () => {
     expect(result.passages.length).toBeGreaterThanOrEqual(0);
     expect(result.source).toBeDefined();
     // Source should indicate fallback was used, not GraphRAG
-    expect(['local-tfidf-semantic', 'local-seed-fallback', 'emergency-fallback']).toContain(result.source);
+    expect(['local-curated-topic', 'local-bm25']).toContain(result.source);
   });
 
   it('returns emergency-fallback seed passage when no fallback adapter is registered', async () => {
