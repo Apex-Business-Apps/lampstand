@@ -34,8 +34,8 @@ z-index  │  Component(s)                    │  Description
   200    │  MarketingPage hero (text+CTA)  │  "Walk with the Light" copy + buttons
   200    │  MarketingPage below-fold       │  Feature cards, footer
 ─────────┼─────────────────────────────────┼──────────────────────────────────────
-  300    │  FloatingAgent (mini-collapsed) │  Flame FAB, bottom-right corner
-  300    │  FloatingAgent (mini-expanded)  │  Companion widget, bottom-right corner
+  300    │  FloatingAgent (mini-collapsed) │  Burning bush, movable, or a tab at the edge
+  300    │  FloatingAgent (mini-expanded)  │  Companion widget, movable by its title
 ─────────┼─────────────────────────────────┼──────────────────────────────────────
   500    │  Dialog overlay + content       │  ConsentModal, all app dialogs
   500    │  AlertDialog overlay + content  │  Destructive confirmations
