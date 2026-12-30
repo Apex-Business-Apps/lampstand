@@ -21,6 +21,7 @@ You may keep these files in place while you study, test, or contribute to this p
 
 - **World English Bible, Catholic edition** (`public/scripture/`, and every passage in `src/data/`): public domain, from https://ebible.org/eng-web-c/. The name is a trademark of eBible.org.
 - **Cross references** (`public/cross-references/`): from https://www.openbible.info/labs/cross-references/, CC BY 4.0. Trimmed and renumbered here.
+- **Recorded readings**: spoken by the open synthetic voice Kokoro-82M, https://huggingface.co/hexgrad/Kokoro-82M, Apache License 2.0. The words are kept as above.
 - **Dependencies**: each under its own license.
 
 ## Contributing

@@ -57,10 +57,10 @@ export default function PrivacyPolicyPage() {
           for voice synthesis. ElevenLabs does not retain audio for training by default.
         </li>
         <li>
-          <strong>Your own device</strong>: Daily Light and Sermon Mode are read by a voice your browser
-          offers. Some browsers make their best voices on their maker's servers, which then receive that
-          published text. When a device voice reads the companion's reply, only voices that run on your
-          device are chosen.
+          <strong>Your own device</strong>: Daily Light, Sermon Mode, and Kids Corner are read from
+          recordings that ship with the app, made once with an open synthetic voice. Listening sends
+          nothing about you to anyone. When a recording or ElevenLabs cannot be reached, a voice that
+          runs on your own device reads instead, and never one that sends the words elsewhere.
         </li>
       </ul>
       <p className="mt-3">

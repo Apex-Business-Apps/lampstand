@@ -1,5 +1,6 @@
 import { audioAnalyzer } from '@/lib/audioAnalyzer';
 import { readWithDevice, type VoiceGender } from '@/lib/voice/deviceVoice';
+import { clearMediaSession, updateMediaSession } from '@/lib/voice/mediaSession';
 import { getConsentState, getVoicePreferences, pushVoiceTranscript } from '@/lib/storage';
 import { getEdgeFunctionHeaders } from '@/lib/supabaseAuthHeaders';
 import { isSupabaseConfigured, getSupabaseConfig } from '@/integrations/supabase/config';
@@ -141,35 +142,6 @@ export class SpeechToTextAdapter {
   }
 }
 
-function updateMediaSession(title = 'Scripture Reflection') {
-  if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title,
-        artist: 'TheLampStand',
-        album: 'Scripture Companion',
-        artwork: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-        ],
-      });
-      navigator.mediaSession.playbackState = 'playing';
-    } catch {
-      // Ignored in unsupported or restricted environments
-    }
-  }
-}
-
-function clearMediaSession() {
-  if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
-    try {
-      navigator.mediaSession.playbackState = 'none';
-    } catch {
-      // Ignored
-    }
-  }
-}
-
 export class TextToSpeechAdapter {
   private audio: HTMLAudioElement | null = null;
   private abortController: AbortController | null = null;
@@ -269,8 +241,6 @@ export class TextToSpeechAdapter {
       sections: text.split(/\n{2,}/),
       gender: voice,
       rate: speed * 0.95,
-      // What the companion says answers something private.
-      isPrivate: true,
       onStart: () => {
         updateMediaSession('Pastoral Reflection');
         this.emitState('speaking');

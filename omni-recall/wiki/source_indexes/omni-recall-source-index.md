@@ -34,6 +34,7 @@
 - `guidance/contextAssembler.ts`: Context window packager.
 - `safety.ts`: Crisis, injection, and abuse pattern matcher.
 - `voice.ts`: STT and TTS speech synthesis adapters.
+- `voice/readings.ts`, `voice/readAloud.ts`: what is read aloud, the names of its recordings, and the player
 - `voice/deviceVoice.ts`, `voice/spokenText.ts`: the best voice a device has, and text made ready to be spoken.
 - `storage.ts`: The single trusted read and write boundary for every persisted record, plus atomic list mutations. See ADR-012.
 - `pwa/standalone.ts`: The only implementation of installed-app detection. Do not re-implement it locally.

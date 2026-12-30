@@ -60,8 +60,8 @@ test('Kids Corner has stories and nothing that could take anything from a child'
   await expect(page.getByText('For a grown-up and a child to read together.')).toBeVisible();
   await page.waitForTimeout(500);
   await expect(page.locator('input, textarea, [contenteditable], a[href], nav')).toHaveCount(0);
-  const buttons = await page.getByRole('button').allInnerTexts();
-  expect(buttons.map((b) => b.trim()).sort()).toEqual(['Another Story!', 'Leave']);
+  const buttons = await page.getByRole('button').evaluateAll((all) => all.map((b) => b.textContent?.trim() || b.title));
+  expect(buttons.sort()).toEqual(['Another Story!', 'Leave', 'Listen to the story']);
   await page.getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByTitle('Open companion')).toBeVisible();

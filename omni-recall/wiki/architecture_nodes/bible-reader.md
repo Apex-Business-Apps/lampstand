@@ -32,7 +32,7 @@
 - Text size uses the existing `PracticePreferences.textSize`.
 
 ## Links into the reader
-`ScriptureCard`, the fullscreen companion, the Saved library, and Continue Reading on Home all use `pathToReference()`. NABRE numbers some psalm verses one higher, so a linked verse can be off by one there.
+`ScriptureCard`, the fullscreen companion, the Saved library, and Continue Reading on Home all use `pathToReference()`.
 
 ## Regression Shields
 `src/test/reader.test.ts`, `src/test/cross-references.test.ts`, and `tests/e2e/bible-reader.spec.ts`.

@@ -21,6 +21,7 @@ Cite decisions by their **title**, not by a bare number. When a number is unavoi
 | `adr-011-open-code-protected-brand.md` | ADR-015 | Open code, protected brand |
 | `adr-012-kids-corner-read-together.md` | ADR-016 | Kids Corner is read together |
 | `adr-013-self-updating-app.md` | ADR-017 | The app updates itself, and never interrupts |
+| `adr-014-recorded-readings.md` | ADR-018 | Readings are recorded once and served as files |
 
 Decisions recorded only in `decisions.md`, with no node in this directory: ADR-005 (clause-level AI filler sanitization), ADR-006 (abbreviation-tolerant citation grounding), ADR-008 (canonical crisis safety pipeline), ADR-011 (expanded scripture catalog).
 

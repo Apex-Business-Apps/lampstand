@@ -107,6 +107,7 @@ function addSecurityHeaders(headers: Headers): void {
 // - Hashed Vite bundle chunks (/assets/*) & fonts: 1-year immutable
 // - Service worker (/sw.js) and its page list (/precache-assets.js), and /version.json: no-cache, no-store, must-revalidate
 // - PWA manifest (/manifest.json): always revalidated, so phones notice a new icon at once
+// - Recorded readings (/recordings/*): 30 days, because each is named after the words it holds
 // - Static media, icons, and discovery files: 24-hour edge cache with 7-day stale-while-revalidate
 function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean): void {
   if (isHtml) {
@@ -123,6 +124,10 @@ function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean):
   }
   if (pathname === "/manifest.json") {
     headers.set("Cache-Control", "no-cache");
+    return;
+  }
+  if (pathname.startsWith("/recordings/")) {
+    headers.set("Cache-Control", "public, max-age=2592000");
     return;
   }
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || STATIC_MEDIA_EXT.test(pathname)) {

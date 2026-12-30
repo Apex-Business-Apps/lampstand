@@ -1,6 +1,9 @@
 import { AppShell } from '@/components/AppShell';
 import { KIDS_STORIES } from '@/data/kidsStories';
+import { ListenButton } from '@/components/ListenButton';
+import { useReadAloud } from '@/hooks/useReadAloud';
 import { inRotation } from '@/lib/rotation';
+import { kidsReading } from '@/lib/voice/readings';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Heart, Star, RefreshCw } from 'lucide-react';
@@ -8,6 +11,7 @@ import { Sparkles, Heart, Star, RefreshCw } from 'lucide-react';
 export default function KidsPage() {
   const [storyIndex, setStoryIndex] = useState(() => KIDS_STORIES.indexOf(inRotation(KIDS_STORIES)[0]));
   const current = KIDS_STORIES[storyIndex];
+  const listening = useReadAloud(kidsReading(current), 'Kids Corner');
 
   function nextStory() {
     setStoryIndex((storyIndex + 1) % KIDS_STORIES.length);
@@ -28,7 +32,10 @@ export default function KidsPage() {
         </div>
 
         <div className="glow-card rounded-2xl p-6 space-y-4 animate-fade-in">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Today's Story</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">Today's Story</p>
+            <ListenButton {...listening} label="Listen to the story" />
+          </div>
           <p className="scripture-text text-base">{current?.passage?.text ?? ''}</p>
           <p className="text-xs text-muted-foreground">- {current?.passage?.reference ?? ''}</p>
         </div>

@@ -14,9 +14,12 @@ export function formatForVoice(text: string): string {
     // Capitals are how print shows the divine name. Some voices spell them out letter by letter.
     .replace(/\bLORD\b/g, 'Lord')
     .replace(/\bGOD\b/g, 'God')
-    .replace(/["\u201c\u201d]/g, '')
-    .replace(/(^|[\s(])[\u2018']/g, '$1')
+    .replace(/["\u201c\u201d\u2018*]/g, '')
+    .replace(/(^|[\s(])'/g, '$1')
     .replace(/[\u2019'](?=[\s.,;:!?)]|$)/g, '')
+    // An aside is spoken between two short pauses.
+    .replace(/\s*\(([^)]*)\)([.,;:!?]?)/g, (_, aside: string, mark: string) => `, ${aside}${mark || ','}`)
+    .replace(/([a-z])\/([a-z])/gi, '$1, $2')
     .replace(/\s*\.\.\.\s*/g, '. ')
     .replace(/\s+/g, ' ')
     .trim();

@@ -1,3 +1,4 @@
+import { TONE_SUFFIX } from './toneSuffix';
 import { YEAR_SERMONS } from './year';
 import type { Sermon, ScripturePassage, ToneStyle } from '@/types';
 
@@ -6,12 +7,6 @@ type SermonDraft = {
   reflection: string;
   relevance: string;
   prayer: string;
-};
-
-export const TONE_SUFFIX: Record<ToneStyle, string> = {
-  gentle: 'Read this passage slowly. Its weight is not meant to crush you, but to steady you.',
-  balanced: 'The passage is not a slogan. It is a claim about reality, and it asks to be trusted in ordinary life.',
-  traditional: 'The Church has received this kind of word by praying it, keeping it, and allowing it to correct the heart over time.',
 };
 
 const SERMON_LIBRARY: Record<string, SermonDraft> = {

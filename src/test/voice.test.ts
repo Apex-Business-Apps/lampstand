@@ -43,7 +43,7 @@ describe('voice adapters', () => {
   it('allows first-run TTS playback when consent exists and prefs are not persisted yet', async () => {
     const speak = vi.fn();
     const cancel = vi.fn();
-    (window as unknown as { speechSynthesis: unknown }).speechSynthesis = { speak, cancel, speaking: false, getVoices: () => [] };
+    (window as unknown as { speechSynthesis: unknown }).speechSynthesis = { speak, cancel, speaking: false, getVoices: () => [{ name: 'Daniel', lang: 'en-GB', localService: true, voiceURI: 'Daniel', default: true }] };
     (globalThis as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = class {
       rate = 1;
       pitch = 1;

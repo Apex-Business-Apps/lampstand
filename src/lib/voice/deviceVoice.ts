@@ -1,5 +1,8 @@
 /**
  * Reads aloud with the voices a device already has, as naturally as it can. No service and no cost.
+ * This is the voice of the companion when its own is out of reach, and of a reading that has no
+ * recording at hand. Some browsers also offer voices that send the words to their maker's servers.
+ * Those are never used.
  *
  * Left alone, a browser uses its default voice, often the oldest one installed, and is handed a wall
  * of text it reads without breathing. This chooses the best voice there is, says references and
@@ -22,7 +25,6 @@ function scoreVoice(voice: SpeechSynthesisVoice, gender: VoiceGender, language: 
   if (/natural|neural/i.test(name)) score += 60;
   if (/premium/i.test(name)) score += 55;
   if (/enhanced/i.test(name)) score += 45;
-  if (/-network\b|online/i.test(name) || !voice.localService) score += 30;
   if (/google/i.test(name)) score += 15;
   if (/siri/i.test(name)) score += 40;
   if (UNFIT.test(name)) score -= 100;
@@ -34,18 +36,10 @@ function scoreVoice(voice: SpeechSynthesisVoice, gender: VoiceGender, language: 
   return score;
 }
 
-/**
- * The most natural English voice for this gender. With `isPrivate`, voices that send the words to a
- * server are passed over, because a reply to someone's trouble should not travel further than it has.
- */
-export function chooseVoice(
-  voices: SpeechSynthesisVoice[],
-  gender: VoiceGender,
-  { isPrivate = false, language = 'en-US' } = {},
-): SpeechSynthesisVoice | null {
-  const english = voices.filter((voice) => /^en\b/i.test(voice.lang.replace('_', '-')));
-  const allowed = isPrivate ? english.filter((voice) => voice.localService) : english;
-  return [...allowed].sort((a, b) => scoreVoice(b, gender, language) - scoreVoice(a, gender, language))[0] ?? null;
+/** The most natural English voice for this gender that runs on the device itself. */
+export function chooseVoice(voices: SpeechSynthesisVoice[], gender: VoiceGender, language = 'en-US'): SpeechSynthesisVoice | null {
+  const allowed = voices.filter((voice) => voice.localService && /^en\b/i.test(voice.lang.replace('_', '-')));
+  return allowed.sort((a, b) => scoreVoice(b, gender, language) - scoreVoice(a, gender, language))[0] ?? null;
 }
 
 // Most browsers fill the list a moment after it is first asked for, so ask early.
@@ -55,72 +49,136 @@ let reading: symbol | null = null;
 /** True from the first word to the last, through the pauses in between. */
 export const isReadingAloud = () => reading !== null;
 
+/** Says that a reading is under way. Call what it returns when the reading is over. */
+export function beginReading(): () => void {
+  const mine = Symbol('reading');
+  reading = mine;
+  return () => {
+    if (reading === mine) reading = null;
+  };
+}
+
 const PAUSE_AFTER_SENTENCE_MS = 180;
 const PAUSE_AFTER_SECTION_MS = 750;
+const WAIT_FOR_VOICES_MS = 1500;
+/** A voice that has not made a sound by now is not going to. */
+const WAIT_FOR_SOUND_MS = 8000;
 
 export interface DeviceReading {
   /** Each section is a thought of its own: a verse, a reflection, a prayer. */
   sections: string[];
   gender?: VoiceGender;
   rate?: number;
-  isPrivate?: boolean;
   onStart?: () => void;
-  onEnd?: () => void;
+  /** `wasHeard` is false when the device has no voice of its own, or its voice never made a sound. */
+  onEnd?: (wasHeard: boolean) => void;
+}
+
+/** Some browsers list their voices only a moment after they are first asked. */
+function whenVoicesAreKnown(synth: SpeechSynthesis, then: () => void): () => void {
+  if ((synth.getVoices?.() ?? []).length > 0) {
+    then();
+    return () => {};
+  }
+  let isDone = false;
+  const go = () => {
+    if (isDone) return;
+    isDone = true;
+    clearTimeout(timer);
+    synth.removeEventListener?.('voiceschanged', go);
+    then();
+  };
+  const timer = setTimeout(go, WAIT_FOR_VOICES_MS);
+  synth.addEventListener?.('voiceschanged', go);
+  return () => {
+    isDone = true;
+    clearTimeout(timer);
+    synth.removeEventListener?.('voiceschanged', go);
+  };
 }
 
 /** Starts reading, and returns a way to stop. Stopping does not call `onEnd`. */
-export function readWithDevice({ sections, gender = 'male', rate = 0.95, isPrivate, onStart, onEnd }: DeviceReading): () => void {
+export function readWithDevice({ sections, gender = 'male', rate = 0.95, onStart, onEnd }: DeviceReading): () => void {
   const synth = typeof window === 'undefined' ? undefined : window.speechSynthesis;
   const pieces = sections
     .map((section) => sentencesForVoice(formatForVoice(section)))
     .filter((sentences) => sentences.length > 0)
     .flatMap((sentences) => sentences.map((text, i) => ({ text, endsSection: i === sentences.length - 1 })));
-  if (!synth || pieces.length === 0) {
-    onEnd?.();
-    return () => {};
-  }
 
-  synth.cancel();
-  const voice = chooseVoice(synth.getVoices?.() ?? [], gender, { isPrivate, language: navigator.language || 'en-US' });
-  const mine = Symbol('reading');
-  reading = mine;
-  const finish = () => {
-    if (reading === mine) reading = null;
-  };
+  const finish = beginReading();
+  let voice: SpeechSynthesisVoice | null = null;
   let isStopped = false;
+  let isGivenUp = false;
+  let wasHeard = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopWaiting = () => {};
+
+  const stop = () => {
+    isStopped = true;
+    stopWaiting();
+    clearTimeout(timer);
+    finish();
+    synth?.cancel();
+  };
+  // Never before this function has returned, so that a caller can hold on to the way to stop.
+  const end = () => {
+    finish();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!isStopped) onEnd?.(wasHeard);
+    }, 0);
+  };
+  if (!synth || pieces.length === 0) {
+    end();
+    return stop;
+  }
+  const heard = () => {
+    if (wasHeard || isStopped || isGivenUp) return;
+    wasHeard = true;
+    clearTimeout(timer);
+    onStart?.();
+  };
 
   const say = (index: number) => {
     if (isStopped) return;
     const piece = pieces[index];
-    if (!piece) {
-      finish();
-      onEnd?.();
+    if (!piece || !voice) {
+      end();
       return;
     }
     const utterance = new SpeechSynthesisUtterance(piece.text);
-    if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang ?? 'en-US';
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
     utterance.rate = rate;
     utterance.pitch = 1;
-    if (index === 0) utterance.onstart = () => onStart?.();
+    utterance.onstart = heard;
     let isDone = false;
     const next = () => {
-      if (isDone || isStopped) return;
+      if (isDone || isStopped || isGivenUp) return;
       isDone = true;
+      clearTimeout(timer);
       timer = setTimeout(() => say(index + 1), piece.endsSection ? PAUSE_AFTER_SECTION_MS : PAUSE_AFTER_SENTENCE_MS);
     };
-    utterance.onend = next;
+    utterance.onend = () => {
+      heard();
+      next();
+    };
     // One sentence that a voice cannot say should not end the prayer.
     utterance.onerror = next;
     synth.speak(utterance);
+    if (!wasHeard) {
+      timer = setTimeout(() => {
+        synth.cancel();
+        isGivenUp = true;
+        end();
+      }, WAIT_FOR_SOUND_MS);
+    }
   };
-  say(0);
+  synth.cancel();
+  stopWaiting = whenVoicesAreKnown(synth, () => {
+    voice = chooseVoice(synth.getVoices?.() ?? [], gender, navigator.language || 'en-US');
+    say(0);
+  });
 
-  return () => {
-    isStopped = true;
-    clearTimeout(timer);
-    finish();
-    synth.cancel();
-  };
+  return stop;
 }
