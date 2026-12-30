@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -20,9 +21,10 @@ describe('what the project says about its licence', () => {
     }
   });
 
-  it('names only files that exist among those that are kept', () => {
+  it('names only what the repository really holds', () => {
     const paths = [...read('NOTICE.md').matchAll(/`([\w./-]+)`/g)].map((m) => m[1]);
     expect(paths.length).toBeGreaterThan(12);
-    for (const path of paths) expect(fs.existsSync(path), path).toBe(true);
+    // Asked of git, because a folder can sit on one machine without being in the repository.
+    for (const path of paths) expect(execFileSync('git', ['ls-files', path]).length, path).toBeGreaterThan(0);
   });
 });

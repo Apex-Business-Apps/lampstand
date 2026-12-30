@@ -11,7 +11,7 @@ The source code of TheLampStand is free software under the GNU Affero General Pu
 These are not covered by the AGPL. All rights are reserved by APEX Business Systems Ltd.:
 
 - The names TheLampStand, TheLampStand-OmniHub, and APEX, and the wordmark and logos.
-- Images, icons, and sound: `public/images/`, `public/icon/`, `public/icons/`, `public/brand-anthem.mp3`, `public/favicon.ico`, `public/regular_bible_texture.png`, `source-icon.png`, `screenshots/`, `artifacts/`, and `src/assets/`.
+- Images, icons, and sound: `public/images/`, `public/icon/`, `public/icons/`, `public/brand-anthem.mp3`, `public/favicon.ico`, `public/regular_bible_texture.png`, `source-icon.png`, `screenshots/`, and `src/assets/`.
 - The written reflections, sermons, prayers, and stories in `src/data/`, and the openings and questions in `src/lib/agent/concernTopics.ts`.
 - `omni-recall/` and `.agents/`.
 
