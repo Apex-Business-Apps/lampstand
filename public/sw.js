@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
   '/favicon.ico',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/images/wordmark-logo.png',
 ];
 
 // Filled in dist/sw.js by scripts/inject-modulepreload.mjs after each build.
@@ -83,6 +84,25 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('groq.com')
   ) {
+    return;
+  }
+
+  // Cache-first for the books of the Bible: once opened, a book stays readable offline.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/scripture/')) {
+    event.respondWith(
+      caches.match(request, { ignoreVary: true }).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((res) => {
+            // The SPA answers unknown paths with its HTML shell. Never keep that as Scripture.
+            if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(request, clone)).catch(() => {});
+            }
+            return res;
+          }).catch(() => Response.error())
+      )
+    );
     return;
   }
 

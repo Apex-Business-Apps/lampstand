@@ -1,9 +1,24 @@
 import type { DailyLight } from '@/types';
-import { DAILY_LIGHT_LIBRARY, hashString } from '@/data/contentLibrary';
+import { DAILY_LIGHT_LIBRARY } from '@/data/contentLibrary';
+import { getSeasonalReference } from '@/lib/churchSeason';
 import { formatLocalDate } from '@/lib/date';
+import { inRotation } from '@/lib/rotation';
 import { getCachedDaily, setCachedDaily } from '@/lib/storage';
 import { supabase } from '@/integrations/supabase/client';
 import { rankCandidates, loadFingerprint } from '@/lib/resonance/ResonanceEngine';
+
+type DailyTemplate = (typeof DAILY_LIGHT_LIBRARY)[number];
+
+/** How many passages a personal choice is made from each day. */
+const PERSONAL_CHOICES = 12;
+
+const rotation = (date: Date, perDay: number) => inRotation<DailyTemplate>(DAILY_LIGHT_LIBRARY, date, perDay);
+
+/** Christmas, Easter, and the days around them keep their own reading. */
+function seasonalEntry(date: Date): DailyTemplate | undefined {
+  const reference = getSeasonalReference(date);
+  return reference ? DAILY_LIGHT_LIBRARY.find((e) => e.passage.reference === reference) : undefined;
+}
 
 /**
  * Get today's daily light, avoiding recently-seen passages for authenticated users.
@@ -16,23 +31,13 @@ export function getDailyLight(date = new Date()): DailyLight {
   if (cached?.date === localDate && cached?.passage?.reference) return cached;
 
   const fp = loadFingerprint();
-  let template = DAILY_LIGHT_LIBRARY[0];
+  // With enough signal, Resonance chooses among today's group. Before that, the rotation decides.
+  const template =
+    seasonalEntry(date) ??
+    (fp.signalCount > 0 ? rankCandidates(rotation(date, PERSONAL_CHOICES), fp)[0]?.candidate : undefined) ??
+    rotation(date, 1)[0];
 
-  if (fp.signalCount > 0) {
-    // Personalized path - let Resonance order candidates and pick the top-ranked
-    // one that is not the cached/last-shown reference (novelty already part of score).
-    const ranked = rankCandidates(DAILY_LIGHT_LIBRARY, fp);
-    template = ranked[0]?.candidate ?? DAILY_LIGHT_LIBRARY[hashString(localDate) % DAILY_LIGHT_LIBRARY.length] ?? DAILY_LIGHT_LIBRARY[0];
-  } else {
-    // Cold-start path - deterministic by date for guests.
-    const seed = hashString(localDate);
-    template = DAILY_LIGHT_LIBRARY[seed % DAILY_LIGHT_LIBRARY.length] ?? DAILY_LIGHT_LIBRARY[0];
-    if (cached?.passage?.reference && DAILY_LIGHT_LIBRARY.length > 1 && template?.passage?.reference === cached.passage.reference) {
-      template = DAILY_LIGHT_LIBRARY[(seed + 1) % DAILY_LIGHT_LIBRARY.length] ?? template;
-    }
-  }
-
-  const passage = template?.passage ?? DAILY_LIGHT_LIBRARY[0].passage;
+  const passage = template.passage;
   const daily: DailyLight = {
     id: `daily-${passage.id}-${localDate}`,
     date: localDate,
@@ -73,17 +78,15 @@ export async function getDailyLightWithHistory(userId: string, date = new Date()
   }
 
   const fp = loadFingerprint();
-  const lib = DAILY_LIGHT_LIBRARY;
 
-  // Filter out anything seen in last 30 days unless that would empty the pool.
-  const eligible = recentRefs.size > 0 && recentRefs.size < lib.length
-    ? lib.filter((e) => Boolean(e?.passage?.reference && !recentRefs.has(e.passage.reference)))
-    : lib;
+  // Filter out anything seen in the last 30 days unless that would empty today's group.
+  const pool = rotation(date, PERSONAL_CHOICES);
+  const unseen = pool.filter((e) => !recentRefs.has(e.passage.reference));
+  const eligible = unseen.length > 0 ? unseen : pool;
 
   // Rank the eligible pool with the Resonance Engine.
-  const ranked = rankCandidates(eligible, fp);
-  const selected = ranked[0]?.candidate ?? eligible[hashString(localDate) % eligible.length] ?? lib[0];
-  const passage = selected?.passage ?? lib[0].passage;
+  const selected = seasonalEntry(date) ?? rankCandidates(eligible, fp)[0]?.candidate ?? eligible[0];
+  const passage = selected.passage;
 
   const daily: DailyLight = {
     id: `daily-${passage.id}-${localDate}`,

@@ -1,3 +1,4 @@
+import { YEAR_SERMONS } from './year';
 import type { Sermon, ScripturePassage, ToneStyle } from '@/types';
 
 type SermonDraft = {
@@ -7,7 +8,7 @@ type SermonDraft = {
   prayer: string;
 };
 
-const TONE_SUFFIX: Record<ToneStyle, string> = {
+export const TONE_SUFFIX: Record<ToneStyle, string> = {
   gentle: 'Read this passage slowly. Its weight is not meant to crush you, but to steady you.',
   balanced: 'The passage is not a slogan. It is a claim about reality, and it asks to be trusted in ordinary life.',
   traditional: 'The Church has received this kind of word by praying it, keeping it, and allowing it to correct the heart over time.',
@@ -1433,17 +1434,15 @@ A faithful response is to make goodness concrete enough to help someone else. Te
 };
 
 function buildFallbackDraft(passage: ScripturePassage, tone: ToneStyle): SermonDraft {
-  const cleanText = passage.text.replace(/^"|"$/g, '');
-  const firstSentence = cleanText.split(/[.!?]/).find(Boolean)?.trim() || cleanText;
   return {
-    title: `A Closer Reading of ${passage.reference}`,
-    reflection: `${passage.reference} deserves more than a reusable devotional frame. Its own words set the direction: ${firstSentence}. Start there. The passage names something particular about God, human need, obedience, hope, or mercy, and the reflection must stay close to that actual claim instead of floating above it.
-
-${TONE_SUFFIX[tone]}`,
-    relevance: `This matters today because generic comfort cannot carry real weight. A faithful reading asks what this passage specifically reveals, what it corrects, and what kind of response it invites now. The next step is to choose one concrete act that matches the text rather than one vague feeling that fades by noon.`,
-    prayer: `Lord, keep me close to the words actually given here. Save me from vague comfort. Show me the truth of this passage, and shape one faithful response in me today. Amen.`,
+    title: `Reading ${passage.reference} Slowly`,
+    reflection: `No study has been written for ${passage.reference} here yet, so let the passage speak first. Read it once for what is happening. Who is speaking, and to whom? Read it again for what it shows of God. Then read what comes before and after it, because a passage is rarely finished where the quotation ends.\n\n${TONE_SUFFIX[tone]}`,
+    relevance: `On the third reading, notice the word or phrase that will not let you go. Stay with it a while. Ask what it corrects, what it comforts, and what one faithful act it asks of you before the day is over.`,
+    prayer: `Lord, keep me close to the words actually given here. Show me what is true in them, and shape one faithful response in me today. Amen.`,
   };
 }
+
+Object.assign(SERMON_LIBRARY, YEAR_SERMONS);
 
 export function buildGroundedSermon(passage: ScripturePassage, tone: ToneStyle): Sermon {
   const draft = SERMON_LIBRARY[passage.id] ?? buildFallbackDraft(passage, tone);

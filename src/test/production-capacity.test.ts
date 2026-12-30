@@ -9,10 +9,10 @@ import { resetAllData } from '@/lib/storage';
 describe('Production Capacity & Invariant Verification', () => {
   it('verifies dataset expansion counts match exact production targets', () => {
     expect(SEED_PASSAGES.length).toBe(181);
-    expect(CONTENT_PASSAGES.length).toBe(290);
-    expect(DAILY_LIGHT_LIBRARY.length).toBe(211);
+    expect(CONTENT_PASSAGES.length).toBe(430);
+    expect(DAILY_LIGHT_LIBRARY.length).toBe(376);
     const drafts = getGroundedSermonDrafts();
-    expect(Object.keys(drafts).length).toBe(228);
+    expect(Object.keys(drafts).length).toBe(400);
   });
 
   it('verifies all SEED_PASSAGES have valid schemas, positive chapter/verses, and unique IDs', () => {

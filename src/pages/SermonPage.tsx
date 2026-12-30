@@ -23,6 +23,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
+import { inRotation } from '@/lib/rotation';
 
 const THEME_CATEGORIES: { id: string; label: string; keywords: string[] }[] = [
   { id: 'all', label: 'All Sermons', keywords: [] },
@@ -42,12 +43,12 @@ export default function SermonPage() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const [currentPassage, setCurrentPassage] = useState<ScripturePassage>(() => CONTENT_PASSAGES[0]);
-  const [sermon, setSermon] = useState<Sermon>(() => buildGroundedSermon(CONTENT_PASSAGES[0], profileTone));
+  const [currentPassage, setCurrentPassage] = useState<ScripturePassage>(() => inRotation(CONTENT_PASSAGES)[0]);
+  const [sermon, setSermon] = useState<Sermon>(() => buildGroundedSermon(currentPassage, profileTone));
   const [loading, setLoading] = useState(false);
 
   const [saved, setSaved] = useState(() =>
-    getSavedPassages().some((s) => s.passage?.reference === CONTENT_PASSAGES[0].reference)
+    getSavedPassages().some((s) => s.passage?.reference === currentPassage.reference)
   );
 
   // Update sermon whenever passage or tone changes

@@ -420,6 +420,15 @@ export default function MarketingPage() {
               <ExternalLink className="h-3.5 w-3.5 text-primary" />
             </a>
             <a
+              href="https://worldenglish.bible/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/80 px-3 py-2 text-foreground hover:border-primary/50"
+            >
+              <span>World English Bible (Public Domain)</span>
+              <ExternalLink className="h-3.5 w-3.5 text-primary" />
+            </a>
+            <a
               href="https://www.newadvent.org/fathers/"
               target="_blank"
               rel="noopener noreferrer"
