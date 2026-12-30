@@ -6,7 +6,7 @@ import { Flame, Mic, MicOff, Minus, Volume2, VolumeX, X, Maximize2 } from 'lucid
 import { useMovable } from '@/hooks/useMovable';
 import { sttAdapter, ttsAdapter } from '@/lib/voice';
 import { getCompanionPlace, getProfile, saveCompanionPlace } from '@/lib/storage';
-import { isOutsideCompanion } from '@/lib/spiritLight';
+import { hasCompanion } from '@/lib/spiritLight';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'react-router-dom';
 import type { AgentMode } from './AgentPresence';
@@ -93,7 +93,7 @@ export function FloatingAgent() {
     }
   }, [agentMode, lastText, isSpeechEnabled, voiceGender]);
 
-  if (isOutsideCompanion(location.pathname)) return null;
+  if (!hasCompanion(location.pathname)) return null;
 
   // Fullscreen mode
   if (viewMode === 'fullscreen') {

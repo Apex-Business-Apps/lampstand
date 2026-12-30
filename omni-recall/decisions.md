@@ -63,7 +63,7 @@
 
 ## ADR-013: The Seven-Day Light
 - **Decision**: The companion's background warms with each consecutive day, from the ordinary dark on day one to a soft half-dark with a pulsing center on day seven. A missed day returns it to the ordinary dark, silently. One number, `--spirit`, set by `src/lib/spiritLight.ts`, drives the whole look in `src/index.css`.
-- **Rationale**: Requested by the owner as a metaphor for the fire in the spirit. `MISSION.md` says streaks are strictly opt-in, while this light and the streak counter are on by default. Gentle Mode turns both off, there is no loss message, and nothing is counted without consent to local memory. The owner may still choose to reword the mission or switch the default.
+- **Rationale**: Requested by the owner as a metaphor for the fire in the spirit. `MISSION.md` says streaks are strictly opt-in. Since 2026-12-30 the light and the counter are off until someone says yes, asked once by a quiet card on Home the first time they come back (`StreakInvitation.tsx`), or in Settings. The days are counted meanwhile, so a yes lights the room at its true level. There is no loss message, and nothing is counted without consent to local memory.
 - **Status**: Implemented, shielded by `src/test/spirit-light.test.ts`.
 - **Node**: `wiki/decisions/adr-009-seven-day-light.md`.
 
@@ -72,3 +72,15 @@
 - **Rationale**: Entries typed by hand contained wording errors and references held twice in different wording. The public domain text can be shipped whole, checked by machine, and read offline, with no licence limit and no service to pay for.
 - **Status**: Implemented, shielded by `src/test/scripture-library.test.ts` and `src/test/agent-understanding.test.ts`.
 - **Node**: `wiki/decisions/adr-010-verifiable-scripture-text.md`.
+
+## ADR-015: Open Code, Protected Brand
+- **Decision**: The code is AGPL-3.0-only. The name, logo, artwork, sound, and written reflections are all rights reserved. `NOTICE.md` draws the line, and every page that speaks of licensing agrees with it.
+- **Rationale**: Chosen by the owner on 2026-12-30. The home page said open source, the Company page said proprietary, and the public repository had no licence. The AGPL keeps changed versions that others run open as well, which suits a gift to the community. Code already released under it cannot be taken back.
+- **Status**: Implemented, shielded by `src/test/licence.test.ts`. The wording has not been reviewed by a lawyer.
+- **Node**: `wiki/decisions/adr-011-open-code-protected-brand.md`.
+
+## ADR-016: Kids Corner Is Read Together
+- **Decision**: TheLampStand is for ages 13 and over. Kids Corner is for a grown-up to read with a child. It is an enclosed page: no companion, navigation, sign-in, links, or anywhere to type.
+- **Rationale**: The policy said 13 and over while the page spoke to children and offered them an AI companion with a microphone. The page now keeps the policy true.
+- **Status**: Implemented, shielded by `tests/e2e/promises.spec.ts`. Age rules differ by country, and the wording has not been reviewed by a lawyer.
+- **Node**: `wiki/decisions/adr-012-kids-corner-read-together.md`.

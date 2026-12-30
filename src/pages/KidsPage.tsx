@@ -14,7 +14,7 @@ export default function KidsPage() {
   }
 
   return (
-    <AppShell kidsMode>
+    <AppShell kidsMode enclosed>
       <div className="px-5 pt-8 pb-6 space-y-6">
         <div className="text-center space-y-3">
           <div className="flex justify-center gap-2">
@@ -24,6 +24,7 @@ export default function KidsPage() {
           </div>
           <h1 className="text-2xl font-serif font-semibold">Kids Corner</h1>
           <p className="text-sm text-muted-foreground">Stories and adventures from the Bible!</p>
+          <p className="text-xs text-muted-foreground">For a grown-up and a child to read together.</p>
         </div>
 
         <div className="glow-card rounded-2xl p-6 space-y-4 animate-fade-in">

@@ -102,6 +102,7 @@ export default function AuthPage() {
                 ? 'Create an account to sync across devices.'
                 : 'Sign in to sync your saved passages and journey.'}
           </p>
+          <p className="text-xs text-muted-foreground">Accounts are for ages 13 and over.</p>
         </div>
 
         {mode === 'magic-link' ? (

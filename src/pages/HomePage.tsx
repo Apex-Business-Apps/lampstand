@@ -5,7 +5,9 @@ import { hasCompletedTodayLectio } from '@/lib/lectio/lectioFlow';
 import { Button } from '@/components/ui/button';
 import { AgentPresence } from '@/components/AgentPresence';
 import { AppShell } from '@/components/AppShell';
-import { getProfile, getKnowledge, getSavedPassages, updateStreak, getPresenceScore } from '@/lib/storage';
+import { getConsentState, getProfile, getKnowledge, getSavedPassages, saveProfile, updateStreak, getPresenceScore } from '@/lib/storage';
+import { showSpiritLight } from '@/lib/spiritLight';
+import { StreakInvitation } from '@/components/StreakInvitation';
 import { getDailyLight } from '@/lib/dailyLight';
 import { useAuth } from '@/hooks/useAuth';
 import { useEffect, useState } from 'react';
@@ -56,13 +58,24 @@ export default function HomePage() {
             <p className="text-sm text-muted-foreground">{greeting}</p>
             <h1 className="text-2xl font-serif font-semibold text-foreground">TheLampStand</h1>
           </div>
-          {!profile.hideStreakVisuals && knowledge.streak > 0 && (
+          {profile.showStreak && knowledge.streak > 0 && (
             <div className="flex items-center gap-1.5 bg-accent/60 px-3 py-1.5 rounded-full">
               <Flame className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-foreground">{knowledge.streak}</span>
             </div>
           )}
         </div>
+
+        {profile.showStreak === undefined && knowledge.streak > 1 && getConsentState().localAdaptiveMemory && (
+          <StreakInvitation
+            onAnswer={(showStreak) => {
+              const answered = { ...profile, showStreak };
+              saveProfile(answered);
+              setProfile(answered);
+              showSpiritLight();
+            }}
+          />
+        )}
 
         {/* Daily Light Hero */}
         <button onClick={() => navigate('/daily')} className="w-full text-left">
@@ -151,7 +164,7 @@ export default function HomePage() {
 
         {profile.kidsMode && (
           <Button variant="outline" className="w-full gap-2 border-2" onClick={() => navigate('/kids')}>
-            <Baby className="h-4 w-4" /> Kids Mode
+            <Baby className="h-4 w-4" /> Kids Corner
           </Button>
         )}
 

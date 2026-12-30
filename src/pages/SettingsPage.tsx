@@ -188,17 +188,18 @@ export default function SettingsPage() {
             >
               {profile.kidsMode ? 'Enabled' : 'Disabled'}
             </button>
+            <p className="text-xs text-muted-foreground">Adds Kids Corner to Home, for you to read with a child beside you. The rest of TheLampStand is for ages 13 and over.</p>
           </Field>
           <Field label="Gentle Mode (Hide streaks & pressure)">
             <button
-              onClick={() => update({ hideStreakVisuals: !profile.hideStreakVisuals })}
+              onClick={() => update({ showStreak: profile.showStreak !== true })}
               className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
-                profile.hideStreakVisuals ? 'border-primary bg-accent/60' : 'border-border text-muted-foreground'
+                profile.showStreak !== true ? 'border-primary bg-accent/60' : 'border-border text-muted-foreground'
               }`}
             >
-              {profile.hideStreakVisuals ? 'Enabled' : 'Disabled'}
+              {profile.showStreak !== true ? 'Enabled' : 'Disabled'}
             </button>
-            <p className="text-xs text-muted-foreground">The room brightens a little each day you return, for up to seven days. Gentle Mode keeps it still.</p>
+            <p className="text-xs text-muted-foreground">On unless you turn it off. Without it, Home counts your days in a row, and the room brightens a little each day you return, for up to seven days.</p>
           </Field>
         </Section>
 

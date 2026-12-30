@@ -17,7 +17,8 @@ export interface UserProfile {
   voiceGender: VoiceGender;
   notificationsEnabled: boolean;
   notificationTime: string; // HH:mm
-  hideStreakVisuals: boolean;
+  /** Days in a row are shown only to someone who has said yes. Undefined means not asked yet. */
+  showStreak?: boolean;
   onboardingComplete: boolean;
   createdAt: string;
 }

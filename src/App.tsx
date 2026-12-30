@@ -10,7 +10,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { AuthGuard } from "@/components/AuthGuard";
 import { ProfileGuard } from "@/components/ProfileGuard";
 import { useAppBoot } from "@/hooks/useAppBoot";
-import { isOutsideCompanion } from "@/lib/spiritLight";
+import { hasCompanion } from "@/lib/spiritLight";
 
 // Lazy-load all pages with automated single-reload recovery for rotated chunk hashes
 const MarketingPage = lazyWithRetry(() => import("./pages/MarketingPage"));
@@ -92,7 +92,7 @@ function AppBootGate({ children }: { children: React.ReactNode }) {
 
 function Companion() {
   const { pathname } = useLocation();
-  if (isOutsideCompanion(pathname)) return null;
+  if (!hasCompanion(pathname)) return null;
   return (
     <Suspense fallback={null}>
       <FloatingAgent />
