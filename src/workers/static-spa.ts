@@ -53,6 +53,7 @@ const KNOWN_SPA_ROUTES = new Set<string>([
   "/onboarding",
   "/app",
   "/daily",
+  "/read",
   "/sermon",
   "/guidance",
   "/kids",
@@ -77,7 +78,7 @@ const KNOWN_SPA_ROUTES = new Set<string>([
 
 function isKnownSpaRoute(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return KNOWN_SPA_ROUTES.has(normalized) || /^\/circles\/[^/]+$/.test(normalized);
+  return KNOWN_SPA_ROUTES.has(normalized) || /^\/circles\/[^/]+$/.test(normalized) || /^\/read\/[a-z0-9-]+(?:\/\d{1,3})?$/i.test(normalized);
 }
 
 // Hostile scanner / proxy farm subnets identified in Cloudflare reconnaissance traffic

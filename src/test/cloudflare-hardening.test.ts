@@ -142,7 +142,7 @@ describe('Cloudflare hardening regression checks', () => {
       expect(assetsFetch).not.toHaveBeenCalled();
     });
 
-    it.each(['/app', '/daily', '/guidance', '/circles/abc', '/legal/company'])(
+    it.each(['/app', '/daily', '/read', '/read/1-samuel/3', '/guidance', '/circles/abc', '/legal/company'])(
       'serves SPA shell with hardened headers for known route %s on canonical host',
       async (path) => {
         const next = vi.fn().mockResolvedValue(new Response('<html>404</html>', { status: 404 }));

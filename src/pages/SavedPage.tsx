@@ -5,13 +5,13 @@ import { Bookmark, BookOpen, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
+import { pathToReference } from '@/lib/reader';
 import type { SavedPassage } from '@/types';
 
 export default function SavedPage() {
   const navigate = useNavigate();
   const [passages, setPassages] = useState(getSavedPassages);
   const [tab, setTab] = useState<'saved' | 'journal'>('saved');
-  const [openedRefs, setOpenedRefs] = useState<Set<string>>(new Set());
   const journal = getJournalEntries();
 
   function handleRemove(id: string) {
@@ -20,14 +20,14 @@ export default function SavedPage() {
   }
 
   function handleReopen(s: SavedPassage) {
-    // Record a 'returned' signal the first time the user re-opens a saved
-    // passage in this session - feeds the Resonance fingerprint so it learns
+    // Opens the passage in its chapter, and records a 'returned' signal, which feeds the Resonance fingerprint so it learns
     // which passages keep drawing them back.
-    if (!s.passage?.reference || openedRefs.has(s.passage.reference)) return;
-    setOpenedRefs(prev => new Set(prev).add(s.passage.reference));
+    if (!s.passage?.reference) return;
     try {
-      if (s.passage) recordSignal({ signal: 'returned', passage: s.passage });
+      recordSignal({ signal: 'returned', passage: s.passage });
     } catch { /* private mode - ignore */ }
+    const path = pathToReference(s.passage.reference);
+    if (path) navigate(path);
   }
 
   return (

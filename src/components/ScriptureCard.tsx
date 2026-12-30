@@ -1,5 +1,7 @@
 import type { ScripturePassage } from '@/types';
 import { Bookmark, Share2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { pathToReference } from '@/lib/reader';
 import { Button } from '@/components/ui/button';
 
 interface ScriptureCardProps {
@@ -11,12 +13,25 @@ interface ScriptureCardProps {
 }
 
 export function ScriptureCard({ passage, onSave, onShare, saved, className = '' }: ScriptureCardProps) {
+  const chapterPath = pathToReference(passage.reference);
   return (
     <div className={`glow-card rounded-xl p-6 animate-fade-in ${className}`}>
       <p className="scripture-text mb-4">{passage.text}</p>
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-muted-foreground">
-          - {passage.reference} <span className="text-xs opacity-60">({passage.translation})</span>
+          -{' '}
+          {chapterPath ? (
+            <Link
+              to={chapterPath}
+              className="underline decoration-primary/40 underline-offset-4 hover:text-foreground transition-colors"
+              title="Read the whole chapter"
+            >
+              {passage.reference}
+            </Link>
+          ) : (
+            passage.reference
+          )}{' '}
+          <span className="text-xs opacity-60">({passage.translation})</span>
         </p>
         <div className="flex gap-1">
           {onSave && (

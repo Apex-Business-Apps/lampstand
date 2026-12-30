@@ -10,6 +10,7 @@ describe('SEO & Sitemap Contract', () => {
       'https://thelampstand.icu/',
       'https://thelampstand.icu/app',
       'https://thelampstand.icu/daily',
+      'https://thelampstand.icu/read',
       'https://thelampstand.icu/guidance',
       'https://thelampstand.icu/sermon',
       'https://thelampstand.icu/lectio',

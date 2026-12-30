@@ -37,3 +37,6 @@
 - **New Scripture comes from the source files**, through `scripts/build-year-passages.mjs`. Never type a verse by hand or accept one from a model.
 - **One entry per reference** in `CONTENT_PASSAGES` and `DAILY_LIGHT_LIBRARY`.
 - **Altered wording must not be labelled** World English Bible.
+
+## 7. Adding a Page
+A new route must be added in three places, or it opens in development and returns 404 when loaded directly: `src/App.tsx`, `KNOWN_SPA_ROUTES` in `src/workers/static-spa.ts` (production), and `KNOWN_SPA_ROUTES` in `functions/_middleware.ts` (Cloudflare Pages previews). Add it to the route list in `src/test/cloudflare-hardening.test.ts` as well.

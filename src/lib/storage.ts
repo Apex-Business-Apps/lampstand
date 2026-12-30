@@ -27,6 +27,7 @@ const KEYS = {
   presenceScore: 'lampstand_presence_score',
   voiceHistory: 'lampstand_voice_history',
   practicePrefs: 'lampstand_practice_preferences',
+  readingPlace: 'lampstand_reading_place',
 } as const;
 
 export interface PracticePreferences {
@@ -330,6 +331,12 @@ export function getPracticePreferences(): PracticePreferences { return get(KEYS.
 export function savePracticePreferences(partial: Partial<PracticePreferences>) {
   set(KEYS.practicePrefs, { ...getPracticePreferences(), ...partial });
 }
+
+/** Where someone last read. Checked against the real books before it is used. */
+export interface ReadingPlace { code: string; chapter: number }
+const defaultReadingPlace: ReadingPlace = { code: 'JHN', chapter: 1 };
+export function getReadingPlace(): ReadingPlace { return get(KEYS.readingPlace, defaultReadingPlace); }
+export function saveReadingPlace(place: ReadingPlace) { set(KEYS.readingPlace, place); }
 
 export function getConsentState(): ConsentState { return get(KEYS.consent, defaultConsent); }
 export function saveConsentState(partial: Partial<ConsentState>) {

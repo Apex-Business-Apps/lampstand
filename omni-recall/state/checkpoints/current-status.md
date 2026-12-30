@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (not merged, not deployed)*
+*Active Branch: `claude/amazing-keller-d8jnge` (Bible reader, not merged). The companion, light, and Scripture work merged as PR 131 and is live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -9,6 +9,7 @@
 - **Brand Standard**: `TheLampStand` unified across code, assets, UI copy, metadata, and `docs/`.
 - **Header Branding**: `/images/wordmark-logo.png` (`h-8` desktop, `h-7` mobile) in `AppShell.tsx`.
 - **Scripture Content**: 430 passages, 376 Daily Light entries, 400 sermons, 12 kids stories, and the full 73-book World English Bible. See `content-catalog.md`.
+- **Bible Reader**: `/read` holds every book, with full search, verse saving and sharing, and a remembered place. See `wiki/architecture_nodes/bible-reader.md`.
 - **Companion**: Reads the message, chooses among real passages, checks its own quotations, and holds a conversation online and offline. See `wiki/architecture_nodes/agent-runtime-pipeline.md`.
 - **Burning Bush**: One free-standing WebGL bush (`src/lib/burningBush.ts`) on every surface, with a still frame for reduced motion and devices without WebGL.
 - **Seven-Day Light**: `src/lib/spiritLight.ts` (ADR-013).
@@ -26,9 +27,9 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 59 files, 431 tests passed |
-| E2E | `npx playwright test` | 28 passed |
-| Build | `npm run build` | exit 0, 74 assets listed for offline use |
+| Unit | `npx vitest run` | 60 files, 491 tests passed |
+| E2E | `npx playwright test` | 35 passed |
+| Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
 
