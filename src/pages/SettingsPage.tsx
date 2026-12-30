@@ -223,7 +223,7 @@ export default function SettingsPage() {
               </p>
             )}
             <p className="text-xs text-muted-foreground mt-2">
-              A gentle nudge at your chosen time. Delivered locally - no third-party push service.
+              A gentle nudge at your chosen time, while the app is open. Delivered locally, with no third-party push service.
             </p>
           </Field>
         </Section>
