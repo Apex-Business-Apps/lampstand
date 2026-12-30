@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { spiritLevel, tendSpiritLight } from '@/lib/spiritLight';
-import { getKnowledge, getPresenceScore, saveConsentState, saveProfile, updateKnowledge } from '@/lib/storage';
+import { ensureGuestProfile, getKnowledge, getPresenceScore, getProfile, saveConsentState, saveProfile, updateKnowledge } from '@/lib/storage';
 import { formatLocalDate, getRelativeLocalDate } from '@/lib/date';
 import type { UserProfile } from '@/types';
 
-const profile = { firstName: 'Ana', onboardingComplete: true, hideStreakVisuals: false } as UserProfile;
+const profile = { firstName: 'Ana', onboardingComplete: true, showStreak: true } as UserProfile;
 const root = document.documentElement;
 const light = () => Number(root.style.getPropertyValue('--spirit'));
 const isFull = () => root.hasAttribute('data-spirit-full');
@@ -33,6 +33,14 @@ describe('the seven-day light', () => {
     expect(isFull()).toBe(false);
   });
 
+  it.each(['"yes"', '1', '{}', 'null'])('takes nothing but true for a yes, not a stored %s', (stored) => {
+    localStorage.setItem('lampstand_profile', `{"firstName":"Ana","onboardingComplete":true,"showStreak":${stored}}`);
+    expect(getProfile()!.showStreak).toBeUndefined();
+    lastSeen(9, 1);
+    tendSpiritLight('/app');
+    expect(light()).toBe(0);
+  });
+
   it('counts a return on any page, once a day', () => {
     lastSeen(6, 1);
     tendSpiritLight('/journal');
@@ -50,11 +58,24 @@ describe('the seven-day light', () => {
     expect(isFull()).toBe(false);
   });
 
-  it('stays still in Gentle Mode', () => {
-    saveProfile({ ...profile, hideStreakVisuals: true });
+  it.each([['has not been asked', undefined], ['said no', false]])('stays still for someone who %s, and keeps the count', (_, showStreak) => {
+    saveProfile({ ...profile, showStreak });
     lastSeen(9, 1);
     tendSpiritLight('/app');
     expect(light()).toBe(0);
+    expect(getKnowledge().streak).toBe(10);
+    saveProfile({ ...profile, showStreak: true });
+    tendSpiritLight('/app');
+    expect(light()).toBe(1);
+  });
+
+  it('is never on by default, and an older "no" still counts', () => {
+    localStorage.clear();
+    expect(ensureGuestProfile().showStreak).toBeUndefined();
+    localStorage.setItem('lampstand_profile', JSON.stringify({ firstName: 'Ana', onboardingComplete: true, hideStreakVisuals: true }));
+    expect(getProfile()).toEqual({ firstName: 'Ana', onboardingComplete: true, showStreak: false });
+    localStorage.setItem('lampstand_profile', JSON.stringify({ firstName: 'Ana', onboardingComplete: true, hideStreakVisuals: false }));
+    expect(getProfile()!.showStreak).toBeUndefined();
   });
 
   it('counts nothing and shows nothing without consent to local memory', () => {

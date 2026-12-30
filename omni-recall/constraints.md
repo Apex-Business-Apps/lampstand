@@ -3,6 +3,8 @@
 ## 1. Product & Business Invariants
 - **NEVER** introduce subscription paywalls, Stripe, ads, in-app purchases, or paid features.
 - **NEVER** collect personal identifying information (PII), track user location, or send analytics telemetry.
+- **NEVER** show a streak, or anything that depends on one, unless `profile.showStreak === true`.
+- **NEVER** add an input, link, recording, or generated text to Kids Corner (ADR-016).
 - **NEVER** introduce runtime dependencies outside vetted, essential open-source packages in `package.json`.
 - **NEVER** use em-dashes (—) or en-dashes (–) anywhere in UI copy, data libraries, or source text. Enforce natural commas, colons, or clean sentences.
 - **NEVER** composite, fragment, or invent alternate logo icons: use exclusively `/images/wordmark-logo.png` for header branding.

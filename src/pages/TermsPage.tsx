@@ -3,13 +3,19 @@ import { LegalLayout } from '@/components/legal/LegalLayout';
 export default function TermsPage() {
   return (
     <LegalLayout title="Community Terms">
-      <p className="text-sm text-muted-foreground">Last updated: May 2026</p>
+      <p className="text-sm text-muted-foreground">Last updated: December 2026</p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">What TheLampStand is</h2>
       <p>
         TheLampStand is a community spiritual companion: a free, ad-free space for daily reflection,
         scripture engagement, and pastoral guidance. It is a labour of love, not a commercial product.
         There are no subscriptions, no upsells, and no dark patterns.
+      </p>
+
+      <h2 className="text-lg font-semibold mt-6 mb-2">Who it is for</h2>
+      <p>
+        TheLampStand is for people aged 13 and over. Kids Corner is the one part made for younger
+        children, and it is for a parent or guardian to open and read with them.
       </p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">What TheLampStand is not</h2>
@@ -33,7 +39,7 @@ export default function TermsPage() {
         <li>Not attempt to extract, scrape, or automate requests to our API</li>
         <li>Not use the app to generate content that is harmful, hateful, or abusive</li>
         <li>Not try to circumvent safety or consent features</li>
-        <li>Not reverse-engineer or misuse the service</li>
+        <li>Not disrupt or misuse the service</li>
       </ul>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Your content</h2>
@@ -41,6 +47,14 @@ export default function TermsPage() {
         Your journal entries, saved passages, and notes belong to you. We do not claim any rights
         over your personal content. If you enable cloud sync, you grant us a limited licence to store
         and return that content to you. We do not use your content for AI training.
+      </p>
+
+      <h2 className="text-lg font-semibold mt-6 mb-2">The code and the name</h2>
+      <p>
+        The source code is open under the GNU Affero General Public License, version 3. You may read
+        it, change it, and share it on those terms. The name, logo, artwork, and written reflections
+        are not part of that license and belong to APEX Business Systems Ltd. The details are on{' '}
+        <a href="https://github.com/Apex-Business-Apps/lampstand/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">GitHub</a>.
       </p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Availability</h2>

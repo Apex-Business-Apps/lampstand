@@ -34,7 +34,6 @@ const KEYS = {
 export interface PracticePreferences {
   practiceLength: 'short' | 'full';
   textSize: 'compact' | 'standard' | 'large';
-  hideStreak: boolean;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -112,7 +111,12 @@ export function getProfile(): UserProfile | null {
   // A missing profile is legitimate and routes to onboarding, but a truthy
   // non-record would pass ProfileGuard and reach pages that read fields off it.
   const value = get<UserProfile | null>(KEYS.profile, null);
-  return isPlainObject(value) ? (value as UserProfile) : null;
+  if (!isPlainObject(value)) return null;
+  // Older profiles showed streaks unless told not to. That "no" still counts. A silence is not a "yes".
+  const { hideStreakVisuals, ...profile } = value as UserProfile & { hideStreakVisuals?: boolean };
+  if (typeof profile.showStreak !== 'boolean') delete profile.showStreak;
+  if (hideStreakVisuals === true && profile.showStreak === undefined) profile.showStreak = false;
+  return profile;
 }
 export function saveProfile(p: UserProfile) { set(KEYS.profile, p); }
 export function ensureGuestProfile(): UserProfile {
@@ -129,7 +133,6 @@ export function ensureGuestProfile(): UserProfile {
     voiceGender: 'male',
     notificationsEnabled: false,
     notificationTime: '08:00',
-    hideStreakVisuals: false,
     onboardingComplete: true,
     createdAt: new Date().toISOString(),
   };
@@ -326,7 +329,6 @@ const defaultConsent: ConsentState = {
 const defaultPracticePreferences: PracticePreferences = {
   practiceLength: 'full',
   textSize: 'standard',
-  hideStreak: false,
 };
 export function getPracticePreferences(): PracticePreferences { return get(KEYS.practicePrefs, defaultPracticePreferences); }
 export function savePracticePreferences(partial: Partial<PracticePreferences>) {

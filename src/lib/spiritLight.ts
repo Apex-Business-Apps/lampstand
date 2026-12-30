@@ -3,8 +3,8 @@
  *
  * Day one is the ordinary dark. Each day in a row lifts it a little, and the seventh reaches a soft
  * half-dark with a glow breathing at the center. Miss a day and it is the ordinary dark again,
- * without a word about it. Gentle Mode keeps it still. The look itself lives in index.css, driven
- * by the --spirit number set here.
+ * without a word about it. MISSION.md makes streaks strictly opt-in, so it stays still until someone
+ * asks for it. The look itself lives in index.css, driven by the --spirit number set here.
  */
 import { getConsentState, getKnowledge, getProfile, updateStreak } from '@/lib/storage';
 import { formatLocalDate, getRelativeLocalDate } from '@/lib/date';
@@ -19,6 +19,9 @@ const OUTSIDE_PATHS = [
 ];
 export const isOutsideCompanion = (path: string) => OUTSIDE_PATHS.includes(path);
 
+/** Kids Corner is for reading aloud together. There is no companion in it to talk to. */
+export const hasCompanion = (path: string) => !isOutsideCompanion(path) && path.replace(/\/+$/, '') !== '/kids';
+
 /** 0 on the first day, 1 from the seventh day in a row onward. */
 export function spiritLevel(streak: number): number {
   const days = Math.min(Math.max(Math.floor(streak) || 0, 1), FULL_LIGHT_DAYS);
@@ -26,7 +29,7 @@ export function spiritLevel(streak: number): number {
 }
 
 function currentLevel(): number {
-  if (getProfile()?.hideStreakVisuals || !getConsentState().localAdaptiveMemory) return 0;
+  if (getProfile()?.showStreak !== true || !getConsentState().localAdaptiveMemory) return 0;
   const { streak, lastStreakDate } = getKnowledge();
   const unbroken = lastStreakDate === formatLocalDate() || lastStreakDate === getRelativeLocalDate(-1);
   return unbroken ? spiritLevel(streak) : 0;

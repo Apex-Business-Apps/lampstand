@@ -3,7 +3,7 @@ import { LegalLayout } from '@/components/legal/LegalLayout';
 export default function PrivacyPolicyPage() {
   return (
     <LegalLayout title="Privacy Policy">
-      <p className="text-sm text-muted-foreground">Last updated: May 2026</p>
+      <p className="text-sm text-muted-foreground">Last updated: December 2026</p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Who we are</h2>
       <p>
@@ -85,9 +85,17 @@ export default function PrivacyPolicyPage() {
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Children</h2>
       <p>
-        TheLampStand is intended for users aged 13 and over. Kids Mode simplifies the interface for
-        younger users but does not change data handling. We do not knowingly collect data from
-        children under 13.
+        TheLampStand is for people aged 13 and over. That includes accounts, the AI companion, the
+        journal, and Prayer Circles. We do not knowingly collect data from children under 13.
+      </p>
+      <p className="mt-3">
+        <strong>Kids Corner is for a parent or guardian to read with a child.</strong> The grown-up adds
+        it to Home from Settings and opens it on their own device. It has stories and nothing else: no AI
+        companion, no microphone, no sign-in, and nowhere to type, so it asks a child for nothing.
+      </p>
+      <p className="mt-3">
+        If you believe a child under 13 has given us personal information, write to{' '}
+        <strong>privacy@thelampstand.icu</strong> and we will delete it.
       </p>
 
       <h2 className="text-lg font-semibold mt-6 mb-2">Changes to this policy</h2>

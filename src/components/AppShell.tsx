@@ -9,6 +9,7 @@ import {
   PenLine,
   Layers,
   BookMarked,
+  LogOut,
 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
@@ -18,6 +19,8 @@ import { PwaInstallHarness } from './PwaInstallHarness';
 interface AppShellProps {
   children: ReactNode;
   kidsMode?: boolean;
+  /** A room of its own: no way into the rest of the app except the one door out. */
+  enclosed?: boolean;
 }
 
 const mobileNavItems = [
@@ -58,11 +61,34 @@ const desktopNavSections = [
   },
 ];
 
-export function AppShell({ children, kidsMode }: AppShellProps) {
+export function AppShell({ children, kidsMode, enclosed }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
   // Chapters live under /read, so the whole branch counts as the Bible.
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
+
+  if (enclosed) {
+    return (
+      <div className={`min-h-screen flex flex-col ${kidsMode ? 'kids-mode' : ''} bg-background text-foreground`}>
+        <div className="spirit-glow" aria-hidden="true" />
+        <header className="flex justify-between items-center px-4 md:px-8 py-3 border-b border-border/40 bg-card/60 backdrop-blur-md sticky top-0 z-30">
+          <img
+            src="/images/wordmark-logo.png"
+            alt="TheLampStand"
+            className="h-7 md:h-8 w-auto object-contain"
+            draggable={false}
+          />
+          <button
+            onClick={() => navigate('/app')}
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <LogOut className="h-4 w-4" /> Leave
+          </button>
+        </header>
+        <main className="relative flex-1 max-w-lg md:max-w-2xl mx-auto w-full px-4 md:px-8 py-6 pb-12">{children}</main>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen flex ${kidsMode ? 'kids-mode' : ''} bg-background text-foreground`}>
