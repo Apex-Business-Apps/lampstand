@@ -84,11 +84,7 @@ export function FullscreenAgent({
       return;
     }
     if (agent.result && agent.isSpeechEnabled) {
-      const spokenText =
-        agent.result.intent === 'prayer' && agent.result.prayer
-          ? agent.result.prayer
-          : agent.result.pastoralFraming;
-      agent.speakText(spokenText);
+      agent.replay();
       return;
     }
     composerRef.current?.focus();
@@ -104,7 +100,9 @@ export function FullscreenAgent({
   const statusLabel = MESSAGE_PATTERNS.agentStates[agent.agentMode] || 'Ready';
   const statusHelp = agent.agentMode === 'speaking'
     ? 'Tap the bush or stop button to pause voice'
-    : 'Share one clear thought and receive scripture-first guidance';
+    : agent.turns.length > 0 && !agent.isSpeechEnabled
+      ? 'Voice is off. Tap the speaker below to hear replies, voiced by ElevenLabs.'
+      : 'Share one clear thought and receive scripture-first guidance';
 
   return (
     <div data-in-progress={agent.turns.length > 0 || agent.loading || agent.isListening || undefined} className="fixed inset-0 z-[100] bg-background text-white flex flex-col">
