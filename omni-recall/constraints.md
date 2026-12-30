@@ -20,10 +20,11 @@
 - **Coverage Is Mandatory**: Every getter with a non-null default appears in the corruption matrix in `src/test/storage-corruption-boundary.test.ts`.
 
 ## 4. Security & Safety Gates
+- **Quotation Check**: No cloud reply is shown until `verifyQuotations()` has checked it. Never bypass it for a new generated field.
 - **Prompt Injection Detection**: `checkInputSafety()` in `src/lib/safety.ts` evaluates all incoming user prompts.
 - **Guardrail Interceptors**: `getRequestGuardrail()` in `src/lib/agent/Grounding.ts` prevents fabricated scriptures and intercepts self-harm, domestic violence, medical diagnosis, and legal advice requests.
 - **Circuit Breaker**: `shouldCircuitBreak()` fails closed to safe resting passage when consecutive safety violations occur.
-- **Content Security Policy**: `src/workers/static-spa.ts` enforces strict CSP allowlisting Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), Supabase, and Groq.
+- **Content Security Policy**: `src/workers/static-spa.ts` sends a CSP in report-only mode (observed live 2026-12-29), allowlisting Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), Supabase, and Groq.
 
 ## 5. Architectural Layer Stack (`docs/LAYER_STACK.md`)
 - `z-[500]`: Fullscreen modals and consent dialogs.
@@ -31,3 +32,8 @@
 - `z-[150]`: Lampstand glowing canvas layer.
 - `z-[100]`: Candle reveal canvas veil mask.
 - `z-10` / `z-0`: Background cross silhouette and sacred texture layers.
+
+## 6. Scripture Text Invariants (ADR-014)
+- **New Scripture comes from the source files**, through `scripts/build-year-passages.mjs`. Never type a verse by hand or accept one from a model.
+- **One entry per reference** in `CONTENT_PASSAGES` and `DAILY_LIGHT_LIBRARY`.
+- **Altered wording must not be labelled** World English Bible.

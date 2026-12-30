@@ -60,3 +60,15 @@
 - **Rationale**: `localStorage` is untrusted input. It outlives app versions and schema changes, survives interrupted writes, and is shared with anything else on the origin. Consumers dereference the getters directly, so one value of the wrong shape crashed the entire tree into the ErrorBoundary on installed PWAs. Hardening individual call sites twice did not remove the class of bug.
 - **Status**: Implemented in `storage.ts`, shielded by `src/test/storage-corruption-boundary.test.ts` and `tests/e2e/pwa-corrupt-storage.spec.ts`.
 - **Node**: `wiki/decisions/adr-008-trusted-local-storage-boundary.md` (the directory carries its own numbering, see `wiki/decisions/README.md`).
+
+## ADR-013: The Seven-Day Light
+- **Decision**: The companion's background warms with each consecutive day, from the ordinary dark on day one to a soft half-dark with a pulsing center on day seven. A missed day returns it to the ordinary dark, silently. One number, `--spirit`, set by `src/lib/spiritLight.ts`, drives the whole look in `src/index.css`.
+- **Rationale**: Requested by the owner as a metaphor for the fire in the spirit. `MISSION.md` says streaks are strictly opt-in, while this light and the streak counter are on by default. Gentle Mode turns both off, there is no loss message, and nothing is counted without consent to local memory. The owner may still choose to reword the mission or switch the default.
+- **Status**: Implemented, shielded by `src/test/spirit-light.test.ts`.
+- **Node**: `wiki/decisions/adr-009-seven-day-light.md`.
+
+## ADR-014: Verifiable Scripture Text
+- **Decision**: New Scripture and all verse lookups use the World English Bible, Catholic edition, shipped whole in `public/scripture/` and built by script from the public domain source. Quotations in generated replies are checked against shipped text before display.
+- **Rationale**: Entries typed by hand contained wording errors and references held twice in different wording. The public domain text can be shipped whole, checked by machine, and read offline, with no licence limit and no service to pay for.
+- **Status**: Implemented, shielded by `src/test/scripture-library.test.ts` and `src/test/agent-understanding.test.ts`.
+- **Node**: `wiki/decisions/adr-010-verifiable-scripture-text.md`.

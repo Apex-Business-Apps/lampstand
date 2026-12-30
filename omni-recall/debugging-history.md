@@ -82,3 +82,27 @@
   2. Updated `ProfileGuard.tsx` and `EntryPage.tsx` to invoke `ensureGuestProfile()` when `isStandaloneDisplayMode()` is detected, guaranteeing unauthenticated PWA installs enter guest mode directly with `onboardingComplete: true` and render the core App UI immediately.
   3. Upgraded `public/sw.js` to `lampstand-shell-v7` with `PRECACHE_URLS` (`/`, `/app`, `/manifest.json`, icons) and enhanced `scripts/inject-modulepreload.mjs` postbuild hook to inject the entry JS chunk and CSS directly into `dist/sw.js` precache and `dist/index.html` modulepreloads.
 - **Regression Shield**: Added `tests/e2e/pwa-standalone-startup.spec.ts` asserting clean-install standalone startup into `/app` with guest profile initialization, zero bounce to `/onboarding`, and global manifest scope. All 53 Vitest suites (295 tests) and 22 Playwright E2E tests pass with exit code 0.
+
+## 14. The Companion Gave Nearly the Same Answer to Everything
+- **Symptom**: The owner called the Burning Bush agent "dumb". In a 22-message probe, 14 replies opened with the same paragraph. "My daughter is 14 and won't talk to me" was answered with Isaiah 14, and "I lost my job 5 months ago" was also misread as a reference.
+- **Root Cause**: (1) `extractScriptureReference` read everyday words as book names. (2) Retrieval matched loose substrings, so most inputs fell to the same default passage. (3) The offline adapter used one fixed framing paragraph. (4) The cloud model was handed one passage chosen before it had read the message.
+- **Fix**: Everyday-word guard in `agentIntents.ts`; concern topics and BM25 search with a relevance floor in `src/lib/agent/`; new turns for greetings, thanks, follow-ups, and open questions; the model now chooses among real passages by number, and the app prints the verse.
+- **Regression Shield**: `src/test/agent-understanding.test.ts`.
+
+## 15. The Cloud Model Misquoted Scripture
+- **Symptom**: In a live test the model wrote Ephesians 4:4-6 from memory, in wording that is not in our text.
+- **Root Cause**: Nothing checked quotations. `Prompts.ts` even told the model to put quoted Scripture on its own line.
+- **Fix**: `src/lib/agent/quotations.ts` checks every quotation against the shipped text. True quotations stay, misremembered ones are replaced, loose ones lose their quotation marks, and unverifiable claims to be Scripture are removed.
+- **Regression Shield**: "quotations are checked before anyone reads them" in `src/test/agent-understanding.test.ts`.
+
+## 16. The Type Check Checked Nothing
+- **Symptom**: `npm run typecheck` passed in CI while five type errors stood in the code.
+- **Root Cause**: The root `tsconfig.json` has `"files": []` and project references. `tsc --noEmit` without `-p` or `-b` therefore checks zero files.
+- **Fix**: The script now names both projects. The five errors were fixed. One was a real fault: adaptive questions read `spiritualSeason`, a field that does not exist, so the season was never used.
+- **Regression Shield**: The script itself. If it ever finishes in under a second, suspect it.
+
+## 17. Public Pages Downloaded the Whole Scripture Library
+- **Symptom**: A first visit to `/` loaded 1,128 KB of script, most of it for the companion.
+- **Root Cause**: Three separate paths: `App.tsx` imported `FloatingAgent` directly, `main.tsx` loaded the AI adapters before first render, and `scripts/inject-modulepreload.mjs` preloaded `HomePage` on every route.
+- **Fix**: The companion and its adapters load together, only on companion pages. The preload lists `App` alone. `/` now loads 644 KB (uncompressed).
+- **Regression Shield**: None automated. Measure `/` in a clean browser after changing any of the three.

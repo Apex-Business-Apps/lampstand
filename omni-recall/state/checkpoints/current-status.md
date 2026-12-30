@@ -1,19 +1,22 @@
 # Current Repository Status
 
-*As of: September 13, 2026*
-*Active Branch: `apex/lampstand/elevate-agent-intelligence-expand-scriptures-50`*
+*As of: December 30, 2026*
+*Active Branch: `claude/amazing-keller-d8jnge` (not merged, not deployed)*
 *Base: `main`*
 
 ## Operational Truth
 
 - **Brand Standard**: `TheLampStand` unified across code, assets, UI copy, metadata, and `docs/`.
 - **Header Branding**: `/images/wordmark-logo.png` (`h-8` desktop, `h-7` mobile) in `AppShell.tsx`.
-- **Scripture Content**: 181 canonical Scripture passages, 211 Daily Light templates, 228 homiletic sermons.
+- **Scripture Content**: 430 passages, 376 Daily Light entries, 400 sermons, 12 kids stories, and the full 73-book World English Bible. See `content-catalog.md`.
+- **Companion**: Reads the message, chooses among real passages, checks its own quotations, and holds a conversation online and offline. See `wiki/architecture_nodes/agent-runtime-pipeline.md`.
+- **Burning Bush**: One free-standing WebGL bush (`src/lib/burningBush.ts`) on every surface, with a still frame for reduced motion and devices without WebGL.
+- **Seven-Day Light**: `src/lib/spiritLight.ts` (ADR-013).
 - **Typography Rule**: Zero em-dashes and en-dashes. Enforced across `src/`, `public/sw.js`, `docs/`, `MISSION.md`, and `.github/`. Occurrences remaining in `omni-recall/` are citations of the rule itself. `.agents/` and `.jules/` hold third-party agent contracts and are outside this rule.
 - **Local Storage**: `src/lib/storage.ts` is the single trusted read and write boundary (ADR-012). A getter never returns a shape it does not declare, and a write never throws through a render. `getPresenceScore()`/`incrementPresenceScore()` additionally guard the `score` field's type, since the boundary's object-level merge does not validate individual field types.
 - **Scripture & Resonance Resilience**: Defensive null-guards on `dailyLight`, `ResonanceEngine`, `storage`, and all scripture-rendering pages.
 - **Chunk Load Recovery**: `src/lib/lazyWithRetry.ts` (from PR #119) wraps every lazy route with automated single-reload recovery for rotated chunk hashes.
-- **Service Worker**: `public/sw.js` v6. Refreshes the cached offline shell on each successful navigation, on top of the v5 cache-name bump that cleared stale chunk-hash entries.
+- **Service Worker**: `public/sw.js` v8. Precaches every page chunk on install, and keeps opened Scripture books.
 - **Safety Gate**: Canonical crisis, injection, and abuse gates passing in Playwright E2E.
 - **SEO & GEO**: Schema.org JSON-LD graph with 6 entity types, 16 sitemap URLs, and AI crawler permissions in `robots.txt`.
 
@@ -21,19 +24,21 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Lint | `npm run lint` | exit 0, 0 errors, 0 warnings |
-| Types | `npm run typecheck` | exit 0 |
-| PWA Unit | `npm run test:pwa:unit` | 5 files, 27 tests passed |
-| PWA E2E | `npm run test:pwa` | 4 tests passed |
-| Unit | `npm test` | 52 files, 267 tests passed |
-| E2E | `npx playwright test` | 5 files, 19 tests passed |
-| Build | `npm run build` | exit 0 |
+| Lint | `npm run lint` | exit 0 |
+| Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
+| Unit | `npx vitest run` | 59 files, 431 tests passed |
+| E2E | `npx playwright test` | 28 passed |
+| Build | `npm run build` | exit 0, 74 assets listed for offline use |
+| Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
+| Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
 
 ## Known Gaps (tracked, not silently carried)
 
-- Service worker caches hashed assets only from the second controlled load onward, so a first-ever launch that goes offline immediately renders blank. `wiki/open_loops/service-worker-precache-on-install.md`.
+- **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
+- **Licensing**: NABRE and ESV text carries no copyright notice or recorded permission, and the repository has no LICENSE file although the site calls it open source. Owner decision needed.
+- **CSP is report-only** on the live site, so it does not block anything yet.
+- **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.
-- `scripts/inject-modulepreload.mjs` looks for `vendor-react` and `vendor-query` chunks. `vite.config.ts` declares no `manualChunks`, so those chunks do not exist and the step logs "No matching chunks found: skipping." on every build. Harmless today, but the script does nothing.
 
 ## Checkpoint Rule
 
