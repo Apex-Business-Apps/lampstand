@@ -36,6 +36,7 @@
 - `voice.ts`: STT and TTS speech synthesis adapters.
 - `storage.ts`: The single trusted read and write boundary for every persisted record, plus atomic list mutations. See ADR-012.
 - `pwa/standalone.ts`: The only implementation of installed-app detection. Do not re-implement it locally.
+- `pwa/appUpdates.ts`, `pwa/appCode.ts`: self-updating, and recovery that spares the saved Bible (ADR-017).
 - `notifications/dailyReminder.ts`: Service worker registration and the local daily reminder timer.
 
 ### Edge Worker (`src/workers/`)

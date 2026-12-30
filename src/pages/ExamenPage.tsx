@@ -37,7 +37,10 @@ export default function ExamenPage() {
 
   return (
     <AppShell>
-      <div className="px-5 pt-12 pb-6 max-w-lg mx-auto min-h-[80vh] flex flex-col justify-center animate-fade-in">
+      <div
+        data-in-progress={step > 0 || undefined}
+        className="px-5 pt-12 pb-6 max-w-lg mx-auto min-h-[80vh] flex flex-col justify-center animate-fade-in"
+      >
         <div className="flex-1 flex flex-col justify-center space-y-6">
           <p className="text-xs uppercase tracking-[0.2em] text-primary font-semibold text-center">
             Step {step + 1} of {steps.length}

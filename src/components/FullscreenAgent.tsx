@@ -107,7 +107,7 @@ export function FullscreenAgent({
     : 'Share one clear thought and receive scripture-first guidance';
 
   return (
-    <div className="fixed inset-0 z-[100] bg-background text-white flex flex-col">
+    <div data-in-progress={agent.turns.length > 0 || agent.loading || agent.isListening || undefined} className="fixed inset-0 z-[100] bg-background text-white flex flex-col">
       <div className="spirit-glow" aria-hidden="true" />
       <div className="relative z-10 flex flex-col h-full min-h-0">
 

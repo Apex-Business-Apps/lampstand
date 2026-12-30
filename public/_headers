@@ -29,9 +29,12 @@
 /precache-assets.js
   Cache-Control: no-cache, no-store, must-revalidate
 
-# PWA manifest: short-lived
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# PWA manifest: always revalidated, so phones notice a new icon at once
 /manifest.json
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache
 
 # HTML entry and static HTML documents: always revalidate
 /

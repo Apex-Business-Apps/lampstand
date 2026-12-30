@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { AppVersion } from '@/components/AppVersion';
 import { PwaInstallHarness } from '@/components/PwaInstallHarness';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -235,6 +236,7 @@ export default function SettingsPage() {
 
         <Section title="App & Installation">
           <PwaInstallHarness />
+          <AppVersion />
         </Section>
 
         <Section title="Consent & Permissions">

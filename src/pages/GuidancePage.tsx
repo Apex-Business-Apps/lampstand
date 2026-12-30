@@ -62,7 +62,10 @@ export default function GuidancePage() {
 
   return (
     <AppShell>
-      <div className="px-5 pt-8 pb-10 space-y-6 max-w-2xl mx-auto">
+      <div
+        data-in-progress={Boolean(agent.result) || agent.loading || agent.isListening || undefined}
+        className="px-5 pt-8 pb-10 space-y-6 max-w-2xl mx-auto"
+      >
         <div className="text-center space-y-2">
           <div
             onClick={handlePresenceTap}

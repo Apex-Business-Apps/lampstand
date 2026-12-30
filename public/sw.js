@@ -68,15 +68,24 @@ self.addEventListener('activate', (event) => {
             .map((k) => caches.delete(k))
         )
       ),
-      BUILD_ASSETS.length > 0 && caches.open(CACHE_NAME).then(async (cache) => {
-        const current = new Set(BUILD_ASSETS);
-        const stale = (await cache.keys()).filter((request) => {
-          const { pathname } = new URL(request.url);
-          return isPageChunk(pathname) && !current.has(pathname);
-        });
-        await Promise.all(stale.map((request) => cache.delete(request)));
-      }),
     ])
+  );
+});
+
+// A page of the older release may still be open when this worker takes over, and may still need its
+// own chunks. They are removed when a page of this release says that it is up and running.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'tidy' || BUILD_ASSETS.length === 0) return;
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      if (event.data.build !== self.BUILD_ID) return;
+      const current = new Set(BUILD_ASSETS);
+      const stale = (await cache.keys()).filter((request) => {
+        const { pathname } = new URL(request.url);
+        return isPageChunk(pathname) && !current.has(pathname);
+      });
+      await Promise.all(stale.map((request) => cache.delete(request)));
+    })
   );
 });
 

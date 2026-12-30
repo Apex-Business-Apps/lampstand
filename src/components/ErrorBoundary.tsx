@@ -1,3 +1,4 @@
+import { forgetStoredCode } from '@/lib/pwa/appCode';
 import { Component, type ReactNode } from 'react';
 
 interface Props {
@@ -40,17 +41,6 @@ function isChunkLoadError(error: unknown): boolean {
 const CHUNK_RELOAD_KEY = 'lampstand_chunk_reload_at';
 const CHUNK_RELOAD_COOLDOWN_MS = 10_000; // 10s: prevent infinite reload loops
 
-async function clearAppCaches(): Promise<void> {
-  if (typeof window !== 'undefined' && 'caches' in window) {
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    } catch {
-      /* ignore cache clearance failure */
-    }
-  }
-}
-
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false, error: null, isChunkError: false };
 
@@ -67,7 +57,7 @@ export class ErrorBoundary extends Component<Props, State> {
       const now = Date.now();
       if (now - lastReload > CHUNK_RELOAD_COOLDOWN_MS) {
         sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now));
-        void clearAppCaches().then(() => {
+        void forgetStoredCode().then(() => {
           window.location.reload();
         });
       }
@@ -77,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
   handleReset = () => {
     // For chunk errors or hard render exceptions, clear cache and reload cleanly
     if (this.state.isChunkError) {
-      void clearAppCaches().then(() => {
+      void forgetStoredCode().then(() => {
         window.location.reload();
       });
       return;
@@ -86,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleReturnHome = () => {
-    void clearAppCaches().then(() => {
+    void forgetStoredCode().then(() => {
       window.location.assign('/app');
     });
   };

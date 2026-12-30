@@ -168,7 +168,10 @@ export default function SermonPage() {
 
   return (
     <AppShell>
-      <div className="px-5 pt-8 pb-10 space-y-6 max-w-3xl mx-auto">
+      <div
+        data-in-progress={currentPassage !== inRotation(CONTENT_PASSAGES)[0] || undefined}
+        className="px-5 pt-8 pb-10 space-y-6 max-w-3xl mx-auto"
+      >
         {/* Header */}
         <div className="text-center space-y-2">
           <AgentPresence size="sm" className="mx-auto" />

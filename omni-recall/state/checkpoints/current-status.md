@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (licence, opt-in streaks, Kids Corner, not merged). PRs 131 to 134 (companion, light, Scripture, Bible reader, related verses, movable companion, app icon) are merged and live.*
+*Active Branch: `claude/amazing-keller-d8jnge` (self-updating app, not merged). PRs 131 to 135 are merged and live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -18,6 +18,7 @@
 - **Scripture & Resonance Resilience**: Defensive null-guards on `dailyLight`, `ResonanceEngine`, `storage`, and all scripture-rendering pages.
 - **Chunk Load Recovery**: `src/lib/lazyWithRetry.ts` (from PR #119) wraps every lazy route with automated single-reload recovery for rotated chunk hashes.
 - **Service Worker**: `public/sw.js` v8. Precaches every page chunk on install, and keeps opened Scripture books.
+- **Self-Updating**: Open and installed copies move to a new release by themselves (`src/lib/pwa/appUpdates.ts`, ADR-017).
 - **Safety Gate**: Canonical crisis, injection, and abuse gates passing in Playwright E2E.
 - **SEO & GEO**: Schema.org JSON-LD graph with 6 entity types, 16 sitemap URLs, and AI crawler permissions in `robots.txt`.
 
@@ -27,8 +28,8 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 62 files, 506 tests passed |
-| E2E | `npx playwright test` | 47 passed |
+| Unit | `npx vitest run` | 63 files, 515 tests passed |
+| E2E | `npx playwright test` | 51 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |

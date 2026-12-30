@@ -105,8 +105,8 @@ function addSecurityHeaders(headers: Headers): void {
 // Deterministic edge & browser Cache-Control:
 // - HTML navigations: no-store (prevents stale chunk loading across deployments)
 // - Hashed Vite bundle chunks (/assets/*) & fonts: 1-year immutable
-// - Service worker (/sw.js) and its page list (/precache-assets.js): no-cache, no-store, must-revalidate
-// - PWA manifest (/manifest.json): 1-hour cache
+// - Service worker (/sw.js) and its page list (/precache-assets.js), and /version.json: no-cache, no-store, must-revalidate
+// - PWA manifest (/manifest.json): always revalidated, so phones notice a new icon at once
 // - Static media, icons, and discovery files: 24-hour edge cache with 7-day stale-while-revalidate
 function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean): void {
   if (isHtml) {
@@ -117,12 +117,12 @@ function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean):
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
     return;
   }
-  if (pathname === "/sw.js" || pathname === "/precache-assets.js") {
+  if (pathname === "/sw.js" || pathname === "/precache-assets.js" || pathname === "/version.json") {
     headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
     return;
   }
   if (pathname === "/manifest.json") {
-    headers.set("Cache-Control", "public, max-age=3600");
+    headers.set("Cache-Control", "no-cache");
     return;
   }
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || STATIC_MEDIA_EXT.test(pathname)) {

@@ -73,7 +73,7 @@ export default function Onboarding() {
 
   if (step === 'setup') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 py-12">
+      <div data-in-progress className="min-h-screen flex flex-col items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm space-y-6 animate-fade-in">
           <div className="text-center space-y-1">
             <h2 className="text-2xl font-serif font-semibold">Quick Setup</h2>
