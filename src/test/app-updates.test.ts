@@ -30,6 +30,11 @@ describe('an update never interrupts', () => {
     expect(isInTheMiddleOfSomething()).toBe(false);
   });
 
+  it('is not held up by words that are already saved', () => {
+    document.body.innerHTML = '<input type="text" data-kept="true" value="Ana" />';
+    expect(isInTheMiddleOfSomething()).toBe(false);
+  });
+
   it('keeps the place someone has read down to, except when they are leaving the page', () => {
     Object.defineProperty(window, 'scrollY', { value: 900, configurable: true });
     expect(isInTheMiddleOfSomething()).toBe(true);

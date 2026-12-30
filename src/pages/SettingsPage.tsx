@@ -153,7 +153,7 @@ export default function SettingsPage() {
 
         <Section title="Profile">
           <Field label="First Name">
-            <Input value={profile.firstName} onChange={e => update({ firstName: e.target.value })} maxLength={50} />
+            <Input data-kept value={profile.firstName} onChange={e => update({ firstName: e.target.value })} maxLength={50} />
           </Field>
         </Section>
 

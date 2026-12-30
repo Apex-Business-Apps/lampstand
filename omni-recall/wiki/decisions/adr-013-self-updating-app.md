@@ -5,7 +5,7 @@
 ## Decision
 1. `vite.config.ts` gives each build an id, puts it in the code, and writes it to `/version.json`. That file, `/sw.js`, and `/precache-assets.js` are never cached.
 2. `src/lib/pwa/appUpdates.ts` compares the two, brings the release in through the service worker, and reloads at a quiet moment.
-3. Not quiet: any element marked `data-in-progress`, words in a field, audio or speech, or a page read down more than 200 pixels. Leaving for another page ignores only the last.
+3. Not quiet: any element marked `data-in-progress`, words in a field (unless it carries `data-kept`, because they are already saved), audio or speech, or a page read down more than 200 pixels. Leaving for another page ignores only the last.
 4. One automatic reload per release every ten minutes, because a server may still send the old page while a release spreads.
 5. A page of the older release keeps its files until a page of the newer one says it is running.
 6. Recovery from a missing file replaces the app's code but never the saved books of the Bible, and removes nothing offline.

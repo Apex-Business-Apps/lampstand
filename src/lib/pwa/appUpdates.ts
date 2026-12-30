@@ -31,6 +31,12 @@ let touched = false;
 /** Marks an element whose contents live only on this page, such as a conversation. */
 export const IN_PROGRESS = 'data-in-progress';
 
+/**
+ * Marks a field whose words would survive a reload, because they are already saved elsewhere. Any other
+ * field with words in it counts as unsaved, even one that dictation filled without a key being pressed.
+ */
+export const KEPT = 'data-kept';
+
 export function isInTheMiddleOfSomething({ ignoreScroll = false } = {}): boolean {
   if (document.querySelector(`[${IN_PROGRESS}]`)) return true;
   if (!ignoreScroll && window.scrollY > READ_DOWN_PX) return true;
@@ -39,7 +45,7 @@ export function isInTheMiddleOfSomething({ ignoreScroll = false } = {}): boolean
   const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
     'textarea, input:not([type=time]):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden])',
   );
-  return [...fields].some((field) => field.value.trim() !== '');
+  return [...fields].some((field) => field.value.trim() !== '' && !field.hasAttribute(KEPT));
 }
 
 async function publishedBuild(): Promise<string | null> {
@@ -130,6 +136,8 @@ export function useAppUpdates() {
       }
       // Coming back to the app is a fresh start, until it is touched.
       touched = false;
+      // A release put off earlier gets another chance, and there may be a newer one by now.
+      settleIn('found');
       void look();
     };
     const onOnline = () => void look();

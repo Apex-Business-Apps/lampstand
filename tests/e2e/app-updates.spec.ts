@@ -83,6 +83,39 @@ test.describe('The app updates itself', () => {
     await expect(page.getByRole('heading', { name: 'Begin here.' })).toBeVisible();
   });
 
+  test('is not held up by a saved name or a finished search', async ({ page }) => {
+    const app = await open(page, '/settings');
+    await expect(page.locator('input[type=text], input:not([type])').first()).toHaveValue('Seeker');
+    app.publish('release-two');
+    await app.leaveAndReturn();
+    await expect.poll(app.loads).toBe(2);
+
+    await page.goto('/read');
+    const search = page.getByLabel('Search the Bible');
+    await search.fill('lampstand');
+    await search.press('Enter');
+    await expect(page.getByText(/^\d+ verses$/)).toBeVisible();
+    const before = app.loads();
+    app.publish('release-three');
+    await app.leaveAndReturn();
+    await expect.poll(app.loads).toBe(before + 1);
+    await expect(search).toHaveValue('lampstand');
+    await expect(page.getByText(/^\d+ verses$/)).toBeVisible();
+  });
+
+  test('tries again on the next return when a release had to wait', async ({ page }) => {
+    const app = await open(page, '/journal');
+    const words = page.locator('textarea').first();
+    await words.fill('Not yet.');
+    app.publish('release-two');
+    await app.leaveAndReturn();
+    await page.waitForTimeout(400);
+    expect(app.loads()).toBe(1);
+    await words.fill('');
+    await app.setVisibility('visible');
+    await expect.poll(app.loads).toBe(2);
+  });
+
   test('does not reload under someone who is already using the page', async ({ page }) => {
     const app = await open(page, '/app');
     app.publish('release-two');
