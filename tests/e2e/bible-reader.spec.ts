@@ -93,6 +93,21 @@ test.describe('Bible reader', () => {
     await expect(page).toHaveURL(/\/read\/romans\/8$/);
   });
 
+  test('opens related verses beside the text, follows one, and comes back to it', async ({ page }) => {
+    await page.goto('/read/john/3?verse=16');
+    await page.getByRole('button', { name: /related verses/ }).click();
+    const panel = page.getByRole('region', { name: 'Verses related to John 3:16' });
+    await expect(panel.getByRole('link', { name: /Romans 5:8/ })).toContainText('while we were yet sinners');
+    await expect(panel.getByRole('link', { name: 'OpenBible.info' })).toBeVisible();
+    await panel.getByRole('link', { name: /Romans 5:8/ }).click();
+    await expect(page).toHaveURL(/\/read\/romans\/5\?verse=8$/);
+    await expect(page.getByTestId('verse-8')).toBeInViewport();
+    await page.goBack();
+    await expect(panel).toBeVisible();
+    await page.getByRole('button', { name: 'Close related verses' }).click();
+    await expect(panel).toBeHidden();
+  });
+
   test('keeps the whole Bible for offline reading once it has been searched', async ({ page, context }) => {
     await page.goto('/read');
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');

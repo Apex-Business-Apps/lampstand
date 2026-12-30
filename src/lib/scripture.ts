@@ -7,6 +7,7 @@
  */
 import type { ScripturePassage } from '@/types';
 import { BIBLE_BOOKS } from '@/data/bibleBooks';
+import { openShippedList } from '@/lib/shippedFiles';
 
 const BOOK_CODES: Record<string, string> = {
   ...Object.fromEntries(BIBLE_BOOKS.map((book) => [book.name, book.code])),
@@ -94,24 +95,8 @@ export function buildPassage(parsed: ParsedReference, chapters: string[][], maxV
   };
 }
 
-const books = new Map<string, Promise<string[][] | null>>();
-
 /** Every chapter of a book as lists of verses, or null when it cannot be opened right now. */
-export function loadBook(code: string): Promise<string[][] | null> {
-  let book = books.get(code);
-  if (!book) {
-    book = fetch(`/scripture/${code}.json`)
-      .then((res) => (res.ok ? (res.json() as Promise<string[][]>) : null))
-      .then((chapters) => (Array.isArray(chapters) ? chapters : null))
-      .catch(() => null);
-    books.set(code, book);
-    // A failed load is forgotten, so the next ask tries again once the connection is back.
-    void book.then((chapters) => {
-      if (!chapters) books.delete(code);
-    });
-  }
-  return book;
-}
+export const loadBook = (code: string): Promise<string[][] | null> => openShippedList<string[]>(`/scripture/${code}.json`);
 
 /** The passage exactly as printed, or null when it does not exist or cannot be opened right now. */
 export async function openPassage(reference: string): Promise<ScripturePassage | null> {

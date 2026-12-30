@@ -7,6 +7,7 @@
 - **Kids stories (`src/data/kidsStories.ts`)**: 12, a different one each day.
 - **Concern topics (`src/lib/agent/concernTopics.ts`)**: 40, each tied to passages that a test proves exist.
 - **Bible reader**: every chapter below can be read and searched at `/read`.
+- **Cross references (`public/cross-references/`)**: 220,742 links for 29,234 verses, from OpenBible.info, CC BY 4.0.
 - **Full Bible text (`public/scripture/`)**: 73 books, 35,379 verses, World English Bible Catholic edition, public domain.
 
 Counts are asserted in `src/test/production-capacity.test.ts` and `src/test/scripture-library.test.ts`. Update them there first.

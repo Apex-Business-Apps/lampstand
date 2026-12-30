@@ -22,6 +22,9 @@
 - `agent/Prompts.ts`: Burning Bush agent system prompts.
 - `agent/concernTopics.ts`, `agent/passageIndex.ts`, `agent/quotations.ts`: what the person means, which passage fits, and whether a quotation is true.
 - `runtime/agentIntents.ts`: intent and Scripture reference detection.
+- `crossReferences.ts`: verses related to a verse.
+- `shippedFiles.ts`: opens the JSON that ships with the app, once each.
+- `../hooks/useMovable.ts`: dragging and arrow keys for the floating companion.
 - `reader.ts`: places, addresses, and full Bible search.
 - `scripture.ts`: opens any reference from `public/scripture/`.
 - `rotation.ts`, `churchSeason.ts`, `dailyLight.ts`: which entry belongs to which day.
@@ -54,5 +57,6 @@
 
 ### Content & Build Scripts
 - `src/data/year/`: 172 passages with their own writing. Edit the notes, then run `node scripts/build-year-passages.mjs`.
+- `scripts/build-cross-references.mjs <cross_references.txt>`: rebuilds `public/cross-references/` from the OpenBible.info download.
 - `scripts/build-scripture.mjs <usfm folder>`: rebuilds `public/scripture/` from the eBible.org download.
 - `docs/FREE_IMPROVEMENTS_ROADMAP.md`: researched next steps with sources.

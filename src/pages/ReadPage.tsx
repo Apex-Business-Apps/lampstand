@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Search, Share2, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Search, Share2, X } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { BiblePicker } from '@/components/BiblePicker';
 import { BibleSearchResults } from '@/components/BibleSearchResults';
+import { RelatedVerses } from '@/components/RelatedVerses';
 import { Button } from '@/components/ui/button';
+import { relatedVerses } from '@/lib/crossReferences';
 import { lastPlace, neighbors, pathFromQuery, placeFromAddress, placeLabel, readerPath, type Place, type SearchScope } from '@/lib/reader';
 import { recordSignal } from '@/lib/resonance/ResonanceEngine';
 import { buildPassage, loadBook } from '@/lib/scripture';
@@ -109,6 +111,8 @@ interface Selection {
   end: number;
 }
 
+const rangeOf = ({ start, end }: Selection) => (end > start ? `${start}-${end}` : `${start}`);
+
 function selectionFrom(wanted: string | null, verseCount: number): Selection | null {
   const match = wanted?.match(/^(\d{1,3})(?:-(\d{1,3}))?$/);
   if (!match) return null;
@@ -119,6 +123,7 @@ function selectionFrom(wanted: string | null, verseCount: number): Selection | n
 
 function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string | null }) {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [book, setBook] = useState<string[][] | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -127,13 +132,19 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [textSize, setTextSize] = useState<TextSize>(() => getPracticePreferences().textSize);
+  // Undefined while they are being looked up, null when they cannot be opened right now.
+  const [related, setRelated] = useState<string[] | null | undefined>();
   const wantedRef = useRef<HTMLParagraphElement>(null);
+  const staysPut = useRef(false);
 
   const verses = book?.[place.chapter - 1] ?? [];
   const label = placeLabel(place);
   const { previous, next } = neighbors(place);
   const size = TEXT_SIZES.find((s) => s.id === textSize) ?? TEXT_SIZES[1];
   const wantedStart = selectionFrom(wantedVerses, verses.length)?.start;
+  // The panel belongs to the verses in the address, so choosing others closes it, and Back reopens it.
+  const showsRelated = Boolean(related?.length && selection && rangeOf(selection) === wantedVerses && (state as { related?: boolean } | null)?.related);
+  const lastChosen = selection ? verses.slice(0, selection.end).reduce((last, text, i) => (text ? i + 1 : last), 0) : 0;
 
   useEffect(() => {
     let isCurrent = true;
@@ -153,6 +164,10 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
     if (status !== 'ready') return;
     saveReadingPlace({ code: place.book.code, chapter: place.chapter });
     setSelection(selectionFrom(wantedVerses, book?.[place.chapter - 1]?.length ?? 0));
+    if (staysPut.current) {
+      staysPut.current = false;
+      return;
+    }
     if (wantedRef.current) wantedRef.current.scrollIntoView({ block: 'center' });
     else window.scrollTo({ top: 0 });
   }, [status, book, place.book.code, place.chapter, wantedVerses]);
@@ -171,6 +186,26 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
     setCopied(false);
     setSaved(Boolean(reference) && getSavedPassages().some((s) => s.passage?.reference === reference));
   }, [reference]);
+
+  const [start, end] = [selection?.start, selection?.end];
+  useEffect(() => {
+    setRelated(undefined);
+    if (!start || !end) return;
+    let isCurrent = true;
+    void relatedVerses(place.book.code, place.chapter, { start, end }).then((found) => {
+      if (isCurrent) setRelated(found);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [place.book.code, place.chapter, start, end]);
+
+  function toggleRelated() {
+    if (!selection) return;
+    // The verses move into the address without moving the page, so that Back returns to them.
+    staysPut.current = wantedVerses !== rangeOf(selection);
+    navigate(readerPath(place, selection), { replace: true, state: { related: !showsRelated } });
+  }
 
   /** The first tap chooses a verse, the next one reaches to another, and a tap inside lets go. */
   function chooseVerse(verse: number) {
@@ -274,8 +309,8 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
             if (!text) return null;
             const isChosen = Boolean(selection && verse >= selection.start && verse <= selection.end);
             return (
+              <Fragment key={verse}>
               <p
-                key={verse}
                 ref={verse === wantedStart ? wantedRef : undefined}
                 data-testid={`verse-${verse}`}
                 onClick={() => {
@@ -296,6 +331,8 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
                 </button>
                 {text}
               </p>
+              {showsRelated && verse === lastChosen && <RelatedVerses to={reference ?? label} references={related ?? []} />}
+              </Fragment>
             );
           })}
         </article>
@@ -318,7 +355,8 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
 
       {passage && (
         <div className="fixed bottom-24 left-3 right-24 z-40 md:bottom-6 md:left-72 md:right-32">
-          <div className="mx-auto flex max-w-md items-center gap-1 rounded-xl border border-primary/30 bg-card/95 py-2 pl-4 pr-2 shadow-lg backdrop-blur-md animate-fade-in">
+          <div className="mx-auto max-w-md rounded-xl border border-primary/30 bg-card/95 p-2 shadow-lg backdrop-blur-md animate-fade-in">
+          <div className="flex items-center gap-1 pl-2">
             <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground" role="status">{passage.reference}</p>
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleSave} aria-label={saved ? 'Saved' : 'Save passage'} title={saved ? 'Saved' : 'Save passage'}>
               {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
@@ -329,6 +367,16 @@ function Chapter({ place, wantedVerses }: { place: Place; wantedVerses: string |
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSelection(null)} aria-label="Let go of these verses" title="Close">
               <X className="h-4 w-4" />
             </Button>
+          </div>
+          {related === null && (
+            <p className="px-2 pb-1 text-xs text-muted-foreground">Related verses need a connection the first time.</p>
+          )}
+          {related && related.length > 0 && (
+            <Button variant="outline" size="sm" aria-expanded={showsRelated} onClick={toggleRelated} className="mt-1 h-9 w-full gap-1.5 text-xs">
+              <Link2 className="h-3.5 w-3.5 text-primary" />
+              {showsRelated ? 'Close related verses' : `${related.length} related ${related.length === 1 ? 'verse' : 'verses'}`}
+            </Button>
+          )}
           </div>
         </div>
       )}
