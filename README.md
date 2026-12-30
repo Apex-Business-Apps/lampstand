@@ -57,6 +57,7 @@ Defaults are privacy-first. Raw audio is never stored. Transcripts are local-fir
 TheLampStand includes an extensive offline-first canonical library:
 
 - **The Whole Bible, Offline-Ready**: All 73 books of the World English Bible (public domain) in `public/scripture/`. The Bible page (`/read`) reads and searches them, and the companion opens any reference from here instead of reciting from memory.
+- **Cross References**: 220,000 links between verses, shown beside the text in the reader. From [OpenBible.info](https://www.openbible.info/labs/cross-references/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed to the strongest links and renumbered for this edition.
 - **430 Canonical Scripture Passages**: Spanning the Law, Psalms, Prophets, Gospels, and Epistles in NABRE, ESV, and World English Bible text, each reference held once.
 - **376 Daily Light Reflections**: More than a year of mornings without a repeated verse, with Christmas, Holy Week, Easter, Pentecost, and Advent keeping their own readings.
 - **400 Homiletic Sermons**: A different one opens each day. Structured teachings with reflections, modern relevance, and adaptive tone adjustments.

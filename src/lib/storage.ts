@@ -28,6 +28,7 @@ const KEYS = {
   voiceHistory: 'lampstand_voice_history',
   practicePrefs: 'lampstand_practice_preferences',
   readingPlace: 'lampstand_reading_place',
+  companionPlace: 'lampstand_companion_place',
 } as const;
 
 export interface PracticePreferences {
@@ -337,6 +338,19 @@ export interface ReadingPlace { code: string; chapter: number }
 const defaultReadingPlace: ReadingPlace = { code: 'JHN', chapter: 1 };
 export function getReadingPlace(): ReadingPlace { return get(KEYS.readingPlace, defaultReadingPlace); }
 export function saveReadingPlace(place: ReadingPlace) { set(KEYS.readingPlace, place); }
+
+/** Where the floating companion was put, as shares of the free space, and whether it is tucked away. */
+export interface CompanionPlace { x: number; y: number; isTucked: boolean }
+const defaultCompanionPlace: CompanionPlace = { x: 1, y: 1, isTucked: false };
+export function getCompanionPlace(): CompanionPlace {
+  const { x, y, isTucked } = get(KEYS.companionPlace, defaultCompanionPlace);
+  // get() does not check individual fields, and a wrong number here would put the companion out of reach.
+  const share = (n: unknown) => (typeof n === 'number' && n >= 0 && n <= 1 ? n : 1);
+  return { x: share(x), y: share(y), isTucked: isTucked === true };
+}
+export function saveCompanionPlace(partial: Partial<CompanionPlace>) {
+  set(KEYS.companionPlace, { ...getCompanionPlace(), ...partial });
+}
 
 export function getConsentState(): ConsentState { return get(KEYS.consent, defaultConsent); }
 export function saveConsentState(partial: Partial<ConsentState>) {

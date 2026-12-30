@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Cache-first for the books of the Bible: once opened, a book stays readable offline.
-  if (url.origin === self.location.origin && url.pathname.startsWith('/scripture/')) {
+  if (url.origin === self.location.origin && /^\/(scripture|cross-references)\//.test(url.pathname)) {
     event.respondWith(
       caches.match(request, { ignoreVary: true }).then(
         (cached) =>

@@ -20,6 +20,13 @@
 - When a book cannot be opened, the page says that the search is not complete. Never hide that.
 - Something typed that reads as a reference goes straight there, using the same parser as the companion.
 
+## Related Verses
+- `public/cross-references/` holds one file per book, built by `scripts/build-cross-references.mjs` from OpenBible.info (CC BY 4.0, confirmed on the source page 2026-12-30). The credit and licence link in `src/components/RelatedVerses.tsx` are required. Do not remove them.
+- Links with fewer than two votes are dropped, and the strongest ten per verse are kept. They cover the 66 shared books. The other seven have none.
+- **Numbering**: the source uses the common English numbering. In our edition Daniel 3:24-30 stands at 3:91-97 and Romans 16:25-27 at 14:24-26. The script moves both, and a test checks the words.
+- `relatedVerses()` returns an empty list for "none" and null for "cannot be opened". Keep the two apart on screen.
+- The open panel lives in history state, so Back returns to it.
+
 ## Storage
 - `lampstand_reading_place` holds the book code and chapter. It is checked against `bibleBooks.ts` before use.
 - Text size uses the existing `PracticePreferences.textSize`.
@@ -28,4 +35,4 @@
 `ScriptureCard`, the fullscreen companion, the Saved library, and Continue Reading on Home all use `pathToReference()`. NABRE numbers some psalm verses one higher, so a linked verse can be off by one there.
 
 ## Regression Shields
-`src/test/reader.test.ts` and `tests/e2e/bible-reader.spec.ts`.
+`src/test/reader.test.ts`, `src/test/cross-references.test.ts`, and `tests/e2e/bible-reader.spec.ts`.

@@ -112,3 +112,9 @@
 - **Root Cause**: `CRISIS_PATTERNS` in `src/lib/safety.ts` had been tested only against the phrases it was written for.
 - **Fix**: Patterns widened, with Scripture questions ("take my life and let it be", "Paul was ready to die for Christ") kept open.
 - **Regression Shield**: Both lists in `src/test/crisis-and-privacy.test.ts`. Add to them whenever a new phrase is found.
+
+## 19. Dragging: Two Faults Only a Real Pointer Shows
+- **Symptom**: While building the movable companion, a quick mouse drag left the bush behind, and after a quick flick by touch the next tap did nothing.
+- **Root Cause**: (1) Move events were heard on the bush, so a pointer that left it between two events was lost. (2) Chrome counted the flick as a scroll on a page that can scroll, and dropped the next tap to stop it.
+- **Fix**: `src/hooks/useMovable.ts` listens on the window for the length of a drag, and claims `touchmove` once it is a drag.
+- **Regression Shield**: `tests/e2e/movable-companion.spec.ts`, with a real mouse and real touch events. Component tests cannot see either fault.
