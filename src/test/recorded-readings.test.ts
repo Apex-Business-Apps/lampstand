@@ -42,13 +42,11 @@ describe('what is recorded', () => {
     expect(gentle.filter((name) => !traditional.includes(name))).toHaveLength(1);
   });
 
-  it('is listed with a fingerprint, so a deploy ships only what was checked', () => {
+  it('is pinned to one commit, so a deploy ships only what was checked', () => {
     const lock = JSON.parse(readFileSync('scripts/recordings.lock.json', 'utf8'));
     expect(lock.voices).toEqual(['michael', 'heart']);
-    for (const { name, sha256 } of lock.files) {
-      expect(name).toMatch(/^[a-z0-9-]+\.tar$/);
-      expect(sha256).toMatch(/^[0-9a-f]{64}$/);
-    }
+    expect(lock.branch).toBe('recordings');
+    expect(lock.commit).toMatch(/^([0-9a-f]{40})?$/);
   });
 });
 

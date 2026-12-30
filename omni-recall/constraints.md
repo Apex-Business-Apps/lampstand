@@ -54,5 +54,5 @@ A new route must be added in three places, or it opens in development and return
 
 ## 9. Reading Aloud (ADR-018)
 - **What is heard is what is on the page.** A recording is named after its words by `src/lib/voice/readings.ts`. After editing a reading, record it again, or the device's own voice reads it.
-- **Recordings stay out of git.** They are release files, pinned by `scripts/recordings.lock.json`.
+- **Recordings stay out of the code branches.** They live on the `recordings` branch, which holds nothing else and is never merged. `scripts/recordings.lock.json` names the exact commit that a deploy uses.
 - **Never use a browser voice that sends words to a server.** `chooseVoice()` allows only voices with `localService`.
