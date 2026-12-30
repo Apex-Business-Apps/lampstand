@@ -367,6 +367,8 @@ export function saveAuthState(partial: Partial<AuthState>) {
 
 const defaultVoice: VoicePreference = { enabled: false, muted: false, speed: 1, allowKidsModeVoice: false };
 export function getVoicePreferences(): VoicePreference { return get(KEYS.voicePrefs, defaultVoice); }
+/** What was chosen, or null when nothing has been. */
+export function getSavedVoicePreferences(): VoicePreference | null { return get<VoicePreference | null>(KEYS.voicePrefs, null); }
 export function saveVoicePreferences(partial: Partial<VoicePreference>) {
   set(KEYS.voicePrefs, { ...getVoicePreferences(), ...partial });
 }

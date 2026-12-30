@@ -29,7 +29,7 @@
 |---|---|---|
 | Lint | `npm run lint` | exit 0 |
 | Types | `npm run typecheck` | exit 0, and it now checks both projects (debugging entry 16) |
-| Unit | `npx vitest run` | 65 files, 555 tests passed |
+| Unit | `npx vitest run` | 65 files, 556 tests passed |
 | E2E | `npx playwright test` | 57 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |

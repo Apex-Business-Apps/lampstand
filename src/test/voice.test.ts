@@ -67,4 +67,11 @@ describe('voice adapters', () => {
     setCompanionVoice(false);
     expect(isCompanionVoiceOn()).toBe(false);
   });
+
+  it('stays quietly off, and breaks nothing, when the browser blocks storage', () => {
+    const blocked = () => { throw new Error('blocked'); };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(window.localStorage, 'getItem').mockImplementation(blocked);
+    expect(isCompanionVoiceOn()).toBe(false);
+  });
 });

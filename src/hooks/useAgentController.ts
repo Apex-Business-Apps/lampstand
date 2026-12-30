@@ -120,10 +120,11 @@ export function useAgentController() {
 
   // Turning the voice on reads the latest reply at once, so the tap is answered.
   const toggleSpeech = useCallback(() => {
-    const isOn = !isSpeechEnabled;
-    setCompanionVoice(isOn);
+    setCompanionVoice(!isSpeechEnabled);
+    // Read back what was kept: a browser that blocks storage cannot keep a yes.
+    const isOn = isCompanionVoiceOn();
     setIsSpeechEnabled(isOn);
-    setVoiceMessage('');
+    setVoiceMessage(!isOn && !isSpeechEnabled ? 'Voice could not be turned on, because this browser is not saving settings.' : '');
     if (!isOn) ttsAdapter.stop();
     else if (result) void ttsAdapter.speak(spokenWords(result), voiceGender);
   }, [isSpeechEnabled, result, voiceGender]);

@@ -79,7 +79,7 @@ export function FloatingAgent() {
 
   const toggleSpeech = useCallback(() => {
     setCompanionVoice(!isSpeechEnabled);
-    setIsSpeechEnabled(!isSpeechEnabled);
+    setIsSpeechEnabled(isCompanionVoiceOn());
     if (isSpeechEnabled) ttsAdapter.stop();
   }, [isSpeechEnabled]);
 
