@@ -10,7 +10,7 @@
 import type { ScripturePassage } from '@/types';
 import { LIBRARY_PASSAGES } from '@/lib/agent/passageIndex';
 import { extractScriptureReference } from '@/lib/runtime/agentIntents';
-import { openPassage } from '@/lib/scripture';
+import { openPassage, parseReference } from '@/lib/scripture';
 
 /** Shorter phrases are ordinary speech, or a word lifted from the passage on the card. */
 const MIN_QUOTED_WORDS = 5;
@@ -40,31 +40,75 @@ function isParaphraseOf(quote: string, verse: string | undefined): boolean {
 
 function sentencesOf(paragraph: string): string[] {
   // A period inside a quotation or a reference does not end a sentence unless a space and a capital follow.
-  return paragraph.split(/(?<=[.!?]["\u201d\u2019']?)\s+(?=["\u201c\u2018A-Z])/);
+  // Written without a lookbehind: Safari before 16.4 cannot even load a file that has one.
+  return paragraph.replace(/([.!?]["\u201d\u2019']?)\s+(?=["\u201c\u2018A-Z])/g, '$1\n').split('\n');
+}
+
+/** "Psalm 23:1 says The LORD is my shepherd" is a quotation too, so it is given its marks and checked. */
+function markRecitation(sentence: string): string {
+  if (/["\u201c\u201d]/.test(sentence)) return sentence;
+  return sentence.replace(
+    /(\d:\d+(?:-\d+)?\)?,?\s+(?:says|reads|states|declares|proclaims)[:,]?\s+)([A-Z\u2018'].*?)([.!?]?)$/,
+    '$1"$2$3"',
+  );
+}
+
+const inSameChapter = (reference: string) => {
+  const named = parseReference(reference);
+  return (passage: ScripturePassage | null | undefined) => {
+    const other = passage && parseReference(passage.reference);
+    if (!named || !other || other.code !== named.code || other.chapter !== named.chapter) return false;
+    const [end, otherEnd] = [named.verseEnd ?? Infinity, other.verseEnd ?? Infinity];
+    return other.verseStart <= end && named.verseStart <= otherEnd;
+  };
+};
+
+function referencesIn(text: string): string[] {
+  const found: string[] = [];
+  let rest = text;
+  for (let i = 0; i < 4; i += 1) {
+    const reference = extractScriptureReference(rest);
+    if (!reference) break;
+    found.push(reference);
+    const verse = reference.match(/[\d:-]+$/)?.[0] ?? '';
+    const at = rest.indexOf(verse);
+    if (!verse || at < 0) break;
+    rest = rest.slice(at + verse.length);
+  }
+  return found;
 }
 
 export async function verifyQuotations(
   text: string,
   known: { passage?: ScripturePassage | null; input?: string } = {},
 ): Promise<string> {
-  const allowed = [flatten(known.input ?? ''), flatten(known.passage?.text ?? '')];
-  const isAllowed = (quote: string) => {
-    const pieces = quote.split(/\.{3}|\u2026/).map(flatten).filter((p) => p.trim());
-    return pieces.every((piece) => allowed.some((a) => a.includes(piece)) || LIBRARY_PASSAGES.some((p) => flatten(p.text).includes(piece)));
-  };
+  const input = flatten(known.input ?? '');
+  const shipped = known.passage ? [known.passage, ...LIBRARY_PASSAGES] : LIBRARY_PASSAGES;
+  const isAllowed = (quote: string, sources: ScripturePassage[]) =>
+    quote
+      .split(/\.{3}|\u2026/)
+      .map(flatten)
+      .filter((piece) => piece.trim())
+      .every((piece) => input.includes(piece) || sources.some((p) => flatten(p.text).includes(piece)));
 
   const paragraphs = await Promise.all(
     text.split(/\n{2,}/).map(async (paragraph) => {
       const kept: string[] = [];
-      for (let sentence of sentencesOf(paragraph)) {
+      for (const written of sentencesOf(paragraph)) {
+        let sentence = markRecitation(written);
         let keep = true;
         for (const match of [...sentence.matchAll(/["\u201c]([^"\u201c\u201d]+)["\u201d]/g)]) {
           const quote = match[1];
-          if (wordsOf(quote).length < MIN_QUOTED_WORDS || isAllowed(quote)) continue;
+          if (wordsOf(quote).length < MIN_QUOTED_WORDS) continue;
 
-          const reference = extractScriptureReference(sentence.replace(match[0], ' '));
-          const verse = reference ? await openPassage(reference) : null;
-          if (verse && flatten(verse.text).includes(flatten(quote))) continue;
+          // Words that name their verse must come from that verse, not merely from somewhere in Scripture.
+          const references = referencesIn(sentence.replace(match[0], ' '));
+          const verses = (await Promise.all(references.map(openPassage))).filter((v): v is ScripturePassage => v !== null);
+          const sources = references.length > 0 ? [...verses, ...shipped.filter((p) => references.some((r) => inSameChapter(r)(p)))] : shipped;
+          if (isAllowed(quote, sources)) continue;
+
+          const reference = references[0];
+          const verse = verses[0];
           if (verse && wordsOf(verse.text).length <= MAX_REPLACEMENT_WORDS) {
             sentence = sentence.replace(match[0], verse.text);
           } else if (isParaphraseOf(quote, verse?.text) || isParaphraseOf(quote, known.passage?.text)) {

@@ -24,8 +24,13 @@ const PRECACHE_URLS = [
   '/images/wordmark-logo.png',
 ];
 
-// Filled in dist/sw.js by scripts/inject-modulepreload.mjs after each build.
-const BUILD_ASSETS = [];
+// Sets self.BUILD_ASSETS to the page chunks of this build.
+try {
+  importScripts('/precache-assets.js');
+} catch {
+  /* the shell still installs, and pages are cached as they are opened */
+}
+const BUILD_ASSETS = self.BUILD_ASSETS || [];
 const isPageChunk = (path) => /^\/assets\/(?!.*\.worker-).+\.(?:js|css)$/.test(path);
 
 self.addEventListener('install', (event) => {

@@ -40,9 +40,10 @@ describe('service worker (public/sw.js) invariants', () => {
 
   it('precaches every page chunk the build lists, so pages open offline after one visit', () => {
     const postbuild = fs.readFileSync('scripts/inject-modulepreload.mjs', 'utf8');
-    expect(sw).toContain('const BUILD_ASSETS = [];');
+    expect(sw).toContain("importScripts('/precache-assets.js')");
+    expect(fs.readFileSync('public/precache-assets.js', 'utf8')).toContain('self.BUILD_ASSETS = [];');
     expect(sw).toContain('Promise.allSettled(BUILD_ASSETS');
-    expect(postbuild).toContain("'const BUILD_ASSETS = [];'");
+    expect(postbuild).toContain("'self.BUILD_ASSETS = [];'");
   });
 
   it('finds precached chunks even when the server sends a Vary header', () => {

@@ -23,7 +23,7 @@
 2. **Cache-first for `/assets/`**: hashed filenames make these immutable, so a deploy busts the cache by name.
 3. **Network-first for navigations**, falling back to the cached shell when the network fails.
 4. **Shell freshness (v5)**: each successful navigation rewrites the cached `/` shell. `install` only re-runs when this file's bytes change, so before v5 the offline fallback was frozen at install time and could be many deploys old.
-5. **Offline after one visit (v8)**: `install` precaches the shell, icons, wordmark, and every page chunk listed at build time by `scripts/inject-modulepreload.mjs`. Workers and the speech runtime are left out because of their size.
+5. **Offline after one visit (v8)**: `install` precaches the shell, icons, wordmark, and every page chunk listed at build time by `scripts/inject-modulepreload.mjs` in `precache-assets.js`, which `sw.js` imports. CI requires `dist/sw.js` to equal `public/sw.js` byte for byte, so never write into it. Workers and the speech runtime are left out because of their size.
 6. **Scripture files**: `/scripture/*.json` is cache-first once opened. Only JSON is stored, so an HTML shell can never be saved as a book.
 
 Invariants are asserted in `src/test/pwa-service-worker.test.ts`.

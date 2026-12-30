@@ -174,6 +174,23 @@ describe('quotations are checked before anyone reads them', () => {
     expect(fixed).toContain('Rest there.');
   });
 
+  it('does not accept a true verse under the wrong reference', async () => {
+    const fixed = await verifyQuotations('John 11:35 says "The LORD is my shepherd; I shall lack nothing." Stay there.');
+    expect(fixed).toBe('John 11:35 says "Jesus wept." Stay there.');
+  });
+
+  it('checks a recitation that has no quotation marks', async () => {
+    const fixed = await verifyQuotations('Psalm 23:1 says The LORD is my shepherd and I will never want for anything. Rest there.');
+    expect(fixed).toBe('Psalm 23:1 says "The LORD is my shepherd; I shall lack nothing." Rest there.');
+    const paraphrase = 'Psalm 34:18 says that the Lord is near to the brokenhearted. Psalm 34:18 reminds us that he is near.';
+    expect(await verifyQuotations(paraphrase)).toBe(paraphrase);
+  });
+
+  it('accepts either of two references named in one sentence', async () => {
+    const text = 'Read John 11:35 beside Psalm 23:1, "The LORD is my shepherd; I shall lack nothing."';
+    expect(await verifyQuotations(text)).toBe(text);
+  });
+
   it('removes words put in the mouth of God', async () => {
     expect(await verifyQuotations('God says, "I will make your business great this year." Wait on him.')).toBe('Wait on him.');
   });

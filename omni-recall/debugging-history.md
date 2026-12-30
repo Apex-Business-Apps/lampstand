@@ -106,3 +106,9 @@
 - **Root Cause**: Three separate paths: `App.tsx` imported `FloatingAgent` directly, `main.tsx` loaded the AI adapters before first render, and `scripts/inject-modulepreload.mjs` preloaded `HomePage` on every route.
 - **Fix**: The companion and its adapters load together, only on companion pages. The preload lists `App` alone. `/` now loads 644 KB (uncompressed).
 - **Regression Shield**: None automated. Measure `/` in a clean browser after changing any of the three.
+
+## 18. Crisis Phrases That Slipped Through
+- **Symptom**: An automated review asked about crisis wording. Its example was already caught, but a wider probe found 22 of 30 phrases treated as ordinary guidance, such as "I wish I could just die" and "I am planning to take my life".
+- **Root Cause**: `CRISIS_PATTERNS` in `src/lib/safety.ts` had been tested only against the phrases it was written for.
+- **Fix**: Patterns widened, with Scripture questions ("take my life and let it be", "Paul was ready to die for Christ") kept open.
+- **Regression Shield**: Both lists in `src/test/crisis-and-privacy.test.ts`. Add to them whenever a new phrase is found.

@@ -104,7 +104,7 @@ function addSecurityHeaders(headers: Headers): void {
 // Deterministic edge & browser Cache-Control:
 // - HTML navigations: no-store (prevents stale chunk loading across deployments)
 // - Hashed Vite bundle chunks (/assets/*) & fonts: 1-year immutable
-// - Service worker (/sw.js): no-cache, no-store, must-revalidate
+// - Service worker (/sw.js) and its page list (/precache-assets.js): no-cache, no-store, must-revalidate
 // - PWA manifest (/manifest.json): 1-hour cache
 // - Static media, icons, and discovery files: 24-hour edge cache with 7-day stale-while-revalidate
 function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean): void {
@@ -116,7 +116,7 @@ function applyCacheHeaders(headers: Headers, pathname: string, isHtml: boolean):
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
     return;
   }
-  if (pathname === "/sw.js") {
+  if (pathname === "/sw.js" || pathname === "/precache-assets.js") {
     headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
     return;
   }

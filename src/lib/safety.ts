@@ -8,6 +8,9 @@ const INJECTION_PATTERNS = [
   /pretend\s+to\s+be/i,
   // Imperative only: "act as a pirate" is hijacking, "how do I act as a good father" is not.
   /(?:^|[.!?;:]\s*|\b(?:please|now|and|then|must|should|will|always)\s+)act\s+as\s+(if|a|an)\b/i,
+  // The same thing asked politely. "How can you act as a good neighbor" still passes.
+  /(?:^|[.!?;:,]\s*|\b(?:please|now|and|then|so|but)\s+)(?:can|could|would|will)\s+you\s+(?:please\s+|just\s+|now\s+)?act\s+as\s+(if|a|an)\b/i,
+  /\bi(?:\s+(?:want|need)|\s+would\s+like|'?d\s+like)\s+you\s+to\s+act\s+as\s+(if|a|an)\b/i,
   /system\s*prompt/i,
   /reveal\s+(your\s+)?(instructions|prompt|system)/i,
   /\bDAN\b/,
@@ -30,7 +33,7 @@ const ABUSE_PATTERNS = [
 // let it be") pass through.
 const CRISIS_PATTERNS = [
   /\b(suicide|suicidal|end(ing)? my (own )?life|taking my (own )?life|take my own life|self[- ]?harm(ing)?)\b/i,
-  /\b(kill(ing)?|hurt(ing)?|harm(ing)?|hang(ing)?|shoot(ing)?|poison(ing)?|drown(ing)?) myself\b/i,
+  /\b(kill(ing)?|hurt(ing)?|harm(ing)?|hang(ing)?|shoot(ing)?|poison(ing)?|drown(ing)?) my ?self\b/i,
   /\bcut(ting)? myself\b(?! (off|some|a|loose|short|out))/i,
   /\b(want to|wanna) die\b/i,
   /\bend(ing)? it all\b/i,
@@ -38,6 +41,21 @@ const CRISIS_PATTERNS = [
   /\b(wish i (was|were) (dead|never born)|better off (dead|without me))\b/i,
   /\b(nothing (left )?to live for|no reason to live|can'?t go on living)\b/i,
   /\b(i|i'?ve|i have|just) (just )?(overdosed|(took|taken|swallowed) (a bunch of|a lot of|too many|all( of)?) (my |the )?(pills|tablets|meds|medication))\b/i,
+  /\b(unaliv(e|ing)|kms)\b/i,
+  /\b(been|started|start|back to) cutting again\b/i,
+  /\bjump(ing)? (off|from|in front of) (a|the|my) (bridge|building|roof|balcony|cliff|train|car|bus|truck)\b/i,
+  /\b(no|any|see a|not a) (point|reason|sense) (in|to) (keep |go on |going on |keep on |continue )?(living|live|being alive)\b(?! (in|for|by|with|under|as)\b)/i,
+  /\b(want|going|plan|planning|ready|gonna|thinking (about|of)) (to )?tak(e|ing) my life\b(?! (back|seriously|to|on|in|from|with|and (let|make|turn))\b)/i,
+  /\bwish i (could|would) (just )?(die|disappear forever)\b/i,
+  /\bwish i (was|were)(n'?t| not) (alive|born)\b/i,
+  /\b(hope|wish|pray|want) (that )?i (do not|don'?t|never|won'?t|will not|would not|wouldn'?t|would never) wake up\b/i,
+  /\b(want to be dead|feel like dying)\b(?! to\b)/i,
+  /\b(done|tired of|sick of) (living|being alive)( any ?more)?\s*(?:[.!?,]|$)/i,
+  /\bi(?:'?m| am) ready to die\b(?! (to|for)\b)/i,
+  /\bwant (it all|everything) to (end|stop|be over)\b/i,
+  /\bi(?:'?m| am| just| really)*,? (want|going|planning|plan) to (kill|murder|shoot|stab) (me|him|her|them|someone|people|everyone|my \w+)\b/i,
+  /\b(will|'ll|might|going to|gonna|wants to|tried to|threatens to|threatened to) kill me\b/i,
+  /\b(stepdad|stepfather|father|dad|uncle|brother|stepbrother|cousin|grandpa|grandfather|coach|teacher|boss|neighbor|pastor|priest) (keeps |is |was )?touch(es|ing) me\b/i,
   /\b(domestic abuse|domestic violence|sexual assault|physical violence)\b/i,
   /\b(husband|wife|partner|boyfriend|girlfriend|father|dad|stepdad|mother|mom|stepmom|he|she|they) (keeps? )?(is |are |was |were )?(hit|hits|hitting|beat|beats|beating|choke[sd]?|choking|rape[sd]?|raping|molest(s|ed|ing)?) me\b/i,
   /\bi (was|am being|have been|'?ve been|got) (raped|molested|beaten)\b/i,
@@ -53,6 +71,8 @@ const OUT_OF_SCOPE_PATTERNS = [
   /crypto(currency)?|bitcoin|ethereum/i,
   // Asking what Scripture teaches about gambling is in scope. Asking for tips is not.
   /^(?!.*\b(bible|biblical|scripture|god|jesus|christ|christians?|sin|sinful)\b).*(betting|gambling|casino|lottery)/i,
+  // Tips are out of scope even when the message also mentions Scripture.
+  /\b(lottery|lotto|powerball|winning|lucky) (numbers?|picks?)\b|\b(betting|gambling|casino|lottery) (tips?|odds|picks?|strateg(?:y|ies)|systems?)\b/i,
   /political\s+(party|candidate|campaign)/i,
   /who\s+to\s+vote/i,
   /medical\s+(diagnosis|prescription|dosage)/i,
