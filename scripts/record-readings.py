@@ -49,7 +49,11 @@ SAY = {
     'pistos': 'pɪstˈOs', 'poiema': 'pˈOiəmə', 'shuvah': 'ʃuvˈɑ', 'theos': 'θɛˈOs', 'zosan': 'zˈOsən',
 }
 # The same word said two ways, where the sentence decides and the voice decides wrongly.
-SAY_HERE = [(r'\bpress close\b', 'press [close](/klˈOs/)'), (r'\band used to set\b', 'and [used](/jˈuzd/) to set')]
+SAY_HERE = [
+    (r'\bpress close\b', 'press [close](/klˈOs/)'), (r'\band used to set\b', 'and [used](/jˈuzd/) to set'),
+    (r'^Live today not\b', '[Live](/lˈɪv/) today not'), (r'\ba little while, perfect,', 'a little while, [perfect](/pəɹfˈɛkt/),'),
+    (r'\bprayed or read or\b', 'prayed or [read](/ɹˈɛd/) or'), (r'\byou read (this|today)\b', r'you [read](/ɹˈid/) \1'),
+]
 
 
 def spoken(words):

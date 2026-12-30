@@ -17,6 +17,8 @@ Listen on Daily Light and Sermon Mode used whatever voice the phone had, which w
     python scripts/record-readings.py readings.json MODEL_FOLDER OUT_FOLDER
 Only readings with new words are recorded. Listen, add them to the `recordings` branch, and put the new commit in the lock file.
 
+A speech recogniser cannot hear a word said the wrong one of two ways, such as the verb and the adjective "perfect". Read those words in their sentences, and write the right sound into `SAY_HERE` in `scripts/record-readings.py`. A corrected sound does not change a recording's name, so delete the old file first.
+
 ## Consequences
 - The companion's replies are new each time and cannot be recorded. ElevenLabs reads them, then a voice on the device.
 - Local builds, previews, and Capacitor builds have no recordings unless the fetch script is run, and use the device's voice.

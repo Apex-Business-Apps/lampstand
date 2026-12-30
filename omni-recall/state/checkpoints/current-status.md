@@ -38,7 +38,7 @@
 ## Known Gaps (tracked, not silently carried)
 
 - **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
-- **Recordings are being made** and none are listed in `scripts/recordings.lock.json` yet. Until then every reading uses the device's voice. Playback has not been heard on a real iPhone or Android phone.
+- **Sermon recordings are still being made.** All 376 Daily Light readings and 12 Kids Corner stories are recorded in both voices, checked against their text by a speech recogniser, and named in `scripts/recordings.lock.json`. Until the 1,337 sermon parts join them, Sermon Mode uses the device's voice. Playback has not been heard on a real iPhone or Android phone.
 - **CSP is report-only** on the live site, so it does not block anything yet.
 - **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.
