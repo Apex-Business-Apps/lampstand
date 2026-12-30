@@ -516,7 +516,7 @@ export default function MarketingPage() {
             <Link to="/legal/company" className="hover:text-foreground">About APEX</Link>
           </div>
           <p className="mt-3 text-[11px] uppercase tracking-[0.12em] text-muted-foreground/90">
-            APEX Business Systems Ltd. · Edmonton, AB Canada · © 2026 All rights reserved
+            APEX Business Systems Ltd. · Edmonton, AB Canada · © 2026 · Open source under AGPL-3.0
           </p>
         </footer>
       </section>

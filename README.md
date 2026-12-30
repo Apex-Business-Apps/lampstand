@@ -46,7 +46,7 @@ All consent is explicit opt-in. Settings expose toggles for:
 - Microphone access
 - Voice output (TTS)
 - Notifications
-- Gentle Mode (hides streak visuals and keeps the seven-day light still, for quiet focus)
+- Gentle Mode (on by default: no streak is shown and the seven-day light stays still until someone asks for them)
 
 Defaults are privacy-first. Raw audio is never stored. Transcripts are local-first and deletable. See [`MISSION.md`](MISSION.md) for the permanent non-monetization commitment.
 
@@ -149,3 +149,9 @@ Last verified on 2026-08-29: 49 Vitest suites (252 tests), 13 Playwright specs, 
 ```
 
 Ownership language references APEX Business Systems Ltd. (Edmonton, AB Canada).
+
+---
+
+## License
+
+The code is open source under the [GNU Affero General Public License, version 3 only](LICENSE). The name, logo, artwork, and written reflections are not covered by it, and all rights in them are reserved. Scripture and cross references have their own terms. [`NOTICE.md`](NOTICE.md) says what is what.
