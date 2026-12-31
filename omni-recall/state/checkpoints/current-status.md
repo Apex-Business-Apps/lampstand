@@ -40,7 +40,7 @@
 ## Known Gaps (tracked, not silently carried)
 
 - **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
-- **Recordings are large and not heard on phones.** A build with recordings is about 623 MB in 3,724 files, nearly all of it audio, so the first deploy of a new set uploads for longer than usual. Each file was checked against its text by a speech recogniser. Playback has not been heard on a real iPhone or Android phone.
+- **Recordings are large and not confirmed on phones.** A build with recordings is about 623 MB in 3,724 files, nearly all of it audio, so the first deploy of a new set uploads for longer than usual. Each file was checked against its text by a speech recogniser. The owner confirmed on 2026-12-31 that the companion speaks on their phone. Recorded playback has not been confirmed on a real iPhone or Android phone.
 - **CSP is report-only** on the live site, so it does not block anything yet.
 - **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.
