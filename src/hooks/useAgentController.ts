@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { sttAdapter, ttsAdapter } from '@/lib/voice';
+import { isCompanionVoiceOn, setCompanionVoice, sttAdapter, ttsAdapter } from '@/lib/voice';
 import {
   getProfile,
   getConsentState,
@@ -29,10 +29,13 @@ export interface AgentThreadTurn {
 
 const MAX_THREAD_TURNS = 20;
 
+/** The part of a reply that is said aloud: the prayer when one was asked for. */
+const spokenWords = ({ intent, prayer, pastoralFraming }: GuidanceResult) => (intent === 'prayer' && prayer ? prayer : pastoralFraming);
+
 export function useAgentController() {
   const [agentMode, setAgentMode] = useState<AgentMode>('idle');
   const [isListening, setIsListening] = useState(false);
-  const [isSpeechEnabled, setIsSpeechEnabled] = useState(true);
+  const [isSpeechEnabled, setIsSpeechEnabled] = useState(isCompanionVoiceOn);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<AgentThreadTurn[]>([]);
@@ -115,10 +118,16 @@ export function useAgentController() {
     }
   }, [isListening]);
 
+  // Turning the voice on reads the latest reply at once, so the tap is answered.
   const toggleSpeech = useCallback(() => {
-    if (agentMode === 'speaking') ttsAdapter.stop();
-    setIsSpeechEnabled((prev) => !prev);
-  }, [agentMode]);
+    setCompanionVoice(!isSpeechEnabled);
+    // Read back what was kept: a browser that blocks storage cannot keep a yes.
+    const isOn = isCompanionVoiceOn();
+    setIsSpeechEnabled(isOn);
+    setVoiceMessage(!isOn && !isSpeechEnabled ? 'Voice could not be turned on, because this browser is not saving settings.' : '');
+    if (!isOn) ttsAdapter.stop();
+    else if (result) void ttsAdapter.speak(spokenWords(result), voiceGender);
+  }, [isSpeechEnabled, result, voiceGender]);
 
   const appendTurn = useCallback((userInput: string, nextResult: GuidanceResult) => {
     setResult(nextResult);
@@ -272,11 +281,7 @@ export function useAgentController() {
       } catch {
         /* ignore */
       }
-      const spokenText =
-        guidance.intent === 'prayer' && guidance.prayer
-          ? guidance.prayer
-          : guidance.pastoralFraming;
-      speakText(spokenText);
+      speakText(spokenWords(guidance));
     } catch {
       const fallback: GuidanceResult = {
         id: `fullscreen-fallback-${Date.now()}`,
@@ -311,8 +316,8 @@ export function useAgentController() {
   }, [agentMode]);
 
   const replay = useCallback(() => {
-    ttsAdapter.replay(voiceGender);
-  }, [voiceGender]);
+    if (result) speakText(spokenWords(result));
+  }, [result, speakText]);
 
   const saved = result ? Boolean(savedIds[result.id]) : false;
   const savedToJournal = result ? Boolean(journalSavedIds[result.id]) : false;
@@ -321,7 +326,6 @@ export function useAgentController() {
     agentMode,
     isListening,
     isSpeechEnabled,
-    setIsSpeechEnabled,
     input,
     setInput,
     loading,

@@ -4,13 +4,12 @@ import { FullscreenAgent } from './FullscreenAgent';
 import { Button } from './ui/button';
 import { Flame, Mic, MicOff, Minus, Volume2, VolumeX, X, Maximize2 } from 'lucide-react';
 import { useMovable } from '@/hooks/useMovable';
-import { sttAdapter, ttsAdapter } from '@/lib/voice';
-import { getCompanionPlace, getProfile, saveCompanionPlace } from '@/lib/storage';
+import { isCompanionVoiceOn, setCompanionVoice, sttAdapter, ttsAdapter } from '@/lib/voice';
+import { getCompanionPlace, saveCompanionPlace } from '@/lib/storage';
 import { hasCompanion } from '@/lib/spiritLight';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'react-router-dom';
 import type { AgentMode } from './AgentPresence';
-import type { VoiceGender } from '@/lib/voice';
 
 type ViewMode = 'fullscreen' | 'mini-collapsed' | 'mini-expanded';
 
@@ -18,8 +17,7 @@ export function FloatingAgent() {
   const [viewMode, setViewMode] = useState<ViewMode>('mini-collapsed');
   const [agentMode, setAgentMode] = useState<AgentMode>('idle');
   const [isListening, setIsListening] = useState(false);
-  const [isSpeechEnabled, setIsSpeechEnabled] = useState(true);
-  const [lastText, setLastText] = useState('');
+  const [isSpeechEnabled, setIsSpeechEnabled] = useState(isCompanionVoiceOn);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState('');
   const [isTucked, setIsTucked] = useState(() => getCompanionPlace().isTucked);
@@ -30,9 +28,6 @@ export function FloatingAgent() {
     setIsTucked(next);
     saveCompanionPlace({ isTucked: next });
   };
-
-  const profile = useMemo(() => getProfile(), []);
-  const voiceGender: VoiceGender = profile?.voiceGender || 'male';
 
   useEffect(() => {
     return ttsAdapter.subscribeStateChange((state) => {
@@ -68,7 +63,6 @@ export function FloatingAgent() {
       setIsListening(false);
       setAgentMode('idle');
       if (transcript) {
-        setLastText(transcript);
         setPendingPrompt(transcript);
         setViewMode('fullscreen');
       }
@@ -80,18 +74,22 @@ export function FloatingAgent() {
     }
   }, [isListening]);
 
+  // The full screen companion has its own speaker button, so read the choice again on coming back.
+  useEffect(() => setIsSpeechEnabled(isCompanionVoiceOn()), [viewMode]);
+
   const toggleSpeech = useCallback(() => {
-    if (agentMode === 'speaking') ttsAdapter.stop();
-    setIsSpeechEnabled(prev => !prev);
-  }, [agentMode]);
+    setCompanionVoice(!isSpeechEnabled);
+    setIsSpeechEnabled(isCompanionVoiceOn());
+    if (isSpeechEnabled) ttsAdapter.stop();
+  }, [isSpeechEnabled]);
 
   const handleAgentTap = useCallback(() => {
     if (agentMode === 'speaking') {
       ttsAdapter.stop();
-    } else if (lastText && isSpeechEnabled) {
-      ttsAdapter.speak(lastText, voiceGender);
+    } else {
+      void toggleListening();
     }
-  }, [agentMode, lastText, isSpeechEnabled, voiceGender]);
+  }, [agentMode, toggleListening]);
 
   if (!hasCompanion(location.pathname)) return null;
 

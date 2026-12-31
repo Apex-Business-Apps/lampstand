@@ -26,6 +26,8 @@ test.describe('Bible reader', () => {
     await expect(page.getByTestId('verse-1')).toContainText('In the beginning was the Word');
     await page.getByRole('link', { name: 'John 2' }).click();
     await expect(page.getByRole('heading', { name: 'John 2', level: 1 })).toBeVisible();
+    // The place is saved just after the chapter appears. Leave once it has been.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('lampstand_reading_place'))).toContain('"chapter":2');
     await page.goto('/app');
     await page.getByRole('button', { name: 'Continue Reading' }).click();
     await expect(page).toHaveURL(/\/read\/john\/2$/);

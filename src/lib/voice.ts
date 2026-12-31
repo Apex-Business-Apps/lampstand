@@ -1,7 +1,7 @@
 import { audioAnalyzer } from '@/lib/audioAnalyzer';
 import { readWithDevice, type VoiceGender } from '@/lib/voice/deviceVoice';
 import { clearMediaSession, updateMediaSession } from '@/lib/voice/mediaSession';
-import { getConsentState, getVoicePreferences, pushVoiceTranscript } from '@/lib/storage';
+import { getConsentState, getSavedVoicePreferences, getVoicePreferences, pushVoiceTranscript, saveConsentState, saveVoicePreferences } from '@/lib/storage';
 import { getEdgeFunctionHeaders } from '@/lib/supabaseAuthHeaders';
 import { isSupabaseConfigured, getSupabaseConfig } from '@/integrations/supabase/config';
 
@@ -142,6 +142,18 @@ export class SpeechToTextAdapter {
   }
 }
 
+/** Whether the companion may speak: agreed to, switched on, and not muted. */
+export function isCompanionVoiceOn(): boolean {
+  const chosen = getSavedVoicePreferences();
+  return getConsentState().voiceOutput && (!chosen || Boolean(chosen.enabled && !chosen.muted));
+}
+
+/** A tap on a speaker button. Turning it on is the same yes as "Voice output" in Settings. */
+export function setCompanionVoice(isOn: boolean) {
+  if (isOn) saveConsentState({ voiceOutput: true });
+  saveVoicePreferences(isOn ? { enabled: true, muted: false } : { muted: true });
+}
+
 export class TextToSpeechAdapter {
   private audio: HTMLAudioElement | null = null;
   private abortController: AbortController | null = null;
@@ -168,10 +180,7 @@ export class TextToSpeechAdapter {
     this.stop();
     this.lastText = text;
     const voicePref = getVoicePreferences();
-    const consent = getConsentState();
-    const hasPersistedVoicePrefs = !!localStorage.getItem('lampstand_voice_preferences');
-    const playbackEnabled = voicePref.enabled || (!hasPersistedVoicePrefs && consent.voiceOutput);
-    if (!playbackEnabled || voicePref.muted || !consent.voiceOutput) {
+    if (!isCompanionVoiceOn()) {
       onEnd?.();
       return;
     }

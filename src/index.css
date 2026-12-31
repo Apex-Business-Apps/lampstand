@@ -21,6 +21,8 @@
   }
   :root,
   .dark {
+    color-scheme: dark;
+
     /* Obsidian, warming to a soft half-dark as --spirit rises */
     --background: 24 calc(var(--spirit) * 20%) calc(4% + var(--spirit) * 9%);
     --foreground: 40 20% 90%; /* Light ivory text */
@@ -34,8 +36,9 @@
     --primary: 24 67% 53%; /* Amber #D97736 */
     --primary-foreground: 0 0% 4%;
 
-    --secondary: 33 87% 62%; /* Gold #F2A649 */
-    --secondary-foreground: 0 0% 4%;
+    /* A quiet warm surface behind text. Gold itself is --sacred-gold. */
+    --secondary: 24 35% 17%;
+    --secondary-foreground: 40 20% 90%;
 
     --muted: 24 calc(var(--spirit) * 16%) calc(12% + var(--spirit) * 8%);
     --muted-foreground: 40 10% calc(60% + var(--spirit) * 8%);
@@ -188,6 +191,12 @@
 }
 
 @layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
   .animate-glow-pulse {
     animation: glowPulse 4s ease-in-out infinite;
   }

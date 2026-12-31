@@ -18,7 +18,7 @@ test.describe('Listening', () => {
     const asked = await withRecordings(page);
     await page.goto('/daily');
     await page.getByTitle('Listen aloud').click();
-    await expect(page.getByTitle('Stop reading').locator('.lucide-volume-x')).toBeVisible();
+    await expect(page.getByTitle('Stop reading').locator('.lucide-square')).toBeVisible();
     expect(await page.evaluate(() => navigator.mediaSession.metadata?.title)).toMatch(/^Daily Light: /);
     await expect(page.getByTitle('Listen aloud')).toBeVisible({ timeout: 10_000 });
     expect(asked).toHaveLength(1);
@@ -35,6 +35,27 @@ test.describe('Listening', () => {
     await expect(page.getByTitle('Stop reading')).toBeVisible();
     await page.getByRole('button', { name: 'traditional' }).click();
     await expect(page.getByTitle('Read sermon aloud')).toBeVisible();
+  });
+
+  test('the companion shows its voice is off, and turning it on reads the reply already there', async ({ page }) => {
+    const spoken: string[] = [];
+    await page.route('**/functions/v1/groq-guidance', (route) => route.fulfill({ status: 502, body: '{}' }));
+    await page.route('**/functions/v1/elevenlabs-tts', (route) => {
+      spoken.push(route.request().postDataJSON().text);
+      return route.fulfill({ path: RECORDING, contentType: 'audio/mpeg' });
+    });
+    await page.goto('/app');
+    await page.getByTitle('Open companion').click();
+    await page.getByTitle('Fullscreen mode').click();
+    await page.getByRole('button', { name: 'Help me pray' }).click();
+    await expect(page.getByTestId('agent-turn')).toHaveCount(1);
+    await expect(page.getByText('Voice is off. Tap the speaker below')).toBeVisible();
+    expect(spoken).toHaveLength(0);
+
+    await page.getByTitle('Enable voice playback').click();
+    await expect.poll(() => spoken.length).toBe(1);
+    await expect(page.getByTitle('Stop generating')).toBeVisible();
+    await expect(page.getByTitle('Mute voice playback')).toBeVisible();
   });
 
   test('with no recording and no voice, it says so instead of pretending', async ({ page }) => {

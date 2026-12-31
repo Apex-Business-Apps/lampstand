@@ -1,4 +1,4 @@
-import { Loader2, Volume2, VolumeX } from 'lucide-react';
+import { Loader2, Square, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ListeningState } from '@/hooks/useReadAloud';
 
@@ -13,7 +13,7 @@ export function ListenButton({ state, toggle, label }: ListenButtonProps) {
     <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={toggle} title={state === 'silent' ? label : 'Stop reading'}>
       {state === 'silent' && <Volume2 className="h-4 w-4" />}
       {state === 'loading' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
-      {state === 'reading' && <VolumeX className="h-4 w-4 text-primary" />}
+      {state === 'reading' && <Square className="h-3.5 w-3.5 fill-current text-primary" />}
     </Button>
   );
 }

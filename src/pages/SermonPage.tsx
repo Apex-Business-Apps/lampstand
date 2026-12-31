@@ -152,7 +152,7 @@ export default function SermonPage() {
         </div>
 
         {/* Thematic Category Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:justify-center sm:overflow-visible">
           {THEME_CATEGORIES.map((cat) => (
             <button
               key={cat.id}

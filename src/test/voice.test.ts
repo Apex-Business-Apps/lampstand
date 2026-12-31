@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveConsentState } from '@/lib/storage';
-import { SpeechToTextAdapter, TextToSpeechAdapter } from '@/lib/voice';
+import { getConsentState, saveConsentState } from '@/lib/storage';
+import { isCompanionVoiceOn, setCompanionVoice, SpeechToTextAdapter, TextToSpeechAdapter } from '@/lib/voice';
 
 class MockSpeechRecognition {
   continuous = false;
@@ -56,5 +56,22 @@ describe('voice adapters', () => {
     const adapter = new TextToSpeechAdapter();
     await adapter.speak('hello world');
     expect(speak).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the companion silent until voice output is agreed to, and one tap agrees to it', () => {
+    localStorage.clear();
+    expect(isCompanionVoiceOn()).toBe(false);
+    setCompanionVoice(true);
+    expect(isCompanionVoiceOn()).toBe(true);
+    expect(getConsentState().voiceOutput).toBe(true);
+    setCompanionVoice(false);
+    expect(isCompanionVoiceOn()).toBe(false);
+  });
+
+  it('stays quietly off, and breaks nothing, when the browser blocks storage', () => {
+    const blocked = () => { throw new Error('blocked'); };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(window.localStorage, 'getItem').mockImplementation(blocked);
+    expect(isCompanionVoiceOn()).toBe(false);
   });
 });

@@ -142,3 +142,14 @@
 - **Root Cause**: `formatExcerpt()` saw only the verses it was given, so it could not know that a speech had begun before them. In the source, a new paragraph of the same speech opens with another mark.
 - **Fix**: `src/lib/scripture.ts` follows speech from the start of the chapter.
 - **Regression Shield**: "cutting an excerpt" and "carries no dash and no stray speech mark" in `src/test/scripture-library.test.ts`.
+
+## 24. The Companion Said Nothing
+- **Symptom**: Owner screen recording. The speaker button showed voice on, a reply arrived, and there was no sound. Turning the button off and on again read nothing.
+- **Root Cause**: Voice output is off until someone agrees to it, in Settings or on the welcome screen. The speaker buttons started as "on" in their own state whatever was saved, so they claimed a voice that was not allowed to speak. Turning one on only flipped that state.
+- **Fix**: The buttons show the saved choice (`isCompanionVoiceOn()` in `src/lib/voice.ts`). A tap turns voice output on, which is the same yes as Settings, and reads the latest reply. When it is off, the companion says so. Nothing is sent to ElevenLabs before the tap.
+- **Regression Shield**: `src/test/voice.test.ts` and "the companion shows its voice is off" in `tests/e2e/listening.spec.ts`.
+
+## 25. Grey Text on Gold
+- **Symptom**: Same recording. Sermon Mode's reflections, chips, and tone switch could barely be read, and a white scrollbar crossed the page.
+- **Root Cause**: `--secondary` was solid gold, but every use of `bg-secondary/..` treats it as a quiet dark surface. Grey text on it measured about 2 to 1, and the tone switch about 1 to 1. `no-scrollbar` was never defined.
+- **Fix**: `--secondary` is a warm dark surface, with gold text still from `--sacred-gold`. The page declares `color-scheme: dark`, and the chips wrap on wide screens.
