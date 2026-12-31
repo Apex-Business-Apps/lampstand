@@ -1,7 +1,7 @@
 # Current Repository Status
 
-*As of: December 30, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (recorded readings, and every passage in the World English Bible, not merged). PRs 131 to 136 are merged and live.*
+*As of: December 31, 2026*
+*Active Branch: `claude/amazing-keller-d8jnge` (the companion's voice switch, Sermon Mode contrast, and recordings for every sermon, not merged). PRs 131 to 137 are merged and live.*
 *Base: `main`*
 
 ## Operational Truth
@@ -10,7 +10,7 @@
 - **Header Branding**: `/images/wordmark-logo.png` (`h-8` desktop, `h-7` mobile) in `AppShell.tsx`.
 - **Scripture Content**: 430 passages, 376 Daily Light entries, 400 sermons, 12 kids stories, and the full 73-book World English Bible. See `content-catalog.md`.
 - **Bible Reader**: `/read` holds every book, with full search, verse saving and sharing, and a remembered place, and related verses. See `wiki/architecture_nodes/bible-reader.md`.
-- **Listening**: Daily Light, Sermon Mode, and Kids Corner play recordings, with the device's own voice behind them (ADR-018).
+- **Listening**: Daily Light, Sermon Mode, and Kids Corner play recordings, with the device's own voice behind them (ADR-018). Every current reading is recorded: 376 Daily Light, 12 Kids Corner, and 1,337 sermon parts, in both voices.
 - **Companion**: Reads the message, chooses among real passages, checks its own quotations, and holds a conversation online and offline. See `wiki/architecture_nodes/agent-runtime-pipeline.md`.
 - **Burning Bush**: One free-standing WebGL bush (`src/lib/burningBush.ts`) on every surface, with a still frame for reduced motion and devices without WebGL. The floating one can be dragged anywhere or tucked to the nearer edge, and remembers both (`lampstand_companion_place`).
 - **Seven-Day Light**: `src/lib/spiritLight.ts` (ADR-013).
@@ -33,12 +33,13 @@
 | E2E | `npx playwright test` | 57 passed |
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
+| Recordings | `npm run build && npm run recordings` | daily 376 of 376, kids 12 of 12, sermons 1337 of 1337 |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
 
 ## Known Gaps (tracked, not silently carried)
 
 - **Analytics beacon on the live site**: Cloudflare Web Analytics injects `static.cloudflareinsights.com` on every page. It is a dashboard setting, not code, and it contradicts the zero-telemetry promise. Owner decision needed.
-- **Sermon recordings are still being made.** All 376 Daily Light readings and 12 Kids Corner stories are recorded in both voices, and so are the sermons of the day for 10 days from 2026-12-30, in all three tones. Each was checked against its text by a speech recogniser and is named in `scripts/recordings.lock.json`. Other sermons use the device's voice until they join them. Playback has not been heard on a real iPhone or Android phone.
+- **Recordings are large and not heard on phones.** A build with recordings is about 623 MB in 3,724 files, nearly all of it audio, so the first deploy of a new set uploads for longer than usual. Each file was checked against its text by a speech recogniser. Playback has not been heard on a real iPhone or Android phone.
 - **CSP is report-only** on the live site, so it does not block anything yet.
 - **Daily reminder** only fires while the app is open. Settings now says so. Real push is on the roadmap.
 - The ErrorBoundary logs to console only, so a crash reported by screenshot cannot be diagnosed without reproducing it locally (PR #119 improved chunk-error detection breadth but did not add on-device diagnostics). `wiki/open_loops/error-boundary-local-diagnostics.md`.
