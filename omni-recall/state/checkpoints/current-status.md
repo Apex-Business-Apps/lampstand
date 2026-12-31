@@ -1,7 +1,7 @@
 # Current Repository Status
 
 *As of: December 31, 2026*
-*Active Branch: `claude/amazing-keller-d8jnge` (the companion's voice switch, Sermon Mode contrast, and recordings for every sermon, not merged). PRs 131 to 137 are merged and live.*
+*Active Branch: none. PRs 131 to 138 are merged and live (release `74f9fa9fba0d`).*
 *Base: `main`*
 
 ## Operational Truth
@@ -34,6 +34,7 @@
 | Build | `npm run build` | exit 0, 79 assets listed for offline use |
 | Local Worker | `npx wrangler dev`, seven pages walked | no page errors, no CSP reports, offline after one visit |
 | Recordings | `npm run build && npm run recordings` | daily 376 of 376, kids 12 of 12, sermons 1337 of 1337 |
+| Live release | `version.json`, a sample of 12 recordings, then a browser on thelampstand.icu | release served, recordings byte-identical, unknown recording 404, companion silent until asked then read by ElevenLabs, two days' sermons played from recordings |
 | Live AI function | about 20 real messages through the app's own pipeline | replies specific to each message |
 
 ## Known Gaps (tracked, not silently carried)
